@@ -1,0 +1,319 @@
+# -*- coding: utf-8 -*-
+import os, sys, json, html, shutil, datetime
+sys.path.insert(0, os.path.dirname(__file__))
+from content import *
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/website"
+if os.path.exists(OUT):
+    shutil.rmtree(OUT)
+os.makedirs(OUT + "/kien-thuc", exist_ok=True)
+os.makedirs(OUT + "/assets", exist_ok=True)
+
+DEPTH = [0]
+def thumb(vid, short=False, hi=True):
+    return "../" * DEPTH[0] + f"assets/img/{vid}.webp"
+def abs_img(vid):
+    return f"https://{DOMAIN}/assets/img/{vid}.webp"
+
+E = html.escape
+CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "Đặt giống"]
+
+def head(title, desc, path, img=None, depth=0):
+    p = "../" * depth
+    url = f"https://{DOMAIN}/{path}"
+    img = img or abs_img("spare_r0uv")
+    return f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:image" content="{img}">
+<meta property="og:url" content="{url}">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#0f3d24">
+<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{p}assets/style.css">
+</head>
+<body>
+"""
+
+def nav(depth=0, active=""):
+    p = "../" * depth
+    def a(href, label, key):
+        cls = ' class="active"' if key == active else ""
+        return f'<a href="{p}{href}"{cls}>{label}</a>'
+    return f"""<header class="nav" id="top">
+ <div class="wrap nav-in">
+  <a class="logo" href="{p}index.html"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" id="menu">
+   {a('index.html#gioi-thieu','Giống Tứ Quý','gt')}
+   {a('kien-thuc/index.html','Kỹ thuật','kt')}
+   {a('thu-vien.html','Vườn bà con','tv')}
+   {a('index.html#dat-giong','Đặt giống','dg')}
+   <a class="btn btn-sm" href="tel:{PHONE_RAW}">☎ {PHONE}</a>
+  </nav>
+  <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
+ </div>
+</header>
+"""
+
+def footer(depth=0):
+    p = "../" * depth
+    y = datetime.date.today().year
+    return f"""<footer class="foot">
+ <div class="wrap foot-grid">
+  <div>
+   <a class="logo light" href="{p}index.html"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+   <p>Cung cấp giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.</p>
+  </div>
+  <div>
+   <h4>Liên hệ đặt giống</h4>
+   <p>☎ Điện thoại / Zalo: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
+   <p><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook Nông Trại Hạnh Phúc</a></p>
+   <p><a href="{YOUTUBE}" target="_blank" rel="noopener">Kênh YouTube @nongtraihanhphuc</a></p>
+  </div>
+  <div>
+   <h4>Kiến thức</h4>
+   {''.join(f'<p><a href="{p}kien-thuc/{x["slug"]}.html">{E(x["title"])}</a></p>' for x in ARTICLES[:5])}
+  </div>
+ </div>
+ <div class="wrap copy">© {y} Nông Trại Hạnh Phúc · Nội dung kỹ thuật tổng hợp từ các video trên kênh YouTube của nông trại.</div>
+</footer>
+<a class="float-call" href="{ZALO}" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a>
+<a class="float-call tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện">☎</a>
+<div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
+<script src="{p}assets/app.js"></script>
+</body></html>
+"""
+
+def card_article(a, depth=0):
+    p = "../" * depth
+    return f"""<a class="acard reveal" href="{p}kien-thuc/{a['slug']}.html">
+ <div class="acard-img"><img loading="lazy" src="{thumb(a['videos'][0], hi=False)}" alt="{E(a['title'])}"><span class="tag">{E(a['cat'])}</span></div>
+ <div class="acard-body"><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p><span class="more">Đọc bài →</span></div>
+</a>"""
+
+TYPE_LABEL = {"visit": "Thăm vườn", "delivery": "Giao giống", "harvest": "Kết quả măng"}
+
+def gitem(g):
+    cls = "g-item reveal" + (" tall" if g["short"] else "")
+    return f"""<figure class="{cls}" data-type="{g['type']}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
+ <img loading="lazy" src="{thumb(g['id'], g['short'])}" alt="{E(g['t'])}">
+ <span class="play">▶</span>
+ <figcaption><span class="badge b-{g['type']}">{TYPE_LABEL[g['type']]}</span>{E(g['t'])}</figcaption>
+</figure>"""
+
+def gallery_filters():
+    return """<div class="filters" role="tablist">
+ <button class="on" data-f="all">Tất cả</button>
+ <button data-f="visit">Thăm vườn bà con</button>
+ <button data-f="delivery">Giao cây giống</button>
+ <button data-f="harvest">Kết quả măng</button>
+</div>"""
+
+# ---------------- INDEX ----------------
+def build_index():
+    DEPTH[0]=0
+    featured = [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)]
+    gal = [g for g in GALLERY if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
+    s = head("Măng Tre Tứ Quý – Nông Trại Hạnh Phúc | Giống tre cho măng quanh năm",
+             "Giống tre Tứ Quý cho măng quanh năm, có măng sau 6–8 tháng, khai thác 10–15 năm. Kỹ thuật trồng, chăm sóc từ kênh YouTube Nông Trại Hạnh Phúc. Đặt giống: 0979.978.394.", "")
+    s += nav(0, "gt")
+    s += f"""
+<section class="hero">
+ <div class="hero-bg" style="background-image:url('{thumb("spare_r0uv")}')"></div>
+ <div class="hero-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="wrap hero-in">
+  <p class="eyebrow">🎋 Nông Trại Hạnh Phúc</p>
+  <h1>Măng Tre <em>Tứ Quý</em><br>xanh bốn mùa, thu hoạch quanh năm</h1>
+  <p class="lead">Giống tre cho măng liên tục không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+  <div class="hero-cta">
+   <a class="btn" href="#dat-giong">Đặt giống ngay</a>
+   <a class="btn ghost" href="kien-thuc/index.html">Xem kỹ thuật trồng</a>
+  </div>
+ </div>
+ <a class="scroll-hint" href="#so-lieu" aria-label="Cuộn xuống">⌄</a>
+</section>
+
+<section class="stats" id="so-lieu">
+ <div class="wrap stats-grid">
+  <div class="stat reveal"><b data-count="6">6</b><b>–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
+  <div class="stat reveal"><b data-count="2">2</b><b>–3</b><span>ngày thu hoạch<br>một lần</span></div>
+  <div class="stat reveal"><b data-count="10">10</b><b>–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
+  <div class="stat reveal"><b data-count="2">2</b><b>–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+ </div>
+</section>
+
+<section class="sec" id="gioi-thieu">
+ <div class="wrap split">
+  <div class="split-media reveal">
+   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" src="{thumb('UnQhKOxYu-I')}" alt="Cách phân biệt tre Tứ Quý"><span class="play big">▶</span></div>
+   <p class="cap">Video: Cách phân biệt tre Tứ Quý</p>
+  </div>
+  <div class="reveal">
+   <p class="eyebrow">Giới thiệu giống</p>
+   <h2>Vì sao gọi là tre <em>“Tứ Quý”</em>?</h2>
+   <p>Vì giống tre này <strong>cho măng đều và nhiều quanh năm</strong>, không chờ mùa. Chỉ cần đủ nước, đủ dinh dưỡng và chăm sóc đúng kỹ thuật, cứ 2–3 ngày bà con lại có một lứa măng, nguồn thu đều đặn.</p>
+   <ul class="checks">
+    <li><b>Măng ngon:</b> trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</li>
+    <li><b>Lá to:</b> dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</li>
+    <li><b>Thân đặc ruột, mọc thẳng,</b> có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</li>
+    <li><b>Dễ trồng:</b> thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</li>
+    <li><b>Ít tốn công:</b> ít dùng phân hóa học và thuốc bảo vệ thực vật, cho măng tươi sạch.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="sec alt">
+ <div class="wrap">
+  <div class="sec-head reveal"><p class="eyebrow">Hành trình một vườn tre</p><h2>Từ cây giống đến mùa măng bội thu</h2></div>
+  <ol class="timeline">
+   <li class="reveal"><span class="tl-dot">1</span><div><h3>Đặt giống, chuẩn bị đất</h3><p>Nông trại tuyển chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày. Bà con múc hố sẵn: sâu 50–60 cm, rộng 60–70 cm, cách nhau 3 m × 3 m.</p></div></li>
+   <li class="reveal"><span class="tl-dot">2</span><div><h3>Trồng và giữ ẩm</h3><p>Đặt cây nằm nghiêng, lấp đất vừa đủ, phủ rơm, tưới 5 ngày liên tục. Trồng mùa nào cũng được nếu có nước tưới.</p></div></li>
+   <li class="reveal"><span class="tl-dot">3</span><div><h3>3–4 tháng: bón phân</h3><p>Khi bụi tre đâm mụt măng đầu tiên thì bón phân bò, phân dê (hoặc lân, urê) để nuôi bộ rễ.</p></div></li>
+   <li class="reveal"><span class="tl-dot">4</span><div><h3>6–8 tháng: chọn cây mẹ, cắt tỉa</h3><p>Để 1–2 cây mẹ khỏe, cắt sạch cành nhánh từ gốc lên 1–1,5 m. Bắt đầu có măng để thu.</p></div></li>
+   <li class="reveal"><span class="tl-dot">5</span><div><h3>Thu hoạch quanh năm</h3><p>Cắt măng khi cao 30–35 cm, 2–3 ngày một lần. Thay lứa cây mẹ đúng lúc để măng ra nhiều khi giá cao.</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="sec" id="kien-thuc">
+ <div class="wrap">
+  <div class="sec-head reveal"><p class="eyebrow">Chia sẻ kỹ thuật</p><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
+  <div class="agrid">{''.join(card_article(a) for a in featured)}</div>
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/index.html">Xem tất cả {len(ARTICLES)} bài kỹ thuật →</a></div>
+ </div>
+</section>
+
+<section class="sec dark" id="vuon-ba-con">
+ <div class="wrap">
+  <div class="sec-head reveal"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
+  {gallery_filters()}
+  <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
+  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY)} video) →</a></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap split rev">
+  <div class="reveal">
+   <p class="eyebrow">Cẩn thận mua nhầm giống</p>
+   <h2>Chọn sai giống, mất trắng 1–2 năm</h2>
+   <p>Giống đực hoặc giống yếu chỉ ra cành lá, chờ 1,5–2 năm vẫn không có măng. Có nơi còn bán giống Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”.</p>
+   <div class="warn"><b>⚠ Cảnh báo giả mạo:</b> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn, giống già yếu, giống đực. Bà con chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a>.</div>
+   <a class="btn ghost dark" href="kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">Đọc: Những sai lầm khi chọn giống →</a>
+  </div>
+  <div class="split-media reveal">
+   <div class="yt" data-vid="O1s_T-BOP-4"><img loading="lazy" src="{thumb('O1s_T-BOP-4')}" alt="Sai lầm mua nhầm cây giống"><span class="play big">▶</span></div>
+   <p class="cap">Video: Sai lầm mua nhầm cây giống mất 54 triệu</p>
+  </div>
+ </div>
+</section>
+
+<section class="sec alt" id="dat-giong">
+ <div class="wrap">
+  <div class="sec-head reveal"><p class="eyebrow">Đặt giống</p><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
+  <div class="steps4">
+   <div class="reveal"><span>01</span><h3>Gọi / nhắn Zalo</h3><p>Liên hệ <a href="tel:{PHONE_RAW}">{PHONE}</a> để được tư vấn số lượng và đất trồng.</p></div>
+   <div class="reveal"><span>02</span><h3>Tuyển chọn &amp; ươm</h3><p>Nông trại chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày.</p></div>
+   <div class="reveal"><span>03</span><h3>Giao khắp cả nước</h3><p>Nhận tại vườn, gửi xe khách, nhà xe hoặc giao tận nơi với đơn lớn.</p></div>
+   <div class="reveal"><span>04</span><h3>Hướng dẫn kỹ thuật</h3><p>Hỗ trợ từ lúc trồng, chăm sóc đến thu hoạch và đầu ra.</p></div>
+  </div>
+  <div class="cta-box reveal">
+   <div><h3>Bắt đầu vườn măng quanh năm của bạn</h3><p>Tư vấn miễn phí loại đất, số lượng cây và cách trồng.</p></div>
+   <div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">☎ Gọi {PHONE}</a><a class="btn ghost dark" href="{ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap faq-wrap">
+  <div class="sec-head reveal"><p class="eyebrow">Hỏi đáp</p><h2>Câu hỏi bà con hay hỏi</h2></div>
+  <details class="reveal"><summary>Bao lâu thì tre Tứ Quý có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng). Giống sai có khi phải chờ 1,5–2 năm.</p></details>
+  <details class="reveal"><summary>Trồng vào mùa nào là tốt nhất?</summary><p>Tre Tứ Quý trồng được quanh năm, miễn là có nguồn nước tưới quanh năm.</p></details>
+  <details class="reveal"><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
+  <details class="reveal"><summary>Đất xấu, đất sỏi, đất cát có trồng được không?</summary><p>Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp; đất đỏ bazan thì càng tốt. Đất phải cao ráo hoặc thoát nước tốt, chỉ chịu ngập ngắn 1–2 ngày.</p></details>
+  <details class="reveal"><summary>Có trồng dưới đường điện cao thế được không?</summary><p>Được, nhưng phải giữ cây mẹ cao khoảng 3,5–4 m và theo dõi thường xuyên để đảm bảo an toàn.</p></details>
+  <details class="reveal"><summary>Nông trại có giao giống đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn.</p></details>
+ </div>
+</section>
+"""
+    s += footer(0)
+    open(OUT + "/index.html", "w").write(s)
+
+# ---------------- ARTICLES ----------------
+def build_articles():
+    DEPTH[0]=1
+    s = head("Kỹ thuật trồng tre Tứ Quý lấy măng – Nông Trại Hạnh Phúc",
+             "Các bài chia sẻ kỹ thuật chọn giống, trồng, bón phân, cắt tỉa, thay lứa và thu hoạch măng tre Tứ Quý.", "kien-thuc/", depth=1)
+    s += nav(1, "kt")
+    s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Kiến thức</p><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
+<section class="sec"><div class="wrap">
+<div class="filters" id="catf"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}">{E(c)}</button>' for c in CATS)}</div>
+<div class="agrid" id="alist">{''.join(card_article(a,1).replace('class="acard reveal"', f'class="acard reveal" data-c="{E(a["cat"])}"') for a in ARTICLES)}</div>
+</div></section>"""
+    s += footer(1)
+    open(OUT + "/kien-thuc/index.html", "w").write(s)
+
+    for i, a in enumerate(ARTICLES):
+        vids = a["videos"]
+        related = [x for x in ARTICLES if x is not a and x["cat"] == a["cat"]][:3]
+        if len(related) < 3:
+            related += [x for x in ARTICLES if x is not a and x not in related][: 3 - len(related)]
+        s = head(a["title"] + " – Nông Trại Hạnh Phúc", a["summary"], f"kien-thuc/{a['slug']}.html", abs_img(vids[0]), depth=1)
+        s += nav(1, "kt")
+        s += f"""<article class="post">
+<header class="post-hero" style="background-image:linear-gradient(rgba(11,46,27,.78),rgba(11,46,27,.92)),url('{thumb(vids[0])}')"><div class="wrap narrow">
+ <a class="crumb" href="index.html">← Kỹ thuật</a><span class="tag">{E(a['cat'])}</span>
+ <h1>{E(a['title'])}</h1><p class="lead">{E(a['summary'])}</p>
+</div></header>
+<div class="wrap narrow post-body">
+ <div class="yt reveal" data-vid="{vids[0]}"><img src="{thumb(vids[0])}" alt="{E(a['title'])}"><span class="play big">▶</span></div>
+ {a['body']}
+ <div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
+ <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">☎ {PHONE}</a><a class="btn ghost dark" href="{ZALO}" target="_blank" rel="noopener">Zalo</a></div></div>
+</div>
+</article>
+<section class="sec alt"><div class="wrap"><div class="sec-head"><h2>Bài liên quan</h2></div><div class="agrid">{''.join(card_article(r,1) for r in related)}</div></div></section>
+"""
+        s += footer(1)
+        open(f"{OUT}/kien-thuc/{a['slug']}.html", "w").write(s)
+
+def build_gallery():
+    DEPTH[0]=0
+    s = head("Vườn tre của bà con & kết quả măng – Nông Trại Hạnh Phúc",
+             "Hình ảnh giao cây giống tre Tứ Quý, thăm vườn tre của bà con khắp nơi và kết quả thu hoạch măng.", "thu-vien.html")
+    s += nav(0, "tv")
+    s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Thư viện</p><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
+<section class="sec"><div class="wrap">{gallery_filters()}<div class="gallery">{''.join(gitem(g) for g in GALLERY)}</div></div></section>"""
+    s += footer(0)
+    open(OUT + "/thu-vien.html", "w").write(s)
+
+def build_misc():
+    shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
+    shutil.copy(os.path.join(os.path.dirname(__file__), "app.js"), OUT + "/assets/app.js")
+    open(OUT + "/assets/favicon.svg", "w").write("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0f3d24"/><g fill="none" stroke="#9be15d" stroke-width="5" stroke-linecap="round"><path d="M24 54V10"/><path d="M40 54V18"/></g><g stroke="#0f3d24" stroke-width="2"><path d="M20 24h8M20 38h8M36 30h8M36 44h8"/></g><path d="M24 20c8-8 18-8 22-6-6 2-14 6-22 6z" fill="#e8c35a"/><path d="M40 26c-8-6-14-5-18-3 6 2 11 4 18 3z" fill="#9be15d"/></svg>""")
+    open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
+    open(OUT + "/.nojekyll", "w").write("")
+    open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
+    urls = ["", "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
+    open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    s = head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html")
+    s = s.replace('href="assets/', 'href="/assets/')
+    s += nav(0).replace('href="', 'href="/').replace('href="/http', 'href="http').replace('href="/tel:', 'href="tel:').replace('src="assets', 'src="/assets')
+    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p><a class="btn" href="/">Về trang chủ</a></p></div></section>'
+    s += footer(0).replace('src="assets', 'src="/assets').replace('href="index.html', 'href="/index.html').replace('href="kien-thuc', 'href="/kien-thuc')
+    open(OUT + "/404.html", "w").write(s)
+
+build_index(); build_articles(); build_gallery(); build_misc()
+print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")
