@@ -21,7 +21,7 @@ CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "
 def head(title, desc, path, img=None, depth=0):
     p = "../" * depth
     url = f"https://{DOMAIN}/{path}"
-    img = img or abs_img("spare_r0uv")
+    img = img or abs_img("spare_dUtX")
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -130,7 +130,7 @@ def build_index():
     s += nav(0, "gt")
     s += f"""
 <section class="hero">
- <div class="hero-bg" style="background-image:url('{thumb("spare_r0uv")}')"></div>
+ <div class="hero-bg" style="background-image:url('{thumb("spare_dUtX")}')"></div>
  <div class="hero-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="wrap hero-in">
   <p class="eyebrow">🎋 Nông Trại Hạnh Phúc</p>
