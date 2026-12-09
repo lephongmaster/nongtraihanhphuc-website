@@ -1,0 +1,262 @@
+/**
+ * CỬA HÀNG ONLINE – NÔNG TRẠI HẠNH PHÚC
+ * Google Apps Script gắn với 1 file Google Sheets (miễn phí).
+ *
+ *  - Trang tính "SanPham": danh sách sản phẩm hiển thị trên website.
+ *  - Trang tính "DonHang": mỗi đơn khách đặt sẽ thêm 1 dòng ở đây.
+ *  - Trang tính "CaiDat":  email nhận thông báo, mã Telegram.
+ *
+ * Website gọi:  GET  <link web app>          -> trả danh sách sản phẩm (JSON)
+ *               POST <link web app> (JSON)   -> ghi đơn + gửi email/Telegram
+ *
+ * KHÔNG cần sửa gì trong file này. Mọi cài đặt nằm ở trang tính "CaiDat".
+ */
+
+var SHEET_SP = 'SanPham';
+var SHEET_DH = 'DonHang';
+var SHEET_CD = 'CaiDat';
+var TZ = 'Asia/Ho_Chi_Minh';
+
+var SP_HEADERS = ['Mã SP', 'Tên sản phẩm', 'Giá bán (đồng)', 'Đơn vị', 'Mô tả', 'Link ảnh', 'Hiện trên web'];
+var DH_HEADERS = ['Thời gian', 'Mã đơn', 'Họ tên', 'Số điện thoại', 'Địa chỉ', 'Sản phẩm đặt', 'Tạm tính (đồng)', 'Ghi chú của khách', 'Trạng thái'];
+var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
+
+/* ------------------------------------------------------------------ */
+/* Menu trong Google Sheets                                            */
+/* ------------------------------------------------------------------ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🛒 Cửa hàng')
+    .addItem('1. Tạo các trang tính (chạy 1 lần)', 'caiDat')
+    .addItem('2. Lấy Telegram Chat ID', 'layTelegramChatId')
+    .addItem('3. Gửi thông báo thử', 'guiThongBaoThu')
+    .addToUi();
+}
+
+/** Tạo 3 trang tính với tiêu đề cột. Chạy lại cũng không mất dữ liệu. */
+function caiDat() {
+  var ss = SpreadsheetApp.getActive();
+  ss.setSpreadsheetTimeZone(TZ);
+
+  var sp = ss.getSheetByName(SHEET_SP) || ss.insertSheet(SHEET_SP);
+  if (sp.getLastRow() === 0) {
+    sp.appendRow(SP_HEADERS);
+    sp.appendRow(['TQ01', 'Cây giống tre Tứ Quý (đã ươm khoảng 45 ngày)', '', 'cây',
+      'Cây giống cái đúng tuổi, tuyển chọn tại vườn. Có măng sau 6–8 tháng nếu trồng đúng kỹ thuật. Giao khắp cả nước.',
+      'spare_dUtX', true]);
+    sp.setFrozenRows(1);
+    sp.getRange(1, 1, 1, SP_HEADERS.length).setFontWeight('bold').setBackground('#d9ead3');
+    sp.getRange('C2:C').setNumberFormat('#,##0');
+    sp.getRange('G2:G').insertCheckboxes();
+    sp.setColumnWidth(2, 280); sp.setColumnWidth(5, 380); sp.setColumnWidth(6, 260);
+    sp.getRange('E2:E').setWrap(true);
+  }
+
+  var dh = ss.getSheetByName(SHEET_DH) || ss.insertSheet(SHEET_DH);
+  if (dh.getLastRow() === 0) {
+    dh.appendRow(DH_HEADERS);
+    dh.setFrozenRows(1);
+    dh.getRange(1, 1, 1, DH_HEADERS.length).setFontWeight('bold').setBackground('#fce5cd');
+    dh.getRange('D2:D').setNumberFormat('@');
+    dh.getRange('G2:G').setNumberFormat('#,##0');
+    dh.getRange('I2:I').setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(TRANG_THAI, true).build());
+    dh.setColumnWidth(5, 300); dh.setColumnWidth(6, 320); dh.setColumnWidth(8, 220);
+  }
+
+  var cd = ss.getSheetByName(SHEET_CD) || ss.insertSheet(SHEET_CD);
+  if (cd.getLastRow() === 0) {
+    var email = '';
+    try { email = Session.getEffectiveUser().getEmail(); } catch (e) {}
+    cd.getRange(1, 1, 5, 3).setValues([
+      ['Cài đặt', 'Giá trị', 'Giải thích'],
+      ['Email nhận thông báo', email, 'Có thể ghi nhiều email, cách nhau bằng dấu phẩy. Để trống = không gửi email.'],
+      ['Telegram Bot Token', '', 'Mã bot lấy từ @BotFather (xem hướng dẫn). Để trống = không gửi Telegram.'],
+      ['Telegram Chat ID', '', 'Bấm menu 🛒 Cửa hàng > 2. Lấy Telegram Chat ID để tự điền.'],
+      ['Tên cửa hàng', 'Nông Trại Hạnh Phúc', 'Hiện trong tiêu đề email.']
+    ]);
+    cd.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#cfe2f3');
+    cd.setColumnWidth(1, 190); cd.setColumnWidth(2, 360); cd.setColumnWidth(3, 480);
+  }
+
+  // Bỏ trang tính trống mặc định "Sheet1"/"Trang tính1" nếu còn
+  ss.getSheets().forEach(function (s) {
+    if ([SHEET_SP, SHEET_DH, SHEET_CD].indexOf(s.getName()) < 0 && s.getLastRow() === 0 && ss.getSheets().length > 3) {
+      ss.deleteSheet(s);
+    }
+  });
+  ss.setActiveSheet(sp);
+  toast_('Đã tạo xong 3 trang tính: SanPham, DonHang, CaiDat.');
+}
+
+/* ------------------------------------------------------------------ */
+/* Web app                                                             */
+/* ------------------------------------------------------------------ */
+function doGet(e) {
+  return json_({ ok: true, products: docSanPham_(false) });
+}
+
+function doPost(e) {
+  try {
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+
+    // Bẫy chống spam: ô ẩn mà người thật không bao giờ điền
+    if (d.website) return json_({ ok: true, orderId: 'OK' });
+
+    var ten = sach_(d.name, 80);
+    var sdt = String(d.phone || '').replace(/[^\d+]/g, '');
+    var diaChi = sach_(d.address, 400);
+    var ghiChu = sach_(d.note, 500);
+    if (ten.length < 2) return loi_('Vui lòng nhập họ tên.');
+    if (!/^(\+?84|0)\d{8,10}$/.test(sdt)) return loi_('Số điện thoại chưa đúng.');
+    if (diaChi.length < 5) return loi_('Vui lòng nhập địa chỉ nhận hàng.');
+    if (!Array.isArray(d.items) || d.items.length === 0) return loi_('Giỏ hàng đang trống.');
+
+    // Chống gửi trùng: cùng 1 số điện thoại chỉ đặt 1 lần mỗi 30 giây
+    var cache = CacheService.getScriptCache();
+    if (cache.get('sdt_' + sdt)) return loi_('Đơn của bạn vừa được gửi. Vui lòng chờ ít giây rồi thử lại.');
+
+    // Tính giá theo bảng giá trong Sheets (không tin giá gửi từ trình duyệt)
+    var bang = {};
+    docSanPham_(false).forEach(function (p) { bang[p.id] = p; });
+    var dong = [], tong = 0, coGiaLienHe = false;
+    d.items.slice(0, 30).forEach(function (it) {
+      var p = bang[String(it.id)];
+      var sl = Math.floor(Number(it.qty));
+      if (!p || !(sl >= 1 && sl <= 100000)) return;
+      var tien = p.price ? p.price * sl : 0;
+      if (!p.price) coGiaLienHe = true;
+      tong += tien;
+      dong.push('• ' + p.name + ' × ' + sl + ' ' + (p.unit || '') +
+        (p.price ? ' = ' + tienVN_(tien) : ' (giá liên hệ)'));
+    });
+    if (dong.length === 0) return loi_('Sản phẩm trong giỏ không còn bán. Vui lòng tải lại trang.');
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    var maDon, gio;
+    try {
+      var dh = SpreadsheetApp.getActive().getSheetByName(SHEET_DH);
+      maDon = 'DH' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + '-' + ('000' + dh.getLastRow()).slice(-4);
+      gio = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
+      dh.appendRow([new Date(), maDon, an_(ten), "'" + sdt, an_(diaChi), an_(dong.join('\n')),
+        tong, an_(ghiChu), 'Mới']);
+    } finally {
+      lock.releaseLock();
+    }
+    cache.put('sdt_' + sdt, '1', 30);
+
+    var tongChu = tienVN_(tong) + (coGiaLienHe ? ' (+ sản phẩm giá liên hệ)' : '');
+    var noiDung =
+      '🛒 ĐƠN HÀNG MỚI ' + maDon + '\n' +
+      '⏰ ' + gio + '\n\n' +
+      '👤 ' + ten + '\n' +
+      '📞 ' + sdt + '\n' +
+      '📍 ' + diaChi + '\n\n' +
+      dong.join('\n') + '\n' +
+      '💰 Tạm tính: ' + tongChu +
+      (ghiChu ? '\n📝 Ghi chú: ' + ghiChu : '');
+    guiThongBao_('Đơn hàng mới ' + maDon + ' – ' + ten + ' – ' + sdt, noiDung);
+
+    return json_({ ok: true, orderId: maDon });
+  } catch (err) {
+    console.error(err);
+    return loi_('Hệ thống đang bận, vui lòng gọi điện trực tiếp cho nông trại.');
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Thông báo                                                           */
+/* ------------------------------------------------------------------ */
+function caiDatGiaTri_() {
+  var cd = SpreadsheetApp.getActive().getSheetByName(SHEET_CD);
+  var v = {};
+  if (!cd) return v;
+  cd.getRange(1, 1, Math.max(cd.getLastRow(), 1), 2).getValues().forEach(function (r) {
+    v[String(r[0]).trim()] = String(r[1]).trim();
+  });
+  return v;
+}
+
+function guiThongBao_(tieuDe, noiDung) {
+  var c = caiDatGiaTri_();
+  var ketQua = [];
+  if (c['Email nhận thông báo']) {
+    try {
+      MailApp.sendEmail({
+        to: c['Email nhận thông báo'],
+        subject: '[' + (c['Tên cửa hàng'] || 'Cửa hàng') + '] ' + tieuDe,
+        body: noiDung + '\n\nXem tất cả đơn: ' + SpreadsheetApp.getActive().getUrl()
+      });
+      ketQua.push('Email: đã gửi');
+    } catch (e) { ketQua.push('Email: LỖI ' + e.message); console.error(e); }
+  }
+  if (c['Telegram Bot Token'] && c['Telegram Chat ID']) {
+    try {
+      var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + c['Telegram Bot Token'] + '/sendMessage', {
+        method: 'post', muteHttpExceptions: true,
+        payload: { chat_id: c['Telegram Chat ID'], text: noiDung, disable_web_page_preview: 'true' }
+      });
+      ketQua.push('Telegram: ' + (r.getResponseCode() === 200 ? 'đã gửi' : 'LỖI ' + r.getContentText()));
+    } catch (e) { ketQua.push('Telegram: LỖI ' + e.message); console.error(e); }
+  }
+  return ketQua;
+}
+
+/** Menu 3: gửi thử để kiểm tra email + Telegram. */
+function guiThongBaoThu() {
+  var kq = guiThongBao_('Thử thông báo', '✅ Đây là tin nhắn THỬ từ cửa hàng online. Nếu bạn nhận được tin này, thông báo đơn hàng đã hoạt động.');
+  SpreadsheetApp.getUi().alert(kq.length ? kq.join('\n') : 'Chưa cài email hoặc Telegram trong trang tính CaiDat.');
+}
+
+/** Menu 2: tự tìm Chat ID sau khi bạn đã nhắn 1 tin bất kỳ cho bot. */
+function layTelegramChatId() {
+  var ui = SpreadsheetApp.getUi();
+  var c = caiDatGiaTri_();
+  var token = c['Telegram Bot Token'];
+  if (!token) { ui.alert('Hãy dán Telegram Bot Token vào trang tính CaiDat (ô B3) trước.'); return; }
+  var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates', { muteHttpExceptions: true });
+  var data = JSON.parse(r.getContentText());
+  if (!data.ok) { ui.alert('Token chưa đúng. Telegram trả lời: ' + (data.description || r.getContentText())); return; }
+  var chatId = '', ten = '';
+  (data.result || []).forEach(function (u) {
+    var m = u.message || u.channel_post || u.my_chat_member;
+    if (m && m.chat) { chatId = String(m.chat.id); ten = m.chat.title || m.chat.first_name || ''; }
+  });
+  if (!chatId) { ui.alert('Chưa thấy tin nhắn nào. Mở Telegram, vào bot của bạn, bấm Bắt đầu (Start) và gửi chữ "xin chào", rồi chạy lại mục này.'); return; }
+  var cd = SpreadsheetApp.getActive().getSheetByName(SHEET_CD);
+  cd.getRange('B4').setNumberFormat('@').setValue(chatId);
+  ui.alert('Đã điền Chat ID ' + chatId + (ten ? ' (' + ten + ')' : '') + ' vào trang tính CaiDat. Giờ hãy chạy mục 3 để gửi thử.');
+}
+
+/* ------------------------------------------------------------------ */
+/* Tiện ích                                                            */
+/* ------------------------------------------------------------------ */
+function docSanPham_(tatCa) {
+  var sp = SpreadsheetApp.getActive().getSheetByName(SHEET_SP);
+  if (!sp || sp.getLastRow() < 2) return [];
+  return sp.getRange(2, 1, sp.getLastRow() - 1, SP_HEADERS.length).getValues()
+    .map(function (r, i) { r.push('DONG' + (i + 2)); return r; })
+    .filter(function (r) { return String(r[1]).trim() && (tatCa || r[6] === true || /^(có|co|x|yes|true)$/i.test(String(r[6]).trim())); })
+    .map(function (r) {
+      var gia = typeof r[2] === 'number' ? Math.round(r[2]) : (Number(String(r[2]).replace(/[^\d]/g, '')) || 0);
+      return {
+        id: String(r[0]).trim() || r[7],
+        name: String(r[1]).trim(),
+        price: gia,
+        unit: String(r[3]).trim(),
+        desc: String(r[4]).trim(),
+        image: String(r[5]).trim()
+      };
+    });
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function loi_(msg) { return json_({ ok: false, error: msg }); }
+function sach_(s, max) { return String(s || '').replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim().slice(0, max); }
+/** Chặn công thức độc hại khi ghi vào Sheets (=, +, -, @ ở đầu ô). */
+function an_(s) { s = String(s); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function tienVN_(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
+function toast_(m) { try { SpreadsheetApp.getActive().toast(m, 'Cửa hàng', 8); } catch (e) {} }
