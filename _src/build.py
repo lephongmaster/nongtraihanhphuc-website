@@ -18,10 +18,63 @@ def abs_img(vid):
 E = html.escape
 CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "Đặt giống"]
 
-def head(title, desc, path, img=None, depth=0):
+SITE_NAME = "Nông Trại Hạnh Phúc"
+SITE_URL = f"https://{DOMAIN}/"
+ORG_ID = SITE_URL + "#organization"
+# Ngày đăng các bài lên website và ngày cập nhật lớn gần nhất (dùng cho sitemap + dữ liệu có cấu trúc)
+SITE_PUBLISHED = "2026-12-08"
+SITE_UPDATED = "2026-12-09"
+IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "img")
+
+def img_size(vid):
+    try:
+        from PIL import Image
+        with Image.open(os.path.join(IMG_DIR, f"{vid}.webp")) as im:
+            return im.size
+    except Exception:
+        return (1280, 720)
+
+def img_attrs(vid, sizes="(max-width: 700px) 100vw, 400px"):
+    """src + srcset (bản 640px nếu có) + width/height để tránh nhảy bố cục (CLS)."""
+    p = "../" * DEPTH[0]
+    w, h = img_size(vid)
+    small = os.path.join(IMG_DIR, "640", f"{vid}.webp")
+    s = f'src="{p}assets/img/{vid}.webp" width="{w}" height="{h}"'
+    if os.path.exists(small):
+        sw = 640 if w >= h else 480
+        s += f' srcset="{p}assets/img/640/{vid}.webp {sw}w, {p}assets/img/{vid}.webp {w}w" sizes="{sizes}"'
+    return s
+
+def jsonld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n"
+
+def org_ld():
+    return {
+        "@type": "Organization", "@id": ORG_ID, "name": SITE_NAME,
+        "alternateName": "Măng Tre Tứ Quý Nông Trại Hạnh Phúc",
+        "url": SITE_URL, "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png", "width": 512, "height": 512},
+        "image": abs_img("spare_dUtX"),
+        "description": "Cung cấp cây giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.",
+        "telephone": "+84979978394",
+        "contactPoint": {"@type": "ContactPoint", "telephone": "+84979978394", "contactType": "sales", "areaServed": "VN", "availableLanguage": "vi"},
+        "sameAs": [YOUTUBE, FACEBOOK],
+    }
+
+def breadcrumb_ld(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+
+def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, preload=None, noindex=False):
     p = "../" * depth
     url = f"https://{DOMAIN}/{path}"
     img = img or abs_img("spare_dUtX")
+    vid = img.rsplit("/", 1)[-1].replace(".webp", "")
+    iw, ih = img_size(vid)
+    meta_robots = '<meta name="robots" content="noindex">\n' if noindex else f'<link rel="canonical" href="{url}">\n'
+    pre = ""
+    if preload:  # ảnh lớn đầu trang (LCP): tải sớm
+        pre = f'<link rel="preload" as="image" href="{p}assets/img/{preload}.webp" fetchpriority="high">\n'
+    lds = "".join(jsonld(dict({"@context": "https://schema.org"}, **x)) for x in (ld or []))
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -29,15 +82,20 @@ def head(title, desc, path, img=None, depth=0):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+{meta_robots}<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:width" content="{iw}">
+<meta property="og:image:height" content="{ih}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3d24">
 <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{p}assets/logo-512.png">
+{pre}{lds}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -53,10 +111,10 @@ def nav(depth=0, active=""):
         return f'<a href="{p}{href}"{cls}>{label}</a>'
     return f"""<header class="nav" id="top">
  <div class="wrap nav-in">
-  <a class="logo" href="{p}index.html"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
-  <nav class="menu" id="menu">
-   {a('index.html#gioi-thieu','Giống Tứ Quý','gt')}
-   {a('kien-thuc/index.html','Kỹ thuật','kt')}
+  <a class="logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" id="menu" aria-label="Menu chính">
+   {a(('' if p else './') + '#gioi-thieu','Giống Tứ Quý','gt')}
+   {a('kien-thuc/','Kỹ thuật','kt')}
    {a('thu-vien.html','Vườn bà con','tv')}
    {a('dat-hang.html','Đặt mua','dh')}
    <a class="btn btn-sm" href="tel:{PHONE_RAW}">☎ {PHONE}</a>
@@ -72,18 +130,18 @@ def footer(depth=0):
     return f"""<footer class="foot">
  <div class="wrap foot-grid">
   <div>
-   <a class="logo light" href="{p}index.html"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+   <a class="logo light" href="{p or './'}"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
    <p>Cung cấp giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.</p>
   </div>
   <div>
-   <h4>Liên hệ đặt giống</h4>
+   <p class="foot-h">Liên hệ đặt giống</p>
    <p>🛒 <a href="{p}dat-hang.html">Đặt hàng online</a></p>
    <p>☎ Điện thoại / Zalo: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
    <p><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook Nông Trại Hạnh Phúc</a></p>
    <p><a href="{YOUTUBE}" target="_blank" rel="noopener">Kênh YouTube @nongtraihanhphuc</a></p>
   </div>
   <div>
-   <h4>Kiến thức</h4>
+   <p class="foot-h">Kiến thức</p>
    {''.join(f'<p><a href="{p}kien-thuc/{x["slug"]}.html">{E(x["title"])}</a></p>' for x in ARTICLES[:5])}
   </div>
  </div>
@@ -99,7 +157,7 @@ def footer(depth=0):
 def card_article(a, depth=0):
     p = "../" * depth
     return f"""<a class="acard reveal" href="{p}kien-thuc/{a['slug']}.html">
- <div class="acard-img"><img loading="lazy" src="{thumb(a['videos'][0], hi=False)}" alt="{E(a['title'])}"><span class="tag">{E(a['cat'])}</span></div>
+ <div class="acard-img"><img loading="lazy" decoding="async" {img_attrs(a['videos'][0])} alt="{E(a['title'])}"><span class="tag">{E(a['cat'])}</span></div>
  <div class="acard-body"><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p><span class="more">Đọc bài →</span></div>
 </a>"""
 
@@ -108,7 +166,7 @@ TYPE_LABEL = {"visit": "Thăm vườn", "delivery": "Giao giống", "harvest": "
 def gitem(g):
     cls = "g-item reveal" + (" tall" if g["short"] else "")
     return f"""<figure class="{cls}" data-type="{g['type']}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
- <img loading="lazy" src="{thumb(g['id'], g['short'])}" alt="{E(g['t'])}">
+ <img loading="lazy" decoding="async" {img_attrs(g['id'], "(max-width: 700px) 50vw, 320px")} alt="{E(g['t'])}">
  <span class="play">▶</span>
  <figcaption><span class="badge b-{g['type']}">{TYPE_LABEL[g['type']]}</span>{E(g['t'])}</figcaption>
 </figure>"""
@@ -126,8 +184,12 @@ def build_index():
     DEPTH[0]=0
     featured = [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)]
     gal = [g for g in GALLERY if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
-    s = head("Măng Tre Tứ Quý – Nông Trại Hạnh Phúc | Giống tre cho măng quanh năm",
-             "Giống tre Tứ Quý cho măng quanh năm, có măng sau 6–8 tháng, khai thác 10–15 năm. Kỹ thuật trồng, chăm sóc từ kênh YouTube Nông Trại Hạnh Phúc. Đặt giống: 0979.978.394.", "")
+    site_ld = {"@type": "WebSite", "@id": SITE_URL + "#website", "name": SITE_NAME,
+               "alternateName": ["Nông Trại Hạnh Phúc – Măng Tre Tứ Quý", "nongtraihanhphuc.com"],
+               "url": SITE_URL, "inLanguage": "vi", "publisher": {"@id": ORG_ID}}
+    s = head("Măng Tre Tứ Quý – Cây giống tre lấy măng quanh năm | Nông Trại Hạnh Phúc",
+             "Cây giống tre Tứ Quý lấy măng quanh năm: có măng sau 6–8 tháng, khai thác 10–15 năm. Kỹ thuật trồng, chăm sóc từ kênh YouTube Nông Trại Hạnh Phúc. Đặt giống: 0979.978.394.", "",
+             ld=[site_ld, org_ld()], preload="spare_dUtX")
     s += nav(0, "gt")
     s += f"""
 <section class="hero">
@@ -136,10 +198,10 @@ def build_index():
  <div class="wrap hero-in">
   <p class="eyebrow">🎋 Nông Trại Hạnh Phúc</p>
   <h1>Măng Tre <em>Tứ Quý</em><br>xanh bốn mùa, thu hoạch quanh năm</h1>
-  <p class="lead">Giống tre cho măng liên tục không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+  <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
   <div class="hero-cta">
    <a class="btn" href="dat-hang.html">🛒 Đặt mua cây giống</a>
-   <a class="btn ghost" href="kien-thuc/index.html">Xem kỹ thuật trồng</a>
+   <a class="btn ghost" href="kien-thuc/">Xem kỹ thuật trồng</a>
   </div>
  </div>
  <a class="scroll-hint" href="#so-lieu" aria-label="Cuộn xuống">⌄</a>
@@ -157,7 +219,7 @@ def build_index():
 <section class="sec" id="gioi-thieu">
  <div class="wrap split">
   <div class="split-media reveal">
-   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" src="{thumb('UnQhKOxYu-I')}" alt="Cách phân biệt tre Tứ Quý"><span class="play big">▶</span></div>
+   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" decoding="async" {img_attrs('UnQhKOxYu-I', "(max-width: 900px) 100vw, 560px")} alt="Video: cách phân biệt tre Tứ Quý chuẩn giống"><span class="play big">▶</span></div>
    <p class="cap">Video: Cách phân biệt tre Tứ Quý</p>
   </div>
   <div class="reveal">
@@ -192,7 +254,7 @@ def build_index():
  <div class="wrap">
   <div class="sec-head reveal"><p class="eyebrow">Chia sẻ kỹ thuật</p><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
   <div class="agrid">{''.join(card_article(a) for a in featured)}</div>
-  <div class="center"><a class="btn ghost dark" href="kien-thuc/index.html">Xem tất cả {len(ARTICLES)} bài kỹ thuật →</a></div>
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem tất cả {len(ARTICLES)} bài kỹ thuật →</a></div>
  </div>
 </section>
 
@@ -215,7 +277,7 @@ def build_index():
    <a class="btn ghost dark" href="kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">Đọc: Những sai lầm khi chọn giống →</a>
   </div>
   <div class="split-media reveal">
-   <div class="yt" data-vid="O1s_T-BOP-4"><img loading="lazy" src="{thumb('O1s_T-BOP-4')}" alt="Sai lầm mua nhầm cây giống"><span class="play big">▶</span></div>
+   <div class="yt" data-vid="O1s_T-BOP-4"><img loading="lazy" decoding="async" {img_attrs('O1s_T-BOP-4', "(max-width: 900px) 100vw, 560px")} alt="Video: sai lầm mua nhầm cây giống tre"><span class="play big">▶</span></div>
    <p class="cap">Video: Sai lầm mua nhầm cây giống mất 54 triệu</p>
   </div>
  </div>
@@ -256,7 +318,8 @@ def build_index():
 def build_articles():
     DEPTH[0]=1
     s = head("Kỹ thuật trồng tre Tứ Quý lấy măng – Nông Trại Hạnh Phúc",
-             "Các bài chia sẻ kỹ thuật chọn giống, trồng, bón phân, cắt tỉa, thay lứa và thu hoạch măng tre Tứ Quý.", "kien-thuc/", depth=1)
+             "Các bài chia sẻ kỹ thuật chọn giống, trồng, bón phân, cắt tỉa, thay lứa và thu hoạch măng tre Tứ Quý.", "kien-thuc/", depth=1,
+             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/")])])
     s += nav(1, "kt")
     s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Kiến thức</p><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
@@ -271,15 +334,26 @@ def build_articles():
         related = [x for x in ARTICLES if x is not a and x["cat"] == a["cat"]][:3]
         if len(related) < 3:
             related += [x for x in ARTICLES if x is not a and x not in related][: 3 - len(related)]
-        s = head(a["title"] + " – Nông Trại Hạnh Phúc", a["summary"], f"kien-thuc/{a['slug']}.html", abs_img(vids[0]), depth=1)
+        url = f"{SITE_URL}kien-thuc/{a['slug']}.html"
+        art_ld = {"@type": "Article", "@id": url + "#article", "mainEntityOfPage": url,
+                  "headline": a["title"], "description": a["summary"], "image": [abs_img(vids[0])],
+                  "datePublished": SITE_PUBLISHED, "dateModified": SITE_UPDATED, "inLanguage": "vi",
+                  "articleSection": a["cat"],
+                  "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+                  "publisher": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME,
+                                "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png"}}}
+        bc = breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/"), (a["title"], url)])
+        s = head(a["title"] + ("" if SITE_NAME in a["title"] else " – " + SITE_NAME), a["summary"], f"kien-thuc/{a['slug']}.html", abs_img(vids[0]), depth=1,
+                 og_type="article", ld=[art_ld, bc], preload=vids[0])
         s += nav(1, "kt")
         s += f"""<article class="post">
 <header class="post-hero" style="background-image:linear-gradient(rgba(11,46,27,.78),rgba(11,46,27,.92)),url('{thumb(vids[0])}')"><div class="wrap narrow">
- <a class="crumb" href="index.html">← Kỹ thuật</a><span class="tag">{E(a['cat'])}</span>
+ <nav class="crumbs" aria-label="Breadcrumb"><a class="crumb" href="../">Trang chủ</a> › <a class="crumb" href="./">Kỹ thuật</a></nav><span class="tag">{E(a['cat'])}</span>
  <h1>{E(a['title'])}</h1><p class="lead">{E(a['summary'])}</p>
+ <p class="byline">{SITE_NAME} · <time datetime="{SITE_UPDATED}">Cập nhật {datetime.date.fromisoformat(SITE_UPDATED).strftime("%d/%m/%Y")}</time></p>
 </div></header>
 <div class="wrap narrow post-body">
- <div class="yt reveal" data-vid="{vids[0]}"><img src="{thumb(vids[0])}" alt="{E(a['title'])}"><span class="play big">▶</span></div>
+ <div class="yt reveal" data-vid="{vids[0]}"><img {img_attrs(vids[0], "(max-width: 820px) 100vw, 780px")} alt="Video: {E(a['title'])}"><span class="play big">▶</span></div>
  {a['body']}
  <div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
  <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">☎ {PHONE}</a><a class="btn ghost dark" href="{ZALO}" target="_blank" rel="noopener">Zalo</a></div></div>
@@ -293,7 +367,8 @@ def build_articles():
 def build_gallery():
     DEPTH[0]=0
     s = head("Vườn tre của bà con & kết quả măng – Nông Trại Hạnh Phúc",
-             "Hình ảnh giao cây giống tre Tứ Quý, thăm vườn tre của bà con khắp nơi và kết quả thu hoạch măng.", "thu-vien.html")
+             "Hình ảnh giao cây giống tre Tứ Quý, thăm vườn tre của bà con khắp nơi và kết quả thu hoạch măng.", "thu-vien.html",
+             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Vườn bà con", SITE_URL + "thu-vien.html")])])
     s += nav(0, "tv")
     s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Thư viện</p><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
 <section class="sec"><div class="wrap">{gallery_filters()}<div class="gallery">{''.join(gitem(g) for g in GALLERY)}</div></div></section>"""
@@ -305,7 +380,8 @@ def build_gallery():
 def build_shop():
     DEPTH[0]=0
     s = head("Đặt mua cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
-             "Đặt mua cây giống tre Tứ Quý và sản phẩm của Nông Trại Hạnh Phúc. Chọn sản phẩm, để lại tên, số điện thoại, địa chỉ, nông trại sẽ gọi lại xác nhận.", "dat-hang.html")
+             "Đặt mua cây giống tre Tứ Quý và sản phẩm của Nông Trại Hạnh Phúc. Chọn sản phẩm, để lại tên, số điện thoại, địa chỉ, nông trại sẽ gọi lại xác nhận.", "dat-hang.html",
+             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])])
     s += nav(0, "dh")
     s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Cửa hàng</p><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="{PHONE_RAW}" data-phone="{PHONE}" data-img-base="assets/img/">
@@ -346,7 +422,9 @@ def build_san_pham():
     gal = [g for g in GALLERY if g["id"] in ("z2pDzUhKhz8","nAPSd0mxLts","XhBh32hkGSw","LJTOoLuIz8I","yfrfXSgOmnY","CT4N7O3fkWg")]
     s = head("Cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
              "Thông tin sản phẩm của Nông Trại Hạnh Phúc: cây giống tre Tứ Quý cho măng quanh năm, có măng sau 6–8 tháng, khai thác 10–15 năm. Đặt mua online, nông trại gọi lại xác nhận.",
-             "san-pham.html", img=abs_img("cA5FNYY5RhE"))
+             "san-pham.html", img=abs_img("cA5FNYY5RhE"),
+             # Không khai báo Product: Google bắt buộc có giá (offers) hoặc đánh giá, mà giá đang để "liên hệ".
+             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), ("Cây giống tre Tứ Quý", SITE_URL + "san-pham.html")])])
     s += nav(0, "dh")
     s += f"""<main class="pd-page" id="product" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
 <section class="pd-top"><div class="wrap pd-main" id="pd-main">
@@ -409,7 +487,7 @@ def build_san_pham():
   <details><summary>Trồng vào mùa nào?</summary><p>Trồng được quanh năm, miễn là có nguồn nước tưới.</p></details>
   <details><summary>Đất xấu có trồng được không?</summary><p>Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp. Đất cần cao ráo hoặc thoát nước tốt.</p></details>
   <details><summary>Nông trại có giao đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn.</p></details>
-  <div class="center"><a class="btn ghost dark" href="kien-thuc/index.html">Xem các bài kỹ thuật trồng →</a></div>
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem các bài kỹ thuật trồng →</a></div>
  </div>
 </section>
 
@@ -434,12 +512,13 @@ def build_misc():
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
     urls = ["", "dat-hang.html", "san-pham.html", "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
-    open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-    s = head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html")
-    s = s.replace('href="assets/', 'href="/assets/')
-    s += nav(0).replace('href="', 'href="/').replace('href="/http', 'href="http').replace('href="/tel:', 'href="tel:').replace('src="assets', 'src="/assets')
+    open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc><lastmod>{SITE_UPDATED}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    import re
+    absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
+    s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))
+    s += absol(nav(0))
     s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p><a class="btn" href="/">Về trang chủ</a></p></div></section>'
-    s += footer(0).replace('src="assets', 'src="/assets').replace('href="index.html', 'href="/index.html').replace('href="kien-thuc', 'href="/kien-thuc')
+    s += absol(footer(0))
     open(OUT + "/404.html", "w").write(s)
 
 build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_misc()
