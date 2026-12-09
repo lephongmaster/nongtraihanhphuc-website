@@ -321,11 +321,12 @@ def build_shop():
    <form id="order-form" novalidate>
     <h3>Thông tin nhận hàng</h3>
     <label>Họ và tên *<input name="name" required maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>
-    <label>Số điện thoại / Zalo *<input name="phone" required type="tel" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="09xx xxx xxx"></label>
-    <label>Địa chỉ nhận hàng *<textarea name="address" required maxlength="400" rows="3" autocomplete="street-address" placeholder="Số nhà / thôn, xã, huyện, tỉnh"></textarea></label>
+    <label>Số điện thoại / Zalo *<input name="phone" required type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="Ví dụ: 0912 345 678" aria-describedby="phone-err"><small class="field-err" id="phone-err" aria-live="polite"></small></label>
+    <label>Địa chỉ nhận hàng *<textarea name="address" required maxlength="400" rows="3" autocomplete="off" placeholder="Số nhà/thôn, xã/phường, tỉnh/thành phố"></textarea><small class="field-tip">Gõ tên xã/phường hoặc tỉnh, hệ thống sẽ gợi ý để chọn nhanh (theo địa giới mới từ 1/7/2025, gõ tên cũ cũng được).</small></label>
     <label>Ghi chú (không bắt buộc)<textarea name="note" maxlength="500" rows="2" placeholder="Ví dụ: loại đất, diện tích, thời gian muốn nhận cây…"></textarea></label>
     <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-    <button class="btn" type="submit">Gửi đơn đặt hàng</button>
+    <button class="btn" type="submit" disabled>Gửi đơn đặt hàng</button>
+    <p class="form-hint" id="form-hint">Chọn sản phẩm vào giỏ trước khi gửi đơn.</p>
     <p class="order-msg" id="order-msg" role="status" hidden></p>
     <p class="fine">Thông tin của bạn chỉ dùng để nông trại liên hệ giao hàng. Cần gấp? Gọi <a href="tel:{PHONE_RAW}">{PHONE}</a>.</p>
    </form>
@@ -334,20 +335,105 @@ def build_shop():
 </div></section>
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
+<script src="assets/addr.js"></script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
     open(OUT + "/dat-hang.html", "w").write(s)
 
+def build_san_pham():
+    DEPTH[0]=0
+    gal = [g for g in GALLERY if g["id"] in ("z2pDzUhKhz8","nAPSd0mxLts","XhBh32hkGSw","LJTOoLuIz8I","yfrfXSgOmnY","CT4N7O3fkWg")]
+    s = head("Cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
+             "Thông tin sản phẩm của Nông Trại Hạnh Phúc: cây giống tre Tứ Quý cho măng quanh năm, có măng sau 6–8 tháng, khai thác 10–15 năm. Đặt mua online, nông trại gọi lại xác nhận.",
+             "san-pham.html", img=abs_img("cA5FNYY5RhE"))
+    s += nav(0, "dh")
+    s += f"""<main class="pd-page" id="product" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
+<section class="pd-top"><div class="wrap pd-main" id="pd-main">
+ <div class="pd-gallery"><div class="pd-main-img sk"></div></div>
+ <div class="pd-info"><p class="pd-crumb">Đang tải sản phẩm…</p><div class="pd-skel"></div><div class="pd-skel s2"></div><div class="pd-skel s3"></div></div>
+</div></section>
+
+<section class="pd-stats pd-tq">
+ <div class="wrap stats-grid">
+  <div class="stat"><b>6–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
+  <div class="stat"><b>2–3</b><span>ngày thu hoạch<br>một lần</span></div>
+  <div class="stat"><b>10–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+ </div>
+</section>
+
+<section class="sec"><div class="wrap pd-detail">
+ <article class="pd-desc-box">
+  <p class="eyebrow">Thông tin sản phẩm</p>
+  <h2>Mô tả chi tiết</h2>
+  <div id="pd-desc" class="pd-desc"></div>
+ </article>
+ <aside class="pd-why pd-tq">
+  <h3>Vì sao bà con chọn giống của nông trại?</h3>
+  <ul class="checks">
+   <li><b>Giống cái đúng tuổi,</b> tuyển chọn tại vườn, ươm khoảng 45 ngày trước khi giao.</li>
+   <li><b>Cho măng quanh năm:</b> măng trắng, giòn, ngọt; luộc lên vàng óng.</li>
+   <li><b>Dễ trồng:</b> chịu được đất bạc màu, cát, sỏi đá; đất đỏ bazan càng tốt.</li>
+   <li><b>Hỗ trợ kỹ thuật</b> từ lúc trồng, chăm sóc đến thu hoạch.</li>
+  </ul>
+  <div class="warn"><b>⚠ Cẩn thận hàng giả:</b> chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a> hoặc trang web này.</div>
+ </aside>
+</div></section>
+
+<section class="sec alt pd-tq">
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Bấm vào ảnh để xem video thực tế tại vườn của bà con.</p></div>
+  <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
+  <div class="center"><a class="btn ghost dark" href="thu-vien.html">Xem thêm vườn của bà con →</a></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Mua hàng dễ dàng</p><h2>Đặt online, không cần trả tiền trước</h2></div>
+  <div class="steps4">
+   <div><span>01</span><h3>Chọn số lượng</h3><p>Bấm “Đặt mua ngay”, điền tên, số điện thoại và địa chỉ.</p></div>
+   <div><span>02</span><h3>Nông trại gọi lại</h3><p>Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao.</p></div>
+   <div><span>03</span><h3>Giao khắp cả nước</h3><p>Gửi xe khách, nhà xe, hoặc giao tận vườn với đơn lớn.</p></div>
+   <div><span>04</span><h3>Hướng dẫn kỹ thuật</h3><p>Hỗ trợ trồng, chăm sóc đến khi thu hoạch.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec alt pd-tq">
+ <div class="wrap faq-wrap">
+  <div class="sec-head"><p class="eyebrow">Hỏi đáp</p><h2>Bà con hay hỏi trước khi đặt giống</h2></div>
+  <details><summary>Bao lâu thì có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng).</p></details>
+  <details><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
+  <details><summary>Trồng vào mùa nào?</summary><p>Trồng được quanh năm, miễn là có nguồn nước tưới.</p></details>
+  <details><summary>Đất xấu có trồng được không?</summary><p>Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp. Đất cần cao ráo hoặc thoát nước tốt.</p></details>
+  <details><summary>Nông trại có giao đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn.</p></details>
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/index.html">Xem các bài kỹ thuật trồng →</a></div>
+ </div>
+</section>
+
+<section class="sec" id="pd-related" hidden>
+ <div class="wrap"><h2 class="shop-h">Sản phẩm khác của nông trại</h2><div class="pgrid"></div></div>
+</section>
+</main>
+<div class="pd-bar" id="pd-bar"></div>
+<a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
+<script src="assets/shop-config.js"></script>
+<script src="assets/shop.js"></script>
+"""
+    s += footer(0)
+    open(OUT + "/san-pham.html", "w").write(s)
+
 def build_misc():
     shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
-    for f in ("app.js", "shop.js", "shop-config.js"):
+    for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json"):
         shutil.copy(os.path.join(os.path.dirname(__file__), f), OUT + "/assets/" + f)
     open(OUT + "/assets/favicon.svg", "w").write("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0f3d24"/><g fill="none" stroke="#9be15d" stroke-width="5" stroke-linecap="round"><path d="M24 54V10"/><path d="M40 54V18"/></g><g stroke="#0f3d24" stroke-width="2"><path d="M20 24h8M20 38h8M36 30h8M36 44h8"/></g><path d="M24 20c8-8 18-8 22-6-6 2-14 6-22 6z" fill="#e8c35a"/><path d="M40 26c-8-6-14-5-18-3 6 2 11 4 18 3z" fill="#9be15d"/></svg>""")
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
-    urls = ["", "dat-hang.html", "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
+    urls = ["", "dat-hang.html", "san-pham.html", "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
     open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     s = head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html")
     s = s.replace('href="assets/', 'href="/assets/')
@@ -356,5 +442,5 @@ def build_misc():
     s += footer(0).replace('src="assets', 'src="/assets').replace('href="index.html', 'href="/index.html').replace('href="kien-thuc', 'href="/kien-thuc')
     open(OUT + "/404.html", "w").write(s)
 
-build_index(); build_articles(); build_gallery(); build_shop(); build_misc()
+build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_misc()
 print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")
