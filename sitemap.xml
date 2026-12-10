@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 <url><loc>https://nongtraihanhphuc.com/</loc><lastmod>2026-12-10</lastmod></url>
 <url><loc>https://nongtraihanhphuc.com/dat-hang.html</loc><lastmod>2026-12-10</lastmod></url>
-<url><loc>https://nongtraihanhphuc.com/san-pham.html</loc><lastmod>2026-12-10</lastmod></url>
+<url><loc>https://nongtraihanhphuc.com/san-pham.html</loc><lastmod>2026-12-10</lastmod><image:image><image:loc>https://nongtraihanhphuc.com/assets/img/giong-tre-tu-quy-cay-giong-co-bau.webp</image:loc></image:image><image:image><image:loc>https://nongtraihanhphuc.com/assets/img/thu-hoach-mang-tre-tu-quy.webp</image:loc></image:image><image:image><image:loc>https://nongtraihanhphuc.com/assets/img/giao-cay-giong-tre-tu-quy-toan-quoc.webp</image:loc></image:image><image:image><image:loc>https://nongtraihanhphuc.com/assets/img/mang-tre-tu-quy-moc-quanh-goc.webp</image:loc></image:image><image:image><image:loc>https://nongtraihanhphuc.com/assets/img/bui-tre-tu-quy-ra-nhieu-mang.webp</image:loc></image:image></url>
 <url><loc>https://nongtraihanhphuc.com/thu-vien.html</loc><lastmod>2026-12-10</lastmod></url>
 <url><loc>https://nongtraihanhphuc.com/kien-thuc/</loc><lastmod>2026-12-10</lastmod></url>
 <url><loc>https://nongtraihanhphuc.com/kien-thuc/cach-phan-biet-tre-tu-quy.html</loc><lastmod>2026-12-10</lastmod></url>

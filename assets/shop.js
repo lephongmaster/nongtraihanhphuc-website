@@ -422,7 +422,7 @@
       shown = true; P = p;
       if (st.v && !findVariant(P, st.v)) st.v = '';
       st.q = Math.max(st.q, minQty(P, st.v));
-      document.title = p.name + ' – Nông Trại Hạnh Phúc';
+      if (!document.querySelector('.pd-extra[data-sp="' + String(p.id).replace(/"/g, '') + '"]')) document.title = p.name + ' – Nông Trại Hạnh Phúc'; // SP có nội dung SEO soạn sẵn thì giữ tiêu đề SEO
       document.body.classList.toggle('pd-other', !/t[ứu] qu[ýy]|tre|m[ăa]ng|gi[ốo]ng/i.test(p.name + ' ' + (p.desc || '')));
       var imgs = imgList(p);
       var firstLine = (p.desc || '').split('\n')[0];
@@ -442,10 +442,12 @@
           '<div class="pd-buy"><button type="button" class="btn ghost dark pd-add">🛒 Thêm vào giỏ</button>' +
           '<button type="button" class="btn pd-now">Đặt mua ngay</button></div>' +
           '<div class="pd-contact"><a class="c-tel" href="tel:' + TEL + '"><span class="ic">📞</span>Gọi ' + PHONE + '</a><a class="c-zalo" href="https://zalo.me/' + TEL + '" target="_blank" rel="noopener"><span class="ic zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>' +
-          '<ul class="pd-trust"><li><b>Không cần trả tiền trước.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.</li><li><b>Giao bằng xe khách, nhà xe</b> hoặc tận vườn với đơn lớn.</li><li><b>Hướng dẫn kỹ thuật</b> từ lúc trồng đến khi thu hoạch.</li></ul>' +
+          '<ul class="pd-trust"><li><b>Đặt mua cây giống nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.</li><li><b>Giao bằng xe khách, nhà xe</b> hoặc tận vườn với đơn lớn.</li><li><b>Hướng dẫn kỹ thuật</b> từ lúc trồng đến khi thu hoạch.</li></ul>' +
         '</div>';
       var descBox = document.getElementById('pd-desc');
-      if (descBox) descBox.innerHTML = descHtml(p.desc) || '<p>Liên hệ nông trại để được tư vấn chi tiết.</p>';
+      var extra = null;
+      document.querySelectorAll('.pd-extra').forEach(function (x) { var on = x.getAttribute('data-sp') === String(p.id); x.hidden = !on; if (on) extra = x; });
+      if (descBox) descBox.innerHTML = descHtml(p.desc) || (extra ? '' : '<p>Liên hệ nông trại để được tư vấn chi tiết.</p>');
       fallbackImgs(main);
 
       // Phần đặt hàng cuối trang

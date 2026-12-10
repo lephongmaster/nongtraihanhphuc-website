@@ -362,3 +362,53 @@ GALLERY = [
  dict(id="rIlSxRzvY7k", t="Năng suất thực tế của vườn măng tre Tứ Quý", type="harvest", short=False, d="2021"),
  dict(id="wiHeYPH8TF0", t="Bất ngờ với tốc độ phát triển của tre Tứ Quý", type="harvest", short=True, d="2022"),
 ]
+
+# Nội dung chi tiết thêm cho từng sản phẩm (theo Mã SP trong Google Sheet), hiện dưới phần "Mô tả" trên trang san-pham.html.
+# Mỗi dòng: ("h", tiêu đề) | ("li", gạch đầu dòng) | ("p", đoạn văn) | ("img", tên ảnh trong assets/img, chú thích ảnh) | ("tags", hashtag)
+SP_CHI_TIET = {
+    "TQ01": [
+        ("title", "GIỐNG TRE TỨ QUÝ LẤY MĂNG"),
+        ("h", "1. THÔNG TIN SẢN PHẨM:"),
+        ("li", "Tên sản phẩm: GIỐNG CHUẨN MĂNG TRE TỨ QUÝ LẤY MĂNG QUANH NĂM"),
+        ("li", "Số lượng: 20 cây"),
+        ("li", "Kỹ thuật: Có hướng dẫn đầy đủ kỹ thuật cho bà con yên tâm trồng."),
+        ("li", "Quy cách cây giống: Cây giống có bầu nhỏ, vận chuyển đi toàn quốc không bị động rễ, phát triển nhanh."),
+        ("li", "Xuất xứ: NÔNG TRẠI HẠNH PHÚC- Gần Bà Tô, Bà Rịa Vũng Tàu."),
+        ("img", "giong-tre-tu-quy-cay-giong-co-bau", "Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"),
+        ("h", "2. CHẤT LƯỢNG CÂY GIỐNG:"),
+        ("li", "Cây giống tại Nông Trại Hạnh Phúc đã trải qua sàng lọc, loại bỏ cây giống lỗi khuyết và già yếu, chỉ chọn cây giống cái, sung sức do đó khi trồng mới có măng sớm và năng suất cao!"),
+        ("li", "Giống Tre Tứ Quý cho măng quanh năm, năng suất cao và ít tốn công chăm sóc."),
+        ("li", "Chỉ cần bà con đặt giống và trồng đúng kỹ thuật được hướng dẫn sẽ có măng thu sớm, năng suất cao và ít tốn công chăm sóc."),
+        ("li", "Bà con đặt giống sẽ được hướng dẫn đầy đủ kỹ thuật trồng và chăm sóc!"),
+        ("li", "Tre Tứ Quý không phân biệt khí hậu và đất."),
+        ("li", "Yêu cầu: Đất không bị úng nước và có nước tưới quanh năm thì trồng mới có hiệu quả!"),
+        ("img", "thu-hoach-mang-tre-tu-quy", "Thu hoạch xe măng tre Tứ Quý tươi tại vườn Nông Trại Hạnh Phúc"),
+        ("h", "3. KHOẢNG CÁCH TRỒNG:"),
+        ("li", "Khoảng cách trồng là 3x3 mét. Hàng cách hàng, cây cách cây đều 3 mét."),
+        ("li", "Số lượng cây: Cứ 1 hécta = 1ha = 10.000 m2 thì trồng được khoảng 1000 cây."),
+        ("h", "4. SẢN LƯỢNG VÀ GIÁ MĂNG:"),
+        ("li", "Nếu chọn đúng giống + trồng và chăm sóc đúng kỹ thuật từ năm thứ 2-3 trở đi cho thu hoạch từ 30-35 tấn/ha/năm."),
+        ("li", "Giá măng tùy theo địa phương sẽ khác nhau, trung bình các tỉnh phía nam từ 10k-20k/kg măng nguyên vỏ."),
+        ("h", "5. THỜI GIAN GIAO HÀNG:"),
+        ("li", "Thời gian ship hàng từ 3-7 ngày tùy theo xa gần. Nông trại mình đã gửi giống đi rất nhiều nên có kinh nghiệm, mọi người cứ yên tâm nhé!"),
+        ("li", "Vì cây giống mình gửi đi chuyển về lại sẽ rất yếu, nên mong bạn chắc chắn mua mới đặt giống giúp mình nha! Cảm ơn cả nhà mình rất nhiều nè!"),
+        ("p", "Mình có gửi giống đi cả nước, tỉnh nào cũng gửi được!"),
+        ("img", "giao-cay-giong-tre-tu-quy-toan-quoc", "Bốc cây giống tre Tứ Quý lên xe tải giao đi toàn quốc"),
+        ("p", "Số lượng ít mình gửi qua bưu điện giao hàng nhanh. Còn số lượng nhiều mình gửi qua xe khách hoặc xe tải."),
+        ("img", "mang-tre-tu-quy-moc-quanh-goc", "Măng tre Tứ Quý mọc quanh gốc khi trồng đúng kỹ thuật"),
+        ("p", "Hãy trồng và chăm sóc đúng kỹ thuật được hướng dẫn để có măng sớm và năng suất cao!"),
+        ("img", "bui-tre-tu-quy-ra-nhieu-mang", "Bụi tre Tứ Quý ra nhiều măng, năng suất cao, ít tốn công chăm sóc"),
+        ("p", "Trồng và chăm sóc theo kỹ thuật được hướng dẫn cho năng suất cao, ít tốn công chăm sóc."),
+        ("p", "Tre Tứ Quý Nông Trại Hạnh Phúc"),
+        ("tags", "#tretuquy #TreTuQuy #trelaymang #tresieumang #Tre_Tứ_Quý #Giống_Tre #giongtre #giongtretuquy #caygiongtre #mang_tre_tu_quy"),
+    ],
+}
+
+# SEO cho trang sản phẩm (san-pham.html). Giá phải khớp tab BangGia trong Google Sheet: đổi giá ở Sheet thì sửa luôn ở đây.
+SP_SEO = {
+    "id": "TQ01",
+    "name": "Cây giống tre Tứ Quý lấy măng quanh năm",
+    "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
+    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc 3–7 ngày. Giá 35.000–72.000đ/cây theo số lượng, có hướng dẫn kỹ thuật trồng. Gọi 0979.978.394.",
+    "low": 35000, "high": 72000, "offers": 7,
+}
