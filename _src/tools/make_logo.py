@@ -33,14 +33,20 @@ def recolor(im):
     return Image.fromarray(np.concatenate([out, a[..., 3:]], 2).astype("uint8"), "RGBA")
 
 def emblem(logo, S=1024):
-    """Biểu tượng tròn: ông nông dân + cây lá trên nền kem, viền xanh lá."""
-    x0, y0, x1, y1 = 142, 114, 370, 279
+    """Biểu tượng tròn: ông nông dân + cây lá trên nền kem, viền xanh lá.
+    Đặt nhân vật cao lên giữa vòng tròn; phần thân phía dưới được kéo dài
+    (lặp hàng điểm ảnh cuối) xuống tới mép tròn để không bị cụt."""
+    x0, y0, x1, y1 = 142, 108, 370, 279
     c0 = Image.new("RGBA", (x1 - x0, y1 - y0), CREAM + (255,)); c0.alpha_composite(logo.crop((x0, y0, x1, y1)))
-    k = 3.9
+    k = 3.4
     crop = c0.resize((int((x1 - x0) * k), int((y1 - y0) * k)), Image.LANCZOS)
+    top = 175                                    # khoảng cách từ đỉnh vòng tròn tới mũ
     em = Image.new("RGBA", (S, S), CREAM + (255,))
-    em.alpha_composite(crop, ((S - crop.width) // 2, S - crop.height - 40))
-    ImageDraw.Draw(em).rectangle((0, S - 44, S, S), fill=(15, 61, 36, 255))
+    left = (S - crop.width) // 2
+    em.alpha_composite(crop, (left, top))
+    last = crop.crop((0, crop.height - 2, crop.width, crop.height - 1))
+    for y in range(top + crop.height - 1, S):
+        em.alpha_composite(last, (left, y))
     mask = Image.new("L", (S, S), 0); ImageDraw.Draw(mask).ellipse((4, 4, S - 5, S - 5), fill=255)
     em.putalpha(mask)
     ImageDraw.Draw(em).ellipse((4, 4, S - 5, S - 5), outline=(58, 163, 92, 255), width=40)
