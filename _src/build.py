@@ -587,4 +587,19 @@ def build_misc():
     open(OUT + "/404.html", "w").write(s)
 
 build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_misc()
+
+def cache_bust():
+    """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""
+    import hashlib, re
+    ver = {}
+    for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js"):
+        ver[f] = hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
+    pat = re.compile(r'(assets/(style\.css|app\.js|shop\.js|shop-config\.js|addr\.js))"')
+    for root, _, files in os.walk(OUT):
+        for fn in files:
+            if fn.endswith(".html"):
+                fp = os.path.join(root, fn); t = open(fp).read()
+                t2 = pat.sub(lambda m: f'{m.group(1)}?v={ver[m.group(2)]}"', t)
+                if t2 != t: open(fp, "w").write(t2)
+cache_bust()
 print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")
