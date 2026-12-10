@@ -469,3 +469,4 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .min-note{margin:.35rem 0 0;font-size:.85rem;font-weight:600;color:#a0661a}
 .min-note:empty{display:none}
 .pcard .min-note{margin:-.2rem 0 .6rem}
+.soc-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.27em;margin-right:.4em}
