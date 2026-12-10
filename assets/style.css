@@ -466,3 +466,6 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 }
 .od-prod .pd-price{font-size:1.6rem}
 #dat-hang-ngay{scroll-margin-top:64px}
+.min-note{margin:.35rem 0 0;font-size:.85rem;font-weight:600;color:#a0661a}
+.min-note:empty{display:none}
+.pcard .min-note{margin:-.2rem 0 .6rem}

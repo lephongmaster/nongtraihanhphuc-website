@@ -20,7 +20,14 @@
   /* ---------- Giá ---------- */
   function variantsOf(p) { return (p && p.variants && p.variants.length) ? p.variants : []; }
   // Có cần khách chọn phân loại không (nhiều loại, hoặc 1 loại có tên)
-  function hasChoice(p) { var v = variantsOf(p); return v.length > 1 || (v.length === 1 && !!v[0].name); }
+  function hasChoice(p) { return variantsOf(p).length > 1; }
+  // Số lượng mua tối thiểu = mức "Mua từ" nhỏ nhất (ví dụ bảng giá bắt đầu từ 5 cây)
+  function minQty(p, vname) {
+    var vs = variantsOf(p); if (!vs.length) return 1;
+    var v = findVariant(p, vname), list = v ? [v] : vs;
+    return Math.max(1, Math.min.apply(null, list.map(function (x) { return x.tiers.length ? x.tiers[0].min : 1; })));
+  }
+  function minNote(p, vname) { var m = minQty(p, vname); return m > 1 ? 'Mua tối thiểu ' + m + (p.unit ? ' ' + p.unit : '') : ''; }
   function findVariant(p, name) {
     var vs = variantsOf(p), f = null;
     vs.forEach(function (v) { if (v.name === name) f = v; });
@@ -227,7 +234,8 @@
           '<a class="more-link" href="' + u + '">Xem thông tin sản phẩm →</a>' +
           (hasChoice(p) ? '<label class="vsel">Phân loại<select><option value="">-- Chọn phân loại --</option>' +
             vs.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('') + '</select></label>' : '') +
-          '<div class="buy">' + qtyBox() + '<button type="button" class="btn add">Thêm vào giỏ</button></div></div></article>';
+          (minQty(p) > 1 ? '<p class="min-note">' + esc(minNote(p)) + '</p>' : '') +
+          '<div class="buy">' + qtyBox('', minQty(p)) + '<button type="button" class="btn add">Thêm vào giỏ</button></div></div></article>';
       }).join('');
       fallbackImgs(grid);
       renderCart();
@@ -236,21 +244,25 @@
       var card = e.target.closest('.pcard'); if (!card) return;
       var d = e.target.getAttribute('data-d');
       if (d) {
-        var inp = card.querySelector('.qty input');
-        inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + +d);
+        var inp = card.querySelector('.qty input'), cs = card.querySelector('select');
+        inp.value = Math.max(minQty(byId[card.getAttribute('data-id')], cs ? cs.value : ''), (parseInt(inp.value, 10) || 1) + +d);
         card.dataset.touched = 1; cardPrice(card); return;
       }
       if (!e.target.classList.contains('add')) return;
       var p = byId[card.getAttribute('data-id')], sel = card.querySelector('select');
       if (sel && !findVariant(p, sel.value)) { sel.classList.add('need'); sel.focus(); flash(e.target, 'Chọn phân loại'); return; }
-      var q = card.querySelector('.qty input');
-      addToCart(p.id, sel ? sel.value : (variantsOf(p)[0] || {}).name || '', parseInt(q.value, 10) || 1);
+      var q = card.querySelector('.qty input'), vn = sel ? sel.value : (variantsOf(p)[0] || {}).name || '';
+      q.value = Math.max(minQty(p, vn), parseInt(q.value, 10) || 1);
+      addToCart(p.id, vn, +q.value);
       renderCart(); flash(e.target, '✓ Đã thêm');
     });
     function onCardEdit(e) {
       var card = e.target.closest('.pcard'); if (!card) return;
       if (e.target.tagName === 'SELECT') e.target.classList.remove('need');
-      if (e.type === 'change' && e.target.type === 'number' && !(parseInt(e.target.value, 10) >= 1)) e.target.value = 1;
+      var cp = byId[card.getAttribute('data-id')], cs = card.querySelector('select'), cm = minQty(cp, cs ? cs.value : '');
+      var qi = card.querySelector('.qty input');
+      if (e.type === 'change' && !((parseInt(qi.value, 10) || 0) >= cm)) qi.value = cm;
+      var mn = card.querySelector('.min-note'); if (mn) mn.textContent = minNote(cp, cs ? cs.value : '');
       card.dataset.touched = 1; cardPrice(card);
     }
     grid.addEventListener('change', onCardEdit);
@@ -266,7 +278,7 @@
           var s = splitKey(k), p = byId[s.id], q = cart[k], g = unitPrice(p, s.v, q);
           if (g) total += g * q; else lienHe = true;
           return '<div class="ci" data-k="' + esc(k) + '"><img data-fb src="' + esc(imgList(p)[0]) + '" alt=""><div><b><a href="' + productUrl(p) + '">' + esc(p.name) + '</a></b>' +
-            (s.v ? '<i class="ci-v">Phân loại: ' + esc(s.v) + '</i>' : '') + '<span>' +
+            (s.v && hasChoice(p) ? '<i class="ci-v">Phân loại: ' + esc(s.v) + '</i>' : '') + '<span>' +
             (g ? vnd(g) + ' × ' + q + ' = ' + vnd(g * q) : 'Giá liên hệ') + '</span></div>' +
             '<div class="qty sm"><button type="button" data-c="-1" aria-label="Bớt">−</button><input type="number" min="1" value="' + q + '" aria-label="Số lượng"><button type="button" data-c="1" aria-label="Thêm">+</button></div>' +
             '<button type="button" class="rm" aria-label="Xóa">×</button></div>';
@@ -281,13 +293,14 @@
       var k = row.getAttribute('data-k');
       if (e.target.classList.contains('rm')) delete cart[k];
       var c = e.target.getAttribute('data-c');
-      if (c) { cart[k] = (cart[k] || 1) + +c; if (cart[k] < 1) delete cart[k]; }
+      if (c) { var sk = splitKey(k), m = minQty(byId[sk.id], sk.v); cart[k] = Math.max(m, (cart[k] || 1) + +c); }
       renderCart();
     });
     cartBox.addEventListener('change', function (e) {
       var row = e.target.closest('.ci'); if (!row) return;
       var q = parseInt(e.target.value, 10), k = row.getAttribute('data-k');
-      if (q >= 1) cart[k] = q; else delete cart[k];
+      var sk = splitKey(k), m = minQty(byId[sk.id], sk.v);
+      if (q >= 1) cart[k] = Math.max(m, q); else delete cart[k];
       renderCart();
     });
 
@@ -335,17 +348,18 @@
       }).join('') + '</div></div>';
     }
     function ctlHtml(big) {
-      return chipsHtml() + '<div class="pd-qrow"><p class="pd-lbl">Số lượng' + (P.unit ? ' (' + esc(P.unit) + ')' : '') + '</p>' + qtyBox(big ? 'lg' : '', st.q) + '</div>';
+      return chipsHtml() + '<div class="pd-qrow"><p class="pd-lbl">Số lượng' + (P.unit ? ' (' + esc(P.unit) + ')' : '') + '</p>' + qtyBox(big ? 'lg' : '', st.q) + '<p class="min-note"></p></div>';
     }
     function tiersHtml() {
       var v = findVariant(P, st.v);
       var src = v ? [v] : (hasChoice(P) ? [] : variantsOf(P));
       var t = src.length ? src[0].tiers : [];
       if (t.length < 2) return '';
-      return '<div class="pd-tiers"><p class="pd-lbl">🏷 Mua nhiều giá tốt hơn' + (v && v.name ? ' <small>(' + esc(v.name) + ')</small>' : '') + '</p><div class="tier-list">' +
+      return '<div class="pd-tiers"><p class="pd-lbl">🏷 Mua nhiều giá tốt hơn' + (v && v.name && hasChoice(P) ? ' <small>(' + esc(v.name) + ')</small>' : '') + '</p><div class="tier-list">' +
         t.map(function (x, i) {
           var to = t[i + 1] ? t[i + 1].min - 1 : 0;
-          var lbl = to ? (x.min === to ? x.min : x.min + '–' + to) : '≥ ' + x.min;
+          var n = function (k) { return k.toLocaleString('vi-VN'); };
+          var lbl = to ? (x.min === to ? n(x.min) : n(x.min) + '–' + n(to)) : '≥ ' + n(x.min);
           var on = st.q >= x.min && (!t[i + 1] || st.q < t[i + 1].min);
           return '<div class="tier' + (on ? ' on' : '') + '"><span>' + lbl + (P.unit ? ' ' + esc(P.unit) : '') + '</span><b>' + vnd(x.price) + '</b></div>';
         }).join('') + '</div></div>';
@@ -366,6 +380,7 @@
       pd.querySelectorAll('.pd-tierbox').forEach(function (el) { el.innerHTML = tiersHtml(); });
       pd.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', !!findVariant(P, st.v) && c.getAttribute('data-v') === findVariant(P, st.v).name && hasChoice(P) && st.v === c.getAttribute('data-v')); });
       pd.querySelectorAll('.pd-ctl .qty input').forEach(function (i) { if (document.activeElement !== i) i.value = st.q; });
+      pd.querySelectorAll('.pd-ctl .min-note').forEach(function (n) { n.textContent = minNote(P, st.v); });
       if (bar) {
         var g = unitPrice(P, st.v, st.q);
         bar.querySelector('span').innerHTML = (st.touched && g && !needVariant()) ? vnd(g * st.q) + ' <small>(' + st.q + ' ' + esc(P.unit || '') + ')</small>' : rangeHtml(P);
@@ -375,16 +390,20 @@
 
     pd.addEventListener('click', function (e) {
       var c = e.target.closest('.chip');
-      if (c) { st.v = c.getAttribute('data-v'); st.touched = true; pd.querySelectorAll('.pd-var').forEach(function (x) { x.classList.remove('need'); }); refresh(); return; }
+      if (c) { st.v = c.getAttribute('data-v'); st.q = Math.max(st.q, minQty(P, st.v)); st.touched = true; pd.querySelectorAll('.pd-var').forEach(function (x) { x.classList.remove('need'); }); refresh(); return; }
       var d = e.target.getAttribute && e.target.getAttribute('data-d');
-      if (d && e.target.closest('.pd-ctl')) { st.q = Math.max(1, st.q + +d); st.touched = true; refresh(); }
+      if (d && e.target.closest('.pd-ctl')) { st.q = Math.max(minQty(P, st.v), st.q + +d); st.touched = true; refresh(); }
     });
     pd.addEventListener('input', function (e) {
       if (!e.target.closest('.pd-ctl .qty')) return;
       var q = parseInt(e.target.value, 10);
-      if (q >= 1) { st.q = Math.min(q, 100000); st.touched = true; refresh(); }
+      if (q >= minQty(P, st.v)) { st.q = Math.min(q, 100000); st.touched = true; refresh(); }
     });
-    pd.addEventListener('change', function (e) { if (e.target.closest('.pd-ctl .qty') && !(parseInt(e.target.value, 10) >= 1)) { e.target.value = st.q; } });
+    pd.addEventListener('change', function (e) {
+      if (!e.target.closest('.pd-ctl .qty')) return;
+      var q = parseInt(e.target.value, 10) || 0;
+      st.q = Math.min(Math.max(q, minQty(P, st.v)), 100000); st.touched = true; e.target.value = st.q; refresh();
+    });
 
     function askVariant() {
       pd.querySelectorAll('.pd-var').forEach(function (x) { x.classList.add('need'); });
@@ -402,6 +421,7 @@
       }
       shown = true; P = p;
       if (st.v && !findVariant(P, st.v)) st.v = '';
+      st.q = Math.max(st.q, minQty(P, st.v));
       document.title = p.name + ' – Nông Trại Hạnh Phúc';
       document.body.classList.toggle('pd-other', !/t[ứu] qu[ýy]|tre|m[ăa]ng|gi[ốo]ng/i.test(p.name + ' ' + (p.desc || '')));
       var imgs = imgList(p);
@@ -482,7 +502,7 @@
         TEL: TEL, PHONE: PHONE,
         items: function () { return P ? [{ id: P.id, variant: (findVariant(P, st.v) || {}).name || '', qty: st.q }] : []; },
         notReady: function () { return !P ? 'Đang tải sản phẩm…' : needVariant() ? 'Chọn phân loại sản phẩm ở trên trước khi gửi đơn.' : ''; },
-        onDone: function () { st.q = 1; refresh(); }
+        onDone: function () { st.q = minQty(P, st.v); refresh(); }
       });
     }
 
