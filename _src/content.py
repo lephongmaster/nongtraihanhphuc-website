@@ -6,6 +6,7 @@ PHONE_RAW = "0979978394"
 ZALO = "https://zalo.me/0979978394"
 FACEBOOK = "https://www.facebook.com/NongTraiHanhPhucVietNam"
 YOUTUBE = "https://www.youtube.com/@nongtraihanhphuc"
+MESSENGER = "https://m.me/NongTraiHanhPhucVietNam"
 DOMAIN = "nongtraihanhphuc.com"
 
 # slug, title, category, summary, [video ids], body (HTML)

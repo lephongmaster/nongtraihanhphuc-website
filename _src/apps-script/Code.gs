@@ -5,6 +5,8 @@
  *  - Trang tính "SanPham": danh sách sản phẩm hiển thị trên website.
  *  - Trang tính "DonHang": mỗi đơn khách đặt sẽ thêm 1 dòng ở đây.
  *  - Trang tính "CaiDat":  email nhận thông báo, mã Telegram.
+ *  - Trang tính "BangGia": (không bắt buộc) giá theo PHÂN LOẠI và SỐ LƯỢNG,
+ *    giống Shopee. Sản phẩm không có dòng nào ở đây thì dùng cột "Giá bán" như cũ.
  *
  * Website gọi:  GET  <link web app>          -> trả danh sách sản phẩm (JSON)
  *               POST <link web app> (JSON)   -> ghi đơn + gửi email/Telegram
@@ -15,10 +17,12 @@
 var SHEET_SP = 'SanPham';
 var SHEET_DH = 'DonHang';
 var SHEET_CD = 'CaiDat';
+var SHEET_BG = 'BangGia';
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SP_HEADERS = ['Mã SP', 'Tên sản phẩm', 'Giá bán (đồng)', 'Đơn vị', 'Mô tả', 'Link ảnh', 'Hiện trên web'];
 var DH_HEADERS = ['Thời gian', 'Mã đơn', 'Họ tên', 'Số điện thoại', 'Địa chỉ', 'Sản phẩm đặt', 'Tạm tính (đồng)', 'Ghi chú của khách', 'Trạng thái'];
+var BG_HEADERS = ['Mã SP', 'Phân loại', 'Mua từ (số lượng)', 'Đơn giá (đồng)'];
 var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
 
 /* ------------------------------------------------------------------ */
@@ -27,13 +31,13 @@ var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🛒 Cửa hàng')
-    .addItem('1. Tạo các trang tính (chạy 1 lần)', 'caiDat')
+    .addItem('1. Tạo các trang tính (chạy lại không mất dữ liệu)', 'caiDat')
     .addItem('2. Lấy Telegram Chat ID', 'layTelegramChatId')
     .addItem('3. Gửi thông báo thử', 'guiThongBaoThu')
     .addToUi();
 }
 
-/** Tạo 3 trang tính với tiêu đề cột. Chạy lại cũng không mất dữ liệu. */
+/** Tạo các trang tính với tiêu đề cột. Chạy lại cũng không mất dữ liệu. */
 function caiDat() {
   var ss = SpreadsheetApp.getActive();
   ss.setSpreadsheetTimeZone(TZ);
@@ -79,14 +83,30 @@ function caiDat() {
     cd.setColumnWidth(1, 190); cd.setColumnWidth(2, 360); cd.setColumnWidth(3, 480);
   }
 
+  var bg = ss.getSheetByName(SHEET_BG) || ss.insertSheet(SHEET_BG);
+  if (bg.getLastRow() === 0) {
+    bg.appendRow(BG_HEADERS);
+    // Dòng ví dụ: mã "VIDU" không trùng sản phẩm nào nên không hiện lên web. Xem rồi xóa/sửa thành mã thật.
+    [['VIDU', 'Cây 45 ngày', 1, 35000], ['VIDU', 'Cây 45 ngày', 100, 32000], ['VIDU', 'Cây 45 ngày', 500, 30000],
+     ['VIDU', 'Cây 3 tháng', 1, 50000], ['VIDU', 'Cây 3 tháng', 100, 45000]].forEach(function (r) { bg.appendRow(r); });
+    bg.setFrozenRows(1);
+    bg.getRange(1, 1, 1, BG_HEADERS.length).setFontWeight('bold').setBackground('#fff2cc');
+    bg.getRange('C2:D').setNumberFormat('#,##0');
+    bg.setColumnWidth(1, 110); bg.setColumnWidth(2, 260); bg.setColumnWidth(3, 150); bg.setColumnWidth(4, 150);
+    bg.getRange('A1').setNote('Mỗi dòng = 1 mức giá. Cùng Mã SP với trang SanPham.\n' +
+      'Phân loại: để trống nếu sản phẩm chỉ có 1 loại.\n' +
+      'Mua từ: số lượng tối thiểu để được giá này (1 = giá lẻ).\n' +
+      'Ví dụ: TQ01 | Cây 45 ngày | 1 | 35000 và TQ01 | Cây 45 ngày | 100 | 32000 nghĩa là mua từ 100 cây được giá 32.000 đ/cây.');
+  }
+
   // Bỏ trang tính trống mặc định "Sheet1"/"Trang tính1" nếu còn
   ss.getSheets().forEach(function (s) {
-    if ([SHEET_SP, SHEET_DH, SHEET_CD].indexOf(s.getName()) < 0 && s.getLastRow() === 0 && ss.getSheets().length > 3) {
+    if ([SHEET_SP, SHEET_DH, SHEET_CD, SHEET_BG].indexOf(s.getName()) < 0 && s.getLastRow() === 0 && ss.getSheets().length > 4) {
       ss.deleteSheet(s);
     }
   });
   ss.setActiveSheet(sp);
-  toast_('Đã tạo xong 3 trang tính: SanPham, DonHang, CaiDat.');
+  toast_('Đã có đủ các trang tính: SanPham, DonHang, CaiDat, BangGia.');
 }
 
 /* ------------------------------------------------------------------ */
@@ -124,11 +144,18 @@ function doPost(e) {
       var p = bang[String(it.id)];
       var sl = Math.floor(Number(it.qty));
       if (!p || !(sl >= 1 && sl <= 100000)) return;
-      var tien = p.price ? p.price * sl : 0;
-      if (!p.price) coGiaLienHe = true;
+      var loai = sach_(it.variant, 120), v = null;
+      if (p.variants.length) {
+        p.variants.forEach(function (x) { if (x.name === loai) v = x; });
+        if (!v && p.variants.length === 1) v = p.variants[0];
+        if (!v) return; // phân loại không còn bán
+      }
+      var gia = v ? giaTheoSoLuong_(v.tiers, sl) : p.price;
+      var tien = gia ? gia * sl : 0;
+      if (!gia) coGiaLienHe = true;
       tong += tien;
-      dong.push('• ' + p.name + ' × ' + sl + ' ' + (p.unit || '') +
-        (p.price ? ' = ' + tienVN_(tien) : ' (giá liên hệ)'));
+      dong.push('• ' + p.name + (v && v.name ? ' – ' + v.name : '') + ' × ' + sl + ' ' + (p.unit || '') +
+        (gia ? ' (' + tienVN_(gia) + (p.unit ? '/' + p.unit : '') + ') = ' + tienVN_(tien) : ' (giá liên hệ)'));
     });
     if (dong.length === 0) return loi_('Sản phẩm trong giỏ không còn bán. Vui lòng tải lại trang.');
 
@@ -232,18 +259,54 @@ function layTelegramChatId() {
 /* ------------------------------------------------------------------ */
 /* Tiện ích                                                            */
 /* ------------------------------------------------------------------ */
+function so_(x) { return typeof x === 'number' ? Math.round(x) : (Number(String(x).replace(/[^\d]/g, '')) || 0); }
+
+/** Đọc trang BangGia -> { 'TQ01': [ {name:'Cây 45 ngày', tiers:[{min:1,price:35000},{min:100,price:32000}]} ] } */
+function docBangGia_() {
+  var bg = SpreadsheetApp.getActive().getSheetByName(SHEET_BG), out = {};
+  if (!bg || bg.getLastRow() < 2) return out;
+  bg.getRange(2, 1, bg.getLastRow() - 1, 4).getValues().forEach(function (r) {
+    var id = String(r[0]).trim(), ten = String(r[1]).trim(), tu = Math.max(1, so_(r[2]) || 1), gia = so_(r[3]);
+    if (!id || !gia) return;
+    var ds = out[id] || (out[id] = []), v = null;
+    ds.forEach(function (x) { if (x.name === ten) v = x; });
+    if (!v) { v = { name: ten, tiers: [] }; ds.push(v); }
+    v.tiers = v.tiers.filter(function (t) { return t.min !== tu; });
+    v.tiers.push({ min: tu, price: gia });
+  });
+  Object.keys(out).forEach(function (id) {
+    out[id].forEach(function (v) { v.tiers.sort(function (a, b) { return a.min - b.min; }); });
+  });
+  return out;
+}
+
+/** Đơn giá theo số lượng: mức "Mua từ" lớn nhất mà số lượng đạt được. */
+function giaTheoSoLuong_(tiers, sl) {
+  var g = tiers.length ? tiers[0].price : 0;
+  tiers.forEach(function (t) { if (sl >= t.min) g = t.price; });
+  return g;
+}
+
 function docSanPham_(tatCa) {
   var sp = SpreadsheetApp.getActive().getSheetByName(SHEET_SP);
   if (!sp || sp.getLastRow() < 2) return [];
+  var bangGia = docBangGia_();
   return sp.getRange(2, 1, sp.getLastRow() - 1, SP_HEADERS.length).getValues()
     .map(function (r, i) { r.push('DONG' + (i + 2)); return r; })
     .filter(function (r) { return String(r[1]).trim() && (tatCa || r[6] === true || /^(có|co|x|yes|true)$/i.test(String(r[6]).trim())); })
     .map(function (r) {
-      var gia = typeof r[2] === 'number' ? Math.round(r[2]) : (Number(String(r[2]).replace(/[^\d]/g, '')) || 0);
+      var id = String(r[0]).trim() || r[7];
+      var gia = so_(r[2]);
+      var variants = bangGia[id] || [];
+      var tatCaGia = [];
+      variants.forEach(function (v) { v.tiers.forEach(function (t) { tatCaGia.push(t.price); }); });
+      if (tatCaGia.length) gia = Math.min.apply(null, tatCaGia);
       return {
-        id: String(r[0]).trim() || r[7],
+        id: id,
         name: String(r[1]).trim(),
-        price: gia,
+        price: gia,                                                         // giá thấp nhất (web cũ vẫn đọc được)
+        priceMax: tatCaGia.length ? Math.max.apply(null, tatCaGia) : gia,   // giá cao nhất
+        variants: variants,                                                 // [] = không có bảng giá riêng
         unit: String(r[3]).trim(),
         desc: String(r[4]).trim(),
         image: String(r[5]).trim()

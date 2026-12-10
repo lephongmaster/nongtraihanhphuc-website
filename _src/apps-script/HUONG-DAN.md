@@ -19,7 +19,7 @@ Chỉ cần làm **1 lần**, khoảng 15 phút, trên máy tính (dễ hơn đi
    - Bấm **Xem xét quyền** (Review permissions) → chọn tài khoản Gmail của anh/chị.
    - Nếu hiện **"Google chưa xác minh ứng dụng này"**: bấm **Nâng cao** (Advanced) → **Đi tới … (không an toàn)**. *(Đây là bình thường: mã do chính anh/chị tạo, chỉ chạy trên tài khoản của anh/chị.)*
    - Bấm **Cho phép** (Allow).
-9. Quay lại tab Google Sheets: đã có 3 trang tính **SanPham**, **DonHang**, **CaiDat**. Tải lại trang (F5) sẽ thấy menu mới **🛒 Cửa hàng**.
+9. Quay lại tab Google Sheets: đã có 4 trang tính **SanPham**, **DonHang**, **CaiDat**, **BangGia**. Tải lại trang (F5) sẽ thấy menu mới **🛒 Cửa hàng**.
 
 ## Phần B. Đưa lên mạng (để website đọc được)
 
@@ -65,6 +65,26 @@ Mở file Google Sheets (trên máy tính hoặc ứng dụng **Google Trang tí
 | **Link ảnh** | Xem bên dưới. Để trống = dùng ảnh vườn tre mặc định. |
 | **Hiện trên web** | Tích ☑ để bán, bỏ tích để tạm ẩn. |
 
+### Giá theo phân loại và số lượng (giống Shopee) – trang tính **BangGia**
+
+Dùng khi một sản phẩm có **nhiều loại** (ví dụ cây 45 ngày, cây 3 tháng) hoặc **mua nhiều được giá rẻ hơn**. Mỗi dòng là **một mức giá**:
+
+| Mã SP | Phân loại | Mua từ (số lượng) | Đơn giá (đồng) |
+|---|---|---|---|
+| TQ01 | Cây 45 ngày | 1 | 35000 |
+| TQ01 | Cây 45 ngày | 100 | 32000 |
+| TQ01 | Cây 45 ngày | 500 | 30000 |
+| TQ01 | Cây 3 tháng | 1 | 50000 |
+
+Nghĩa là: cây 45 ngày mua 1–99 cây giá 35.000 đ/cây, 100–499 cây giá 32.000 đ, từ 500 cây giá 30.000 đ; cây 3 tháng giá 50.000 đ.
+
+- **Mã SP** phải giống hệt mã ở trang SanPham.
+- **Phân loại** để trống nếu sản phẩm chỉ có 1 loại (chỉ giảm giá theo số lượng).
+- **Mua từ**: số lượng tối thiểu để được giá đó. Luôn có 1 dòng "Mua từ = 1" cho giá lẻ.
+- Trên web: chưa chọn thì hiện giá **thấp nhất – cao nhất** (ví dụ 30.000 đ – 50.000 đ); khách chọn loại và số lượng thì hiện **giá chính xác** và **thành tiền**.
+- Sản phẩm **không có dòng nào** trong BangGia thì dùng cột **Giá bán** ở trang SanPham như cũ.
+- Các dòng mã `VIDU` là ví dụ mẫu, không hiện lên web. Xóa đi hoặc sửa thành mã thật.
+
 Sửa xong là **website tự cập nhật** khi khách tải lại trang, không cần làm gì thêm.
 
 **Cách thêm ảnh sản phẩm:**
@@ -82,7 +102,15 @@ Sửa xong là **website tự cập nhật** khi khách tải lại trang, khôn
 
 ## Lưu ý
 
-- **Không xóa / đổi tên** 3 trang tính, không đổi thứ tự các cột.
+- **Không xóa / đổi tên** 4 trang tính (SanPham, DonHang, CaiDat, BangGia), không đổi thứ tự các cột.
 - Nếu sau này sửa mã trong Apps Script: **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. Giữ nguyên link, không cần báo lại.
 - Giới hạn miễn phí của Google cho tài khoản Gmail thường: **100 email/ngày**, **20.000 lần gửi Telegram/ngày** (UrlFetch). Thừa sức cho một cửa hàng nhỏ. Nếu một ngày quá 100 đơn, email sẽ dừng nhưng đơn vẫn được ghi và Telegram vẫn báo.
 - Khách chỉ gửi được 1 đơn / 30 giây với cùng số điện thoại (chống bấm trùng). Có sẵn bẫy chống robot spam.
+
+## Cập nhật lên bản có giá theo phân loại / số lượng (tháng 12/2026)
+
+Nếu cửa hàng đã chạy từ trước, làm 1 lần:
+1. Mở file Sheets → **Tiện ích mở rộng → Apps Script**. Xóa hết mã cũ, dán mã mới từ link `Code.gs` ở Phần A bước 5, bấm 💾 Lưu.
+2. Chọn hàm **`caiDat`** → **▷ Chạy** (chỉ thêm trang tính **BangGia**, không mất dữ liệu cũ).
+3. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. Giữ nguyên link, không cần sửa website.
+4. Điền giá vào trang tính **BangGia** như hướng dẫn ở Phần D.

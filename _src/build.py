@@ -23,7 +23,8 @@ SITE_URL = f"https://{DOMAIN}/"
 ORG_ID = SITE_URL + "#organization"
 # Ngày đăng các bài lên website và ngày cập nhật lớn gần nhất (dùng cho sitemap + dữ liệu có cấu trúc)
 SITE_PUBLISHED = "2026-12-08"
-SITE_UPDATED = "2026-12-09"
+SITE_UPDATED = "2026-12-10"
+BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand")  # logo + favicon (tạo bằng tools/make_logo.py)
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "img")
 
 def img_size(vid):
@@ -93,8 +94,9 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f3d24">
-<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{p}assets/logo-512.png">
+<link rel="icon" href="{p}assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="{p}assets/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
 {pre}{lds}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,13 +113,13 @@ def nav(depth=0, active=""):
         return f'<a href="{p}{href}"{cls}>{label}</a>'
     return f"""<header class="nav" id="top">
  <div class="wrap nav-in">
-  <a class="logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <a class="logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
   <nav class="menu" id="menu" aria-label="Menu chính">
    {a(('' if p else './') + '#gioi-thieu','Giống Tứ Quý','gt')}
    {a('kien-thuc/','Kỹ thuật','kt')}
    {a('thu-vien.html','Vườn bà con','tv')}
    {a('dat-hang.html','Đặt mua','dh')}
-   <a class="btn btn-sm" href="tel:{PHONE_RAW}">☎ {PHONE}</a>
+   <a class="btn btn-sm" href="tel:{PHONE_RAW}">📞 {PHONE}</a>
   </nav>
   <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
  </div>
@@ -126,29 +128,30 @@ def nav(depth=0, active=""):
 
 def footer(depth=0):
     p = "../" * depth
-    y = datetime.date.today().year
     return f"""<footer class="foot">
  <div class="wrap foot-grid">
   <div>
-   <a class="logo light" href="{p or './'}"><img src="{p}assets/favicon.svg" alt="" width="36" height="36"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+   <a class="foot-logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo.png" alt="Logo Nông Trại Hạnh Phúc – Since 1995" width="320" height="320" loading="lazy" decoding="async"></a>
    <p>Cung cấp giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.</p>
   </div>
   <div>
    <p class="foot-h">Liên hệ đặt giống</p>
-   <p>🛒 <a href="{p}dat-hang.html">Đặt hàng online</a></p>
-   <p>☎ Điện thoại / Zalo: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
-   <p><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook Nông Trại Hạnh Phúc</a></p>
-   <p><a href="{YOUTUBE}" target="_blank" rel="noopener">Kênh YouTube @nongtraihanhphuc</a></p>
+   <p>📞 Điện thoại : <a href="tel:{PHONE_RAW}">{PHONE}</a> (<a href="{ZALO}" target="_blank" rel="noopener">Zalo</a>)</p>
+   <p>Facebook: <a href="{FACEBOOK}" target="_blank" rel="noopener">Nông Trại Hạnh Phúc</a></p>
+   <p>Kênh YouTube: <a href="{YOUTUBE}" target="_blank" rel="noopener">@nongtraihanhphuc</a></p>
   </div>
   <div>
    <p class="foot-h">Kiến thức</p>
    {''.join(f'<p><a href="{p}kien-thuc/{x["slug"]}.html">{E(x["title"])}</a></p>' for x in ARTICLES[:5])}
   </div>
  </div>
- <div class="wrap copy">© {y} Nông Trại Hạnh Phúc · Nội dung kỹ thuật tổng hợp từ các video trên kênh YouTube của nông trại.</div>
+ <div class="wrap copy">© 1995 Nông Trại Hạnh Phúc · Nội dung hướng dẫn kỹ thuật và các video thuộc bản quyền của Nông Trại Hạnh Phúc.</div>
 </footer>
-<a class="float-call" href="{ZALO}" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a>
-<a class="float-call tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện">☎</a>
+<div class="fab-stack" aria-label="Liên hệ nhanh">
+ <a class="fab fab-msg" href="{MESSENGER}" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="fab-ic msg-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Messenger</span></a>
+ <a class="fab fab-zalo" href="{ZALO}" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
+ <a class="fab fab-tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện {PHONE}"><span class="fab-ic" aria-hidden="true">📞</span><span class="fab-lbl">Gọi {PHONE}</span></a>
+</div>
 <div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
 <script src="{p}assets/app.js"></script>
 </body></html>
@@ -294,7 +297,7 @@ def build_index():
   </div>
   <div class="cta-box reveal">
    <div><h3>Bắt đầu vườn măng quanh năm của bạn</h3><p>Tư vấn miễn phí loại đất, số lượng cây và cách trồng.</p></div>
-   <div class="cta-btns"><a class="btn" href="dat-hang.html">🛒 Đặt hàng online</a><a class="btn ghost dark" href="tel:{PHONE_RAW}">☎ Gọi {PHONE}</a><a class="btn ghost dark" href="{ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
+   <div class="cta-btns"><a class="btn" href="dat-hang.html">🛒 Đặt hàng online</a><a class="btn ghost dark" href="tel:{PHONE_RAW}">📞 Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>
   </div>
  </div>
 </section>
@@ -356,7 +359,7 @@ def build_articles():
  <div class="yt reveal" data-vid="{vids[0]}"><img {img_attrs(vids[0], "(max-width: 820px) 100vw, 780px")} alt="Video: {E(a['title'])}"><span class="play big">▶</span></div>
  {a['body']}
  <div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
- <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">☎ {PHONE}</a><a class="btn ghost dark" href="{ZALO}" target="_blank" rel="noopener">Zalo</a></div></div>
+ <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">📞 {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div></div>
 </div>
 </article>
 <section class="sec alt"><div class="wrap"><div class="sec-head"><h2>Bài liên quan</h2></div><div class="agrid">{''.join(card_article(r,1) for r in related)}</div></div></section>
@@ -394,7 +397,7 @@ def build_shop():
    <h2 class="shop-h">🛒 Giỏ hàng</h2>
    <div id="cart-items"><p class="empty">Giỏ hàng trống. Chọn sản phẩm và bấm “Thêm vào giỏ”.</p></div>
    <p class="cart-total" id="cart-total"></p>
-   <form id="order-form" novalidate>
+   <form id="order-form" class="order-form" novalidate>
     <h3>Thông tin nhận hàng</h3>
     <label>Họ và tên *<input name="name" required maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>
     <label>Số điện thoại / Zalo *<input name="phone" required type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="Ví dụ: 0912 345 678" aria-describedby="phone-err"><small class="field-err" id="phone-err" aria-live="polite"></small></label>
@@ -402,8 +405,8 @@ def build_shop():
     <label>Ghi chú (không bắt buộc)<textarea name="note" maxlength="500" rows="2" placeholder="Ví dụ: loại đất, diện tích, thời gian muốn nhận cây…"></textarea></label>
     <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <button class="btn" type="submit" disabled>Gửi đơn đặt hàng</button>
-    <p class="form-hint" id="form-hint">Chọn sản phẩm vào giỏ trước khi gửi đơn.</p>
-    <p class="order-msg" id="order-msg" role="status" hidden></p>
+    <p class="form-hint">Chọn sản phẩm vào giỏ trước khi gửi đơn.</p>
+    <p class="order-msg" role="status" hidden></p>
     <p class="fine">Thông tin của bạn chỉ dùng để nông trại liên hệ giao hàng. Cần gấp? Gọi <a href="tel:{PHONE_RAW}">{PHONE}</a>.</p>
    </form>
   </div>
@@ -471,7 +474,7 @@ def build_san_pham():
  <div class="wrap">
   <div class="sec-head"><p class="eyebrow">Mua hàng dễ dàng</p><h2>Đặt online, không cần trả tiền trước</h2></div>
   <div class="steps4">
-   <div><span>01</span><h3>Chọn số lượng</h3><p>Bấm “Đặt mua ngay”, điền tên, số điện thoại và địa chỉ.</p></div>
+   <div><span>01</span><h3>Chọn loại, số lượng</h3><p>Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang.</p></div>
    <div><span>02</span><h3>Nông trại gọi lại</h3><p>Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao.</p></div>
    <div><span>03</span><h3>Giao khắp cả nước</h3><p>Gửi xe khách, nhà xe, hoặc giao tận vườn với đơn lớn.</p></div>
    <div><span>04</span><h3>Hướng dẫn kỹ thuật</h3><p>Hỗ trợ trồng, chăm sóc đến khi thu hoạch.</p></div>
@@ -491,13 +494,35 @@ def build_san_pham():
  </div>
 </section>
 
-<section class="sec" id="pd-related" hidden>
+<section class="sec od-sec" id="dat-hang-ngay" hidden>
+ <div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Đặt hàng</p><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần trả tiền trước.</p></div>
+  <div class="od-grid">
+   <div class="od-prod cart"></div>
+   <form id="pd-order-form" class="order-form cart" novalidate>
+    <h3>Thông tin nhận hàng</h3>
+    <label>Họ và tên *<input name="name" required maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>
+    <label>Số điện thoại / Zalo *<input name="phone" required type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="Ví dụ: 0912 345 678" aria-describedby="pd-phone-err"><small class="field-err" id="pd-phone-err" aria-live="polite"></small></label>
+    <label>Địa chỉ nhận hàng *<textarea name="address" required maxlength="400" rows="3" autocomplete="off" placeholder="Số nhà/thôn, xã/phường, tỉnh/thành phố"></textarea><small class="field-tip">Gõ tên xã/phường hoặc tỉnh, hệ thống sẽ gợi ý để chọn nhanh (theo địa giới mới từ 1/7/2025, gõ tên cũ cũng được).</small></label>
+    <label>Ghi chú (không bắt buộc)<textarea name="note" maxlength="500" rows="2" placeholder="Ví dụ: loại đất, diện tích, thời gian muốn nhận cây…"></textarea></label>
+    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit" disabled>Gửi đơn đặt hàng</button>
+    <p class="form-hint"></p>
+    <p class="order-msg" role="status" hidden></p>
+    <p class="fine">Thông tin của bạn chỉ dùng để nông trại liên hệ giao hàng. Cần gấp? Gọi <a href="tel:{PHONE_RAW}">{PHONE}</a>.</p>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="sec alt" id="pd-related" hidden>
  <div class="wrap"><h2 class="shop-h">Sản phẩm khác của nông trại</h2><div class="pgrid"></div></div>
 </section>
 </main>
 <div class="pd-bar" id="pd-bar"></div>
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
+<script src="assets/addr.js"></script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
@@ -507,7 +532,8 @@ def build_misc():
     shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
     for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json"):
         shutil.copy(os.path.join(os.path.dirname(__file__), f), OUT + "/assets/" + f)
-    open(OUT + "/assets/favicon.svg", "w").write("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0f3d24"/><g fill="none" stroke="#9be15d" stroke-width="5" stroke-linecap="round"><path d="M24 54V10"/><path d="M40 54V18"/></g><g stroke="#0f3d24" stroke-width="2"><path d="M20 24h8M20 38h8M36 30h8M36 44h8"/></g><path d="M24 20c8-8 18-8 22-6-6 2-14 6-22 6z" fill="#e8c35a"/><path d="M40 26c-8-6-14-5-18-3 6 2 11 4 18 3z" fill="#9be15d"/></svg>""")
+    for f in os.listdir(BRAND):
+        shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
