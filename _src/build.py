@@ -420,14 +420,48 @@ def build_shop():
     s += footer(0)
     open(OUT + "/dat-hang.html", "w").write(s)
 
+def sp_chi_tiet_html():
+    """Nội dung chi tiết cố định theo Mã SP (content.SP_CHI_TIET); shop.js chỉ hiện khối khớp sản phẩm đang xem."""
+    e = html.escape
+    out = []
+    for sid, blocks in SP_CHI_TIET.items():
+        parts, lst = [], []
+        def flush():
+            if lst:
+                parts.append('<ul class="pd-bullets">' + "".join(f"<li>{e(x)}</li>" for x in lst) + "</ul>")
+                lst.clear()
+        for b in blocks:
+            k = b[0]
+            if k == "li":
+                lst.append(b[1]); continue
+            flush()
+            if k == "title": parts.append(f'<h3 class="pdx-title">{e(b[1])}</h3>')
+            elif k == "h": parts.append(f'<h4 class="pdx-h">{e(b[1])}</h4>')
+            elif k == "p": parts.append(f"<p>{e(b[1])}</p>")
+            elif k == "tags": parts.append(f'<p class="pdx-tags">{e(b[1])}</p>')
+            elif k == "img":
+                w, h = img_size(b[1])
+                cls = ' class="tall"' if h > w * 1.2 else ""
+                parts.append(f'<figure class="pdx-fig"><img{cls} {img_attrs(b[1], "(max-width: 960px) 92vw, 680px")} loading="lazy" decoding="async" alt="{e(b[2])}"></figure>')
+        flush()
+        out.append(f'<div class="pd-extra" data-sp="{e(sid)}">' + "".join(parts) + "</div>")
+    return "".join(out)
+
 def build_san_pham():
     DEPTH[0]=0
     gal = [g for g in GALLERY if g["id"] in ("z2pDzUhKhz8","nAPSd0mxLts","XhBh32hkGSw","LJTOoLuIz8I","yfrfXSgOmnY","CT4N7O3fkWg")]
-    s = head("Cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
-             "Thông tin sản phẩm của Nông Trại Hạnh Phúc: cây giống tre Tứ Quý cho măng quanh năm, có măng sau 6–8 tháng, khai thác 10–15 năm. Đặt mua online, nông trại gọi lại xác nhận.",
-             "san-pham.html", img=abs_img("cA5FNYY5RhE"),
-             # Không khai báo Product: Google bắt buộc có giá (offers) hoặc đánh giá, mà giá đang để "liên hệ".
-             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), ("Cây giống tre Tứ Quý", SITE_URL + "san-pham.html")])])
+    sp = SP_SEO
+    sp_imgs = [b[1] for b in SP_CHI_TIET.get(sp["id"], []) if b[0] == "img"]
+    product_ld = {
+        "@type": "Product", "@id": SITE_URL + "san-pham.html#product", "name": sp["name"], "sku": sp["id"],
+        "description": sp["desc"], "image": [abs_img(i) for i in sp_imgs] or [abs_img("spare_dUtX")],
+        "brand": {"@type": "Brand", "name": SITE_NAME}, "category": "Cây giống",
+        "offers": {"@type": "AggregateOffer", "priceCurrency": "VND", "lowPrice": sp["low"], "highPrice": sp["high"],
+                   "offerCount": sp["offers"], "availability": "https://schema.org/InStock",
+                   "url": SITE_URL + "san-pham.html", "seller": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}},
+    }
+    s = head(sp["title"], sp["desc"], "san-pham.html", img=abs_img(sp_imgs[0] if sp_imgs else "cA5FNYY5RhE"),
+             ld=[product_ld, breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), (sp["name"], SITE_URL + "san-pham.html")])])
     s += nav(0, "dh")
     s += f"""<main class="pd-page" id="product" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
 <section class="pd-top"><div class="wrap pd-main" id="pd-main">
@@ -449,6 +483,7 @@ def build_san_pham():
   <p class="eyebrow">Thông tin sản phẩm</p>
   <h2>Mô tả chi tiết</h2>
   <div id="pd-desc" class="pd-desc"></div>
+  {sp_chi_tiet_html()}
  </article>
  <aside class="pd-why pd-tq">
   <h3>Vì sao bà con chọn giống của nông trại?</h3>
@@ -528,6 +563,10 @@ def build_san_pham():
     s += footer(0)
     open(OUT + "/san-pham.html", "w").write(s)
 
+def sitemap_imgs(u):
+    if u != "san-pham.html": return ""
+    return "".join(f"<image:image><image:loc>{abs_img(b[1])}</image:loc></image:image>" for blocks in SP_CHI_TIET.values() for b in blocks if b[0] == "img")
+
 def build_misc():
     shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
     for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json"):
@@ -538,7 +577,7 @@ def build_misc():
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
     urls = ["", "dat-hang.html", "san-pham.html", "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
-    open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc><lastmod>{SITE_UPDATED}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"<url><loc>https://{DOMAIN}/{u}</loc><lastmod>{SITE_UPDATED}</lastmod>{sitemap_imgs(u)}</url>\n" for u in urls) + "</urlset>\n")
     import re
     absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
     s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))

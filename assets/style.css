@@ -470,3 +470,13 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .min-note:empty{display:none}
 .pcard .min-note{margin:-.2rem 0 .6rem}
 .soc-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.27em;margin-right:.4em}
+/* Nội dung chi tiết sản phẩm (content.SP_CHI_TIET) */
+.pd-extra{font-size:1.05rem}
+.pd-extra[hidden]{display:none}
+.pd-extra p{margin:0 0 1rem}
+.pdx-title{font-size:1.35rem;color:var(--g800);margin:1.2rem 0 .6rem;letter-spacing:.01em}
+.pdx-h{font-size:1.1rem;color:var(--g800);margin:1.6rem 0 .5rem;padding-left:.7rem;border-left:4px solid var(--g400)}
+.pdx-fig{margin:1.2rem 0 1.6rem;text-align:center}
+.pdx-fig img{width:100%;height:auto;border-radius:16px;box-shadow:var(--sh)}
+.pdx-fig img.tall{width:auto;max-width:100%;max-height:760px}
+.pdx-tags{color:var(--g600);font-size:.9rem;word-break:break-word}
