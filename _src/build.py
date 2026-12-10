@@ -496,7 +496,7 @@ def build_san_pham():
 
 <section class="sec od-sec" id="dat-hang-ngay" hidden>
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Đặt hàng</p><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần trả tiền trước.</p></div>
+  <div class="sec-head"><p class="eyebrow">Đặt hàng</p><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div>
   <div class="od-grid">
    <div class="od-prod cart"></div>
    <form id="pd-order-form" class="order-form cart" novalidate>
