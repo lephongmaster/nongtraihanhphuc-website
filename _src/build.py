@@ -447,6 +447,16 @@ def sp_chi_tiet_html():
         out.append(f'<div class="pd-extra" data-sp="{e(sid)}">' + "".join(parts) + "</div>")
     return "".join(out)
 
+def sp_media_json():
+    """Video + ảnh mặc định cho thư viện ảnh vuốt ngang của từng sản phẩm (shop.js ghép với "Link ảnh" trong Sheet)."""
+    m = {}
+    for sid in set(SP_VIDEO) | set(SP_CHI_TIET):
+        d = {"images": [[b[1], b[2]] for b in SP_CHI_TIET.get(sid, []) if b[0] == "img"]}
+        if sid in SP_VIDEO:
+            d["video"], d["videoAlt"] = SP_VIDEO[sid]
+        m[sid] = d
+    return json.dumps(m, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+
 def build_san_pham():
     DEPTH[0]=0
     gal = [g for g in GALLERY if g["id"] in ("z2pDzUhKhz8","nAPSd0mxLts","XhBh32hkGSw","LJTOoLuIz8I","yfrfXSgOmnY","CT4N7O3fkWg")]
@@ -558,6 +568,7 @@ def build_san_pham():
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
+<script>window.SP_MEDIA={sp_media_json()};</script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)

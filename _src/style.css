@@ -344,7 +344,45 @@ body:has(.addr-sug:not([hidden])) .fab-stack{display:none}
 .pd-skel{height:46px;border-radius:12px;margin:1rem 0}.pd-skel.s2{width:60%}.pd-skel.s3{height:120px}
 .pd-main-img img{width:100%;height:100%;object-fit:cover;animation:pdin .4s ease}
 @keyframes pdin{from{opacity:.3}to{opacity:1}}
-.pd-thumbs{display:flex;gap:.7rem;margin-top:.9rem;overflow-x:auto;padding-bottom:.3rem}
+/* Thư viện ảnh vuốt ngang kiểu Shopee (video đầu tiên) */
+.pd-gallery{min-width:0}
+.pg-stage{position:relative;border-radius:24px;overflow:hidden;background:var(--sand);box-shadow:var(--sh2)}
+.pg-track{display:flex;aspect-ratio:1/1;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;outline:0}
+.pg-track::-webkit-scrollbar{display:none}
+.pg-track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.pg-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden}
+.pg-slide>img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;-webkit-user-drag:none;user-select:none}
+.pg-slide.is-video,.pg-slide iframe{background:#000}
+.pg-slide iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pg-play{all:unset;display:block;position:absolute;inset:0;cursor:pointer}
+.pg-play img{width:100%;height:100%;object-fit:cover;opacity:.92;-webkit-user-drag:none;user-select:none}
+.pg-play:hover .play,.pg-play:focus-visible .play{transform:translate(-50%,-50%) scale(1.12)}
+.pg-play:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.pg-vtag{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.8rem;font-weight:700;padding:.3em .75em;border-radius:999px}
+.pg-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--g800);font-size:1.9rem;line-height:1;padding:0 0 4px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .2s;z-index:2}
+.pg-nav.prev{left:12px}.pg-nav.next{right:12px}
+.pg-stage:hover .pg-nav,.pg-nav:focus-visible{opacity:1}
+.pg-stage.at-start .pg-nav.prev,.pg-stage.at-end .pg-nav.next{visibility:hidden}
+.pg-count{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.85rem;font-weight:600;padding:.25em .8em;border-radius:999px;pointer-events:none;z-index:2}
+.pg-close{display:none}
+.pg-dots{display:none;justify-content:center;gap:6px;margin-top:.7rem}
+.pg-dots i{width:7px;height:7px;border-radius:50%;background:#cfd8d1;transition:.2s}
+.pg-dots i.on{background:var(--g600);width:18px;border-radius:4px}
+.pd-thumbs button{position:relative}
+.pg-tplay{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.3rem;background:rgba(0,0,0,.28);text-shadow:0 2px 6px rgba(0,0,0,.5)}
+/* Xem toàn màn hình khi bấm vào ảnh */
+.pg-stage.full{position:fixed;inset:0;z-index:200;border-radius:0;background:rgba(0,0,0,.94);box-shadow:none;display:flex;align-items:center}
+.pg-stage.full .pg-track{width:100%;height:100%;aspect-ratio:auto}
+.pg-stage.full .pg-slide>img{object-fit:contain;cursor:default}
+.pg-stage.full .pg-nav{opacity:1}
+.pg-stage.full .pg-close{display:grid;place-items:center;position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem;cursor:pointer;z-index:3}
+.pg-stage.full .pg-count{bottom:max(18px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
+html.pg-lock,html.pg-lock body{overflow:hidden}
+html.pg-lock .pd-gallery{position:relative;z-index:1000}
+@media (hover:none){.pg-nav{display:none}.pg-stage.full .pg-nav{display:block}}
+@media (max-width:960px){.pg-dots{display:flex}}
+@media (max-width:600px){.pg-stage{border-radius:18px}.pd-thumbs button{flex-basis:62px;height:62px}}
+.pd-thumbs{position:relative;display:flex;gap:.7rem;margin-top:.9rem;overflow-x:auto;padding-bottom:.3rem}
 .pd-thumbs button{flex:0 0 78px;height:78px;border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;cursor:pointer;background:var(--sand);opacity:.7;transition:.2s}
 .pd-thumbs button.on,.pd-thumbs button:hover{border-color:var(--g400);opacity:1}
 .pd-thumbs img{width:100%;height:100%;object-fit:cover}
