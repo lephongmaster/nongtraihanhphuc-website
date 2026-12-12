@@ -68,9 +68,171 @@
     if (/^[\w.-]+$/.test(v)) return IMG_BASE + v.replace(/\.webp$/, '') + '.webp';
     return IMG_BASE + DEFAULT_IMG + '.webp';
   }
+  // Link YouTube (watch, youtu.be, shorts, embed) hoặc mã video -> mã video; không phải thì ''
+  function ytId(v) {
+    var m = String(v || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+    return m ? m[1] : '';
+  }
+  function linkTokens(p) { return String(p.image || '').split(/[\s,]+/).filter(Boolean); }
+  // Ảnh của sản phẩm (bỏ qua link video)
   function imgList(p) {
-    var a = String(p.image || '').split(/[\s,]+/).filter(Boolean).map(imgUrl);
+    var a = linkTokens(p).filter(function (t) { return !ytId(t); }).map(imgUrl);
     return a.length ? a : [IMG_BASE + DEFAULT_IMG + '.webp'];
+  }
+  /* Thư viện kiểu Shopee: VIDEO đứng đầu, sau đó các ảnh.
+   * - Video: link YouTube dán trong cột "Link ảnh" của Sheet; không có thì dùng video soạn sẵn (window.SP_MEDIA).
+   * - Ảnh: ảnh trong Sheet trước, sau đó ảnh soạn sẵn cho sản phẩm (bỏ trùng). */
+  function mediaList(p) {
+    var def = (window.SP_MEDIA || {})[p.id] || {}, out = [], seen = {};
+    var vids = linkTokens(p).map(ytId).filter(Boolean);
+    if (!vids.length && def.video) vids = [def.video];
+    vids.forEach(function (v, i) {
+      if (seen[v]) return; seen[v] = 1;
+      out.push({ type: 'video', id: v, alt: (i === 0 && v === def.video && def.videoAlt) || ('Video ' + p.name) });
+    });
+    var imgs = linkTokens(p).filter(function (t) { return !ytId(t); }).map(function (t) { return { src: imgUrl(t), alt: p.name }; });
+    (def.images || []).forEach(function (x) { imgs.push({ src: imgUrl(x[0]), alt: x[1] || p.name }); });
+    imgs.forEach(function (x) { if (!seen[x.src]) { seen[x.src] = 1; out.push({ type: 'img', src: x.src, alt: x.alt }); } });
+    if (out.length === vids.length) out.push({ type: 'img', src: IMG_BASE + DEFAULT_IMG + '.webp', alt: p.name });
+    return out;
+  }
+  // Ảnh bìa video: ưu tiên ảnh có sẵn trên web (assets/img/<mã>.webp), lỗi thì lấy ảnh của YouTube
+  function posterHtml(v, alt, lazy) {
+    return '<img src="' + IMG_BASE + v + '.webp" data-yt="' + v + '" alt="' + esc(alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false">';
+  }
+  function ytFallback(root) {
+    root.querySelectorAll('img[data-yt]').forEach(function (im) {
+      im.addEventListener('error', function () { if (!im.dataset.f) { im.dataset.f = 1; im.src = 'https://i.ytimg.com/vi/' + im.getAttribute('data-yt') + '/hqdefault.jpg'; } });
+    });
+  }
+
+  function galleryHtml(items) {
+    var n = items.length;
+    var slides = items.map(function (m, i) {
+      var lazy = i > 1;
+      if (m.type === 'video') {
+        return '<div class="pg-slide is-video" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
+          '<button type="button" class="pg-play" data-vid="' + esc(m.id) + '" aria-label="Phát video">' + posterHtml(m.id, m.alt, lazy) +
+          '<span class="play big" aria-hidden="true">▶</span><span class="pg-vtag">▶ Video</span></button></div>';
+      }
+      return '<div class="pg-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
+        '<img data-fb' + (i === 0 ? ' id="pd-img"' : '') + ' src="' + esc(m.src) + '" alt="' + esc(m.alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false"></div>';
+    }).join('');
+    var thumbs = n > 1 ? '<div class="pd-thumbs">' + items.map(function (m, i) {
+      var inner = m.type === 'video'
+        ? posterHtml(m.id, '', true) + '<span class="pg-tplay" aria-hidden="true">▶</span>'
+        : '<img data-fb loading="lazy" src="' + esc(m.src) + '" alt="" draggable="false">';
+      return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + (m.type === 'video' ? 'Video' : 'Ảnh ' + (i + 1)) + '">' + inner + '</button>';
+    }).join('') + '</div>' : '';
+    var dots = n > 1 ? '<div class="pg-dots" aria-hidden="true">' + items.map(function (m, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div>' : '';
+    return '<div class="pg-stage' + (n > 1 ? '' : ' single') + '" aria-roledescription="carousel" aria-label="Hình ảnh và video sản phẩm">' +
+        '<div class="pg-track" tabindex="0">' + slides + '</div>' +
+        (n > 1 ? '<button type="button" class="pg-nav prev" aria-label="Ảnh trước">‹</button><button type="button" class="pg-nav next" aria-label="Ảnh sau">›</button>' +
+          '<span class="pg-count" aria-live="polite"><b>1</b>/' + n + '</span>' : '') +
+        '<button type="button" class="pg-close" aria-label="Đóng">✕</button>' +
+      '</div>' + dots + thumbs;
+  }
+
+  // Vuốt ngang (cảm ứng: cuộn gốc của trình duyệt + scroll-snap; chuột: kéo), mũi tên, chấm, ảnh nhỏ, phóng to toàn màn hình.
+  function setupGallery(root) {
+    var stage = root.querySelector('.pg-stage'), track = root.querySelector('.pg-track');
+    if (!stage || !track) return;
+    var slides = track.children, n = slides.length, cur = 0, raf = 0;
+    var count = stage.querySelector('.pg-count b'), dots = root.querySelectorAll('.pg-dots i'), thumbs = root.querySelectorAll('.pd-thumbs button');
+    var thumbBox = root.querySelector('.pd-thumbs');
+    ytFallback(root);
+
+    function stopVideo(sl) {
+      var f = sl && sl.querySelector('iframe');
+      if (!f) return;
+      var v = sl.getAttribute('data-vid');
+      sl.innerHTML = '<button type="button" class="pg-play" data-vid="' + v + '" aria-label="Phát video">' + posterHtml(v, sl.getAttribute('data-alt') || '', false) +
+        '<span class="play big" aria-hidden="true">▶</span><span class="pg-vtag">▶ Video</span></button>';
+      ytFallback(sl);
+    }
+    function mark(i) {
+      if (i === cur) return;
+      stopVideo(slides[cur]);
+      cur = i;
+      if (count) count.textContent = i + 1;
+      dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+      thumbs.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+      var b = thumbs[i];
+      if (b && thumbBox) { // chỉ cuộn dải ảnh nhỏ, không cuộn cả trang
+        var l = b.offsetLeft, w = thumbBox.clientWidth;
+        if (l < thumbBox.scrollLeft || l + b.offsetWidth > thumbBox.scrollLeft + w) thumbBox.scrollTo({ left: l - (w - b.offsetWidth) / 2, behavior: 'smooth' });
+      }
+      stage.classList.toggle('at-start', i === 0);
+      stage.classList.toggle('at-end', i === n - 1);
+    }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(n - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: instant ? 'auto' : 'smooth' });
+      mark(i);
+    }
+    stage.classList.add('at-start'); if (n < 2) stage.classList.add('at-end');
+    track.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; if (!drag) mark(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); });
+    }, { passive: true });
+    stage.querySelector('.pg-nav.prev') && stage.querySelector('.pg-nav.prev').addEventListener('click', function () { go(cur - 1); });
+    stage.querySelector('.pg-nav.next') && stage.querySelector('.pg-nav.next').addEventListener('click', function () { go(cur + 1); });
+    thumbs.forEach(function (b) {
+      b.addEventListener('click', function () { go(+b.getAttribute('data-i')); });
+      b.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) go(+b.getAttribute('data-i')); });
+    });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+      else if (e.key === 'Escape') closeFull();
+    });
+
+    // Kéo bằng chuột trên máy tính (cảm ứng đã có vuốt gốc)
+    var drag = null, moved = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || n < 2) return;
+      drag = { x: e.clientX, left: track.scrollLeft }; moved = false;
+      track.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) moved = true;
+      track.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, w = track.clientWidth, i = Math.round(drag.left / w);
+      drag = null; track.classList.remove('dragging');
+      if (Math.abs(dx) > w * 0.12) i += dx < 0 ? 1 : -1;
+      go(i);
+    });
+
+    // Bấm video: phát ngay trong khung. Bấm ảnh: xem toàn màn hình.
+    track.addEventListener('click', function (e) {
+      if (moved) { moved = false; e.preventDefault(); return; }
+      var pb = e.target.closest('.pg-play');
+      if (pb) {
+        var sl = pb.parentNode, v = pb.getAttribute('data-vid');
+        sl.setAttribute('data-vid', v); sl.setAttribute('data-alt', (pb.querySelector('img') || {}).alt || '');
+        sl.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v) + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video sản phẩm"></iframe>';
+        return;
+      }
+      if (e.target.tagName === 'IMG' && !stage.classList.contains('full')) openFull();
+    });
+    function openFull() {
+      var i = cur;
+      stage.classList.add('full'); document.documentElement.classList.add('pg-lock');
+      go(i, true); track.focus({ preventScroll: true });
+    }
+    function closeFull() {
+      if (!stage.classList.contains('full')) return;
+      var i = cur;
+      stage.classList.remove('full'); document.documentElement.classList.remove('pg-lock');
+      go(i, true);
+    }
+    stage.querySelector('.pg-close').addEventListener('click', closeFull);
+    window.addEventListener('resize', function () { go(cur, true); });
   }
   function fallbackImgs(root) {
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
@@ -424,13 +586,12 @@
       st.q = Math.max(st.q, minQty(P, st.v));
       if (!document.querySelector('.pd-extra[data-sp="' + String(p.id).replace(/"/g, '') + '"]')) document.title = p.name + ' – Nông Trại Hạnh Phúc'; // SP có nội dung SEO soạn sẵn thì giữ tiêu đề SEO
       document.body.classList.toggle('pd-other', !/t[ứu] qu[ýy]|tre|m[ăa]ng|gi[ốo]ng/i.test(p.name + ' ' + (p.desc || '')));
-      var imgs = imgList(p);
+      var imgs = imgList(p), media = mediaList(p), gsig = JSON.stringify(media);
+      // Dữ liệu mới tải về mà ảnh/video không đổi thì giữ nguyên thư viện (không cắt ngang video đang xem)
+      var oldGal = main.querySelector('.pd-gallery'), keepGal = oldGal && oldGal.getAttribute('data-sig') === gsig ? oldGal : null;
       var firstLine = (p.desc || '').split('\n')[0];
       main.innerHTML =
-        '<div class="pd-gallery">' +
-          '<div class="pd-main-img"><img data-fb id="pd-img" src="' + esc(imgs[0]) + '" alt="' + esc(p.name) + '"></div>' +
-          (imgs.length > 1 ? '<div class="pd-thumbs">' + imgs.map(function (u, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-src="' + esc(u) + '" aria-label="Ảnh ' + (i + 1) + '"><img data-fb loading="lazy" src="' + esc(u) + '" alt=""></button>'; }).join('') + '</div>' : '') +
-        '</div>' +
+        '<div class="pd-gallery" data-sig="' + esc(gsig) + '">' + galleryHtml(media) + '</div>' +
         '<div class="pd-info">' +
           '<a class="pd-crumb" href="dat-hang.html">← Cửa hàng</a>' +
           '<h1>' + esc(p.name) + '</h1>' +
@@ -459,13 +620,8 @@
         fallbackImgs(orderSec);
       }
 
-      var big = main.querySelector('#pd-img');
-      main.querySelectorAll('.pd-thumbs button').forEach(function (b) {
-        b.addEventListener('click', function () {
-          big.src = b.getAttribute('data-src');
-          main.querySelectorAll('.pd-thumbs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        });
-      });
+      if (keepGal) main.replaceChild(keepGal, main.querySelector('.pd-gallery'));
+      else setupGallery(main.querySelector('.pd-gallery'));
       function goOrder() {
         if (orderSec && orderForm) { orderSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         if (needVariant()) { askVariant(); return; }

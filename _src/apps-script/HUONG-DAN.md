@@ -94,6 +94,10 @@ Sửa xong là **website tự cập nhật** khi khách tải lại trang, khôn
 
 *(Cũng có thể dán link ảnh từ trang khác, hoặc tên ảnh có sẵn trên website như `spare_dUtX`.)*
 
+**Thêm video (hiện đầu tiên, vuốt ngang qua ảnh giống Shopee):** dán link video YouTube vào cùng ô **Link ảnh**, cách các ảnh bằng dấu cách. Ví dụ:
+`https://youtube.com/shorts/xKRsfC1aQUk spare_dUtX https://drive.google.com/file/d/.../view`
+Video luôn đứng đầu, dù dán ở vị trí nào. Không dán video thì web dùng video soạn sẵn cho sản phẩm (nếu có).
+
 ## Phần E. Xử lý đơn hàng
 
 - Mọi đơn nằm ở trang tính **DonHang** (mới nhất ở dưới cùng).
