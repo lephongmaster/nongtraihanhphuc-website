@@ -453,7 +453,7 @@ def sp_media_json():
     for sid in set(SP_VIDEO) | set(SP_CHI_TIET):
         d = {"images": [[b[1], b[2]] for b in SP_CHI_TIET.get(sid, []) if b[0] == "img"]}
         if sid in SP_VIDEO:
-            d["video"], d["videoAlt"] = SP_VIDEO[sid]
+            d["videos"] = [list(v) for v in SP_VIDEO[sid]]
         m[sid] = d
     return json.dumps(m, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
 
