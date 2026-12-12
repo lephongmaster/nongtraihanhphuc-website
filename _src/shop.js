@@ -85,9 +85,10 @@
   function mediaList(p) {
     var def = (window.SP_MEDIA || {})[p.id] || {}, out = [], seen = {};
     var vids = linkTokens(p).map(ytId).filter(Boolean);
-    var alts = {};
-    (def.videos || []).forEach(function (x) { alts[x[0]] = x[1]; });
-    if (!vids.length) vids = (def.videos || []).map(function (x) { return x[0]; });
+    // def.videos = [[mã, mô tả], ...]; def.video = kiểu cũ (1 video) – vẫn đọc được khi trình duyệt còn giữ trang HTML cũ
+    var dv = def.videos || (def.video ? [[def.video, def.videoAlt]] : []), alts = {};
+    dv.forEach(function (x) { alts[x[0]] = x[1]; });
+    if (!vids.length) vids = dv.map(function (x) { return x[0]; });
     vids.forEach(function (v) {
       if (seen[v]) return; seen[v] = 1;
       out.push({ type: 'video', id: v, alt: alts[v] || ('Video ' + p.name) });
@@ -105,10 +106,14 @@
   function ytFallback(root) {
     root.querySelectorAll('img[data-yt]').forEach(function (im) {
       // Không có ảnh trên web: thử ảnh dọc của Shorts (oardefault), rồi ảnh thường (hqdefault)
-      im.addEventListener('error', function () {
+      // (YouTube trả về ảnh xám 120×90 khi không có ảnh đó, nên ảnh quá nhỏ cũng coi như lỗi)
+      function next() {
         var f = +(im.dataset.f || 0), id = im.getAttribute('data-yt');
         if (f < 2) { im.dataset.f = f + 1; im.src = 'https://i.ytimg.com/vi/' + id + (f ? '/hqdefault.jpg' : '/oardefault.jpg'); }
-      });
+      }
+      im.addEventListener('error', next);
+      im.addEventListener('load', function () { if (im.dataset.f === '1' && im.naturalWidth <= 120) next(); });
+      if (im.complete && im.naturalWidth && im.naturalWidth <= 120 && im.dataset.f === '1') next();
     });
   }
 
