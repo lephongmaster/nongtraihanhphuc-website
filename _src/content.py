@@ -363,10 +363,13 @@ GALLERY = [
  dict(id="wiHeYPH8TF0", t="Bất ngờ với tốc độ phát triển của tre Tứ Quý", type="harvest", short=True, d="2022"),
 ]
 
-# Video đặt ĐẦU TIÊN trong thư viện ảnh sản phẩm (kiểu Shopee), theo Mã SP. Giá trị = mã video YouTube.
-# Nếu cột "Link ảnh" trong Google Sheet có dán link YouTube thì dùng video đó thay cho video ở đây.
+# Video đặt ĐẦU TIÊN trong thư viện ảnh sản phẩm (kiểu Shopee), theo Mã SP. Mỗi video = (mã video YouTube, mô tả), theo đúng thứ tự hiện.
+# Nếu cột "Link ảnh" trong Google Sheet có dán link YouTube thì dùng các video đó thay cho danh sách ở đây.
 SP_VIDEO = {
-    "TQ01": ("xKRsfC1aQUk", "Video: 1.500 cây giống tre Tứ Quý sẵn sàng lên đường giao cho bà con"),
+    "TQ01": [
+        ("xKRsfC1aQUk", "Video: 1.500 cây giống tre Tứ Quý sẵn sàng lên đường giao cho bà con"),
+        ("th1qjBR4sPw", "Video: cây giống tre Tứ Quý tại Nông Trại Hạnh Phúc"),
+    ],
 }
 
 # Nội dung chi tiết thêm cho từng sản phẩm (theo Mã SP trong Google Sheet), hiện dưới phần "Mô tả" trên trang san-pham.html.

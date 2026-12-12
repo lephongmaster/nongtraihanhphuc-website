@@ -85,10 +85,12 @@
   function mediaList(p) {
     var def = (window.SP_MEDIA || {})[p.id] || {}, out = [], seen = {};
     var vids = linkTokens(p).map(ytId).filter(Boolean);
-    if (!vids.length && def.video) vids = [def.video];
-    vids.forEach(function (v, i) {
+    var alts = {};
+    (def.videos || []).forEach(function (x) { alts[x[0]] = x[1]; });
+    if (!vids.length) vids = (def.videos || []).map(function (x) { return x[0]; });
+    vids.forEach(function (v) {
       if (seen[v]) return; seen[v] = 1;
-      out.push({ type: 'video', id: v, alt: (i === 0 && v === def.video && def.videoAlt) || ('Video ' + p.name) });
+      out.push({ type: 'video', id: v, alt: alts[v] || ('Video ' + p.name) });
     });
     var imgs = linkTokens(p).filter(function (t) { return !ytId(t); }).map(function (t) { return { src: imgUrl(t), alt: p.name }; });
     (def.images || []).forEach(function (x) { imgs.push({ src: imgUrl(x[0]), alt: x[1] || p.name }); });
@@ -102,7 +104,11 @@
   }
   function ytFallback(root) {
     root.querySelectorAll('img[data-yt]').forEach(function (im) {
-      im.addEventListener('error', function () { if (!im.dataset.f) { im.dataset.f = 1; im.src = 'https://i.ytimg.com/vi/' + im.getAttribute('data-yt') + '/hqdefault.jpg'; } });
+      // Không có ảnh trên web: thử ảnh dọc của Shorts (oardefault), rồi ảnh thường (hqdefault)
+      im.addEventListener('error', function () {
+        var f = +(im.dataset.f || 0), id = im.getAttribute('data-yt');
+        if (f < 2) { im.dataset.f = f + 1; im.src = 'https://i.ytimg.com/vi/' + id + (f ? '/hqdefault.jpg' : '/oardefault.jpg'); }
+      });
     });
   }
 
