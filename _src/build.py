@@ -384,6 +384,7 @@ def build_shop():
     DEPTH[0]=0
     s = head("Đặt mua cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
              "Đặt mua cây giống tre Tứ Quý và sản phẩm của Nông Trại Hạnh Phúc. Chọn sản phẩm, để lại tên, số điện thoại, địa chỉ, nông trại sẽ gọi lại xác nhận.", "dat-hang.html",
+             img=abs_img(next(iter(SP_ANH_CHINH.values()))[0]) if SP_ANH_CHINH else None,
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])])
     s += nav(0, "dh")
     s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Cửa hàng</p><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
@@ -415,6 +416,7 @@ def build_shop():
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
+<script>window.SP_MEDIA={sp_media_json()};</script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
@@ -450,8 +452,10 @@ def sp_chi_tiet_html():
 def sp_media_json():
     """Video + ảnh mặc định cho thư viện ảnh vuốt ngang của từng sản phẩm (shop.js ghép với "Link ảnh" trong Sheet)."""
     m = {}
-    for sid in set(SP_VIDEO) | set(SP_CHI_TIET):
+    for sid in set(SP_VIDEO) | set(SP_CHI_TIET) | set(SP_ANH_CHINH):
         d = {"images": [[b[1], b[2]] for b in SP_CHI_TIET.get(sid, []) if b[0] == "img"]}
+        if sid in SP_ANH_CHINH:
+            d["main"] = list(SP_ANH_CHINH[sid])
         if sid in SP_VIDEO:
             d["videos"] = [list(v) for v in SP_VIDEO[sid]]
         m[sid] = d
@@ -462,6 +466,8 @@ def build_san_pham():
     gal = [g for g in GALLERY if g["id"] in ("z2pDzUhKhz8","nAPSd0mxLts","XhBh32hkGSw","LJTOoLuIz8I","yfrfXSgOmnY","CT4N7O3fkWg")]
     sp = SP_SEO
     sp_imgs = [b[1] for b in SP_CHI_TIET.get(sp["id"], []) if b[0] == "img"]
+    if sp["id"] in SP_ANH_CHINH:
+        sp_imgs.insert(0, SP_ANH_CHINH[sp["id"]][0])
     product_ld = {
         "@type": "Product", "@id": SITE_URL + "san-pham.html#product", "name": sp["name"], "sku": sp["id"],
         "description": sp["desc"], "image": [abs_img(i) for i in sp_imgs] or [abs_img("spare_dUtX")],
@@ -576,7 +582,8 @@ def build_san_pham():
 
 def sitemap_imgs(u):
     if u != "san-pham.html": return ""
-    return "".join(f"<image:image><image:loc>{abs_img(b[1])}</image:loc></image:image>" for blocks in SP_CHI_TIET.values() for b in blocks if b[0] == "img")
+    imgs = [v[0] for v in SP_ANH_CHINH.values()] + [b[1] for blocks in SP_CHI_TIET.values() for b in blocks if b[0] == "img"]
+    return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for i in imgs)
 
 def build_misc():
     shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
