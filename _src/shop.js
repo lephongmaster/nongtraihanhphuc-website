@@ -75,8 +75,11 @@
   }
   function linkTokens(p) { return String(p.image || '').split(/[\s,]+/).filter(Boolean); }
   // Ảnh của sản phẩm (bỏ qua link video)
+  // Ảnh đại diện soạn sẵn (SP_ANH_CHINH trong content.py) luôn đứng đầu: thẻ sản phẩm, giỏ hàng dùng ảnh này.
+  function mainImg(p) { var m = ((window.SP_MEDIA || {})[p.id] || {}).main; return m ? { src: imgUrl(m[0]), alt: m[1] || p.name } : null; }
   function imgList(p) {
-    var a = linkTokens(p).filter(function (t) { return !ytId(t); }).map(imgUrl);
+    var a = linkTokens(p).filter(function (t) { return !ytId(t); }).map(imgUrl), m = mainImg(p);
+    if (m) a = [m.src].concat(a.filter(function (x) { return x !== m.src; }));
     return a.length ? a : [IMG_BASE + DEFAULT_IMG + '.webp'];
   }
   /* Thư viện kiểu Shopee: VIDEO đứng đầu, sau đó các ảnh.
@@ -93,6 +96,7 @@
       out.push({ type: 'video', id: v, alt: alts[v] || ('Video ' + p.name) });
     });
     var imgs = linkTokens(p).filter(function (t) { return !ytId(t); }).map(function (t) { return { src: imgUrl(t), alt: p.name }; });
+    var m = mainImg(p); if (m) imgs.unshift(m);
     (def.images || []).forEach(function (x) { imgs.push({ src: imgUrl(x[0]), alt: x[1] || p.name }); });
     imgs.forEach(function (x) { if (!seen[x.src]) { seen[x.src] = 1; out.push({ type: 'img', src: x.src, alt: x.alt }); } });
     if (out.length === vids.length) out.push({ type: 'img', src: IMG_BASE + DEFAULT_IMG + '.webp', alt: p.name });
@@ -102,13 +106,20 @@
   function posterHtml(v, alt, lazy) {
     return '<img src="' + IMG_BASE + v + '.webp" data-yt="' + v + '" alt="' + esc(alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false">';
   }
+  /* Không có ảnh trên web: thử ảnh dọc của Shorts (oardefault), rồi ảnh thường (hqdefault), cuối cùng là ảnh mặc định của web.
+   * Lưu ý: YouTube KHÔNG báo lỗi khi thiếu ảnh mà trả về ảnh xám 120x90 (có hình nút play) -> phải kiểm tra kích thước ảnh. */
   function ytFallback(root) {
     root.querySelectorAll('img[data-yt]').forEach(function (im) {
-      // Không có ảnh trên web: thử ảnh dọc của Shorts (oardefault), rồi ảnh thường (hqdefault)
-      im.addEventListener('error', function () {
+      function next() {
         var f = +(im.dataset.f || 0), id = im.getAttribute('data-yt');
-        if (f < 2) { im.dataset.f = f + 1; im.src = 'https://i.ytimg.com/vi/' + id + (f ? '/hqdefault.jpg' : '/oardefault.jpg'); }
-      });
+        im.dataset.f = f + 1;
+        if (f === 0) im.src = 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg';
+        else if (f === 1) im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+        else if (f === 2) im.src = IMG_BASE + DEFAULT_IMG + '.webp';
+      }
+      im.addEventListener('error', next);
+      im.addEventListener('load', function () { if (/ytimg\.com/.test(im.src) && im.naturalWidth <= 120) next(); });
+      if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) next(); // đã lỗi trước khi gắn sự kiện
     });
   }
 

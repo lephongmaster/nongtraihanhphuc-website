@@ -372,6 +372,14 @@ SP_VIDEO = {
     ],
 }
 
+# Ảnh đại diện của sản phẩm (theo Mã SP): hiện ở thẻ sản phẩm trong trang Đặt mua, giỏ hàng, ngay sau video trong thư viện ảnh,
+# và là ảnh đầu tiên khai báo cho Google (JSON-LD Product, og:image, sitemap ảnh). Ảnh vuông 1200px có logo chìm 10% ở giữa,
+# tạo bằng: python3 _src/tools/make_watermark.py <ảnh gốc> <tên-file> [vị trí cắt dọc]
+SP_ANH_CHINH = {
+    "TQ01": ("mang-tre-tu-quy-giong-chuan-nong-trai-hanh-phuc",
+             "Bụi tre Tứ Quý giống chuẩn ra nhiều măng quanh gốc tại vườn Nông Trại Hạnh Phúc"),
+}
+
 # Nội dung chi tiết thêm cho từng sản phẩm (theo Mã SP trong Google Sheet), hiện dưới phần "Mô tả" trên trang san-pham.html.
 # Mỗi dòng: ("h", tiêu đề) | ("li", gạch đầu dòng) | ("p", đoạn văn) | ("img", tên ảnh trong assets/img, chú thích ảnh) | ("tags", hashtag)
 SP_CHI_TIET = {
