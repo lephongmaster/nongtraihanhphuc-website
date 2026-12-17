@@ -65,7 +65,7 @@ def breadcrumb_ld(items):
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 
-def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, preload=None, noindex=False):
+def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, preload=None, noindex=False, shop=False):
     p = "../" * depth
     url = f"https://{DOMAIN}/{path}"
     img = img or abs_img("spare_dUtX")
@@ -75,6 +75,8 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
     pre = ""
     if preload:  # ảnh lớn đầu trang (LCP): tải sớm
         pre = f'<link rel="preload" as="image" href="{p}assets/img/{preload}.webp" fetchpriority="high">\n'
+    if shop:  # trang cửa hàng: mở sẵn kết nối tới Apps Script (đỡ ~0,3–0,5 giây khi tải giá mới)
+        pre += '<link rel="preconnect" href="https://script.google.com" crossorigin>\n<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>\n'
     lds = "".join(jsonld(dict({"@context": "https://schema.org"}, **x)) for x in (ld or []))
     return f"""<!DOCTYPE html>
 <html lang="vi">
@@ -385,7 +387,7 @@ def build_shop():
     s = head("Đặt mua cây giống tre Tứ Quý – Nông Trại Hạnh Phúc",
              "Đặt mua cây giống tre Tứ Quý và sản phẩm của Nông Trại Hạnh Phúc. Chọn sản phẩm, để lại tên, số điện thoại, địa chỉ, nông trại sẽ gọi lại xác nhận.", "dat-hang.html",
              img=abs_img(next(iter(SP_ANH_CHINH.values()))[0]) if SP_ANH_CHINH else None,
-             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])])
+             ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])], shop=True)
     s += nav(0, "dh")
     s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Cửa hàng</p><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="{PHONE_RAW}" data-phone="{PHONE}" data-img-base="assets/img/">
@@ -416,7 +418,7 @@ def build_shop():
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>window.SP_MEDIA={sp_media_json()};</script>
+<script>window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};</script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
@@ -449,6 +451,18 @@ def sp_chi_tiet_html():
         out.append(f'<div class="pd-extra" data-sp="{e(sid)}">' + "".join(parts) + "</div>")
     return "".join(out)
 
+def sp_snapshot_json():
+    """Bản chụp danh sách sản phẩm (_src/sp_snapshot.json) nhúng sẵn vào trang: khách mở lần đầu thấy sản phẩm ngay,
+    không phải chờ Google Apps Script (2–3 giây, có lúc lâu hơn). shop.js vẫn tải giá mới từ Sheet rồi cập nhật lại.
+    Đổi giá/sản phẩm trong Sheet thì nên chép lại kết quả của link /exec vào file này."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sp_snapshot.json")
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+    except Exception:
+        return "null"
+    return json.dumps(d.get("products") or [], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def sp_media_json():
     """Video + ảnh mặc định cho thư viện ảnh vuốt ngang của từng sản phẩm (shop.js ghép với "Link ảnh" trong Sheet)."""
     m = {}
@@ -477,7 +491,7 @@ def build_san_pham():
                    "url": SITE_URL + "san-pham.html", "seller": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}},
     }
     s = head(sp["title"], sp["desc"], "san-pham.html", img=abs_img(sp_imgs[0] if sp_imgs else "cA5FNYY5RhE"),
-             ld=[product_ld, breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), (sp["name"], SITE_URL + "san-pham.html")])])
+             ld=[product_ld, breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), (sp["name"], SITE_URL + "san-pham.html")])], shop=True)
     s += nav(0, "dh")
     s += f"""<main class="pd-page" id="product" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
 <section class="pd-top"><div class="wrap pd-main" id="pd-main">
@@ -574,7 +588,7 @@ def build_san_pham():
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>window.SP_MEDIA={sp_media_json()};</script>
+<script>window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};</script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
