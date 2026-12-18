@@ -283,6 +283,8 @@
 
   function loadProducts(cb, onFail) {
     var cached = load(KEY_SP);
+    /* Chưa có bản lưu trên máy (khách mới): dùng bản chụp nhúng sẵn trong trang để hiện sản phẩm ngay */
+    if (!(cached && cached.length) && window.SP_SNAPSHOT && window.SP_SNAPSHOT.length) cached = window.SP_SNAPSHOT;
     if (cached && cached.length) cb(cached, true);
     if (!API) { onFail && onFail('noapi'); return; }
     fetch(API).then(function (r) { return r.json(); })
