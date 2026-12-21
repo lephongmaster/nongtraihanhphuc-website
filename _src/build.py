@@ -9,6 +9,10 @@ if os.path.exists(OUT):
 os.makedirs(OUT + "/kien-thuc", exist_ok=True)
 os.makedirs(OUT + "/assets", exist_ok=True)
 
+# Giao diện: "2026" (bản 1, menu nổi) hoặc "golden-gate" (bản 2, kiểu macOS Golden Gate). Đổi ở đây hoặc đặt biến môi trường GIAO_DIEN.
+GIAO_DIEN = os.environ.get("GIAO_DIEN", "golden-gate")
+GG = GIAO_DIEN == "golden-gate"
+
 DEPTH = [0]
 def thumb(vid, short=False, hi=True):
     return "../" * DEPTH[0] + f"assets/img/{vid}.webp"
@@ -113,7 +117,7 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f3d24">
+<meta name="theme-color" content="{"#f6f7f5" if GG else "#0f3d24"}">
 <link rel="icon" href="{p}assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="{p}assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
@@ -127,7 +131,56 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
 <body>
 """
 
+def nav_gg(depth, active):
+    """Bản Golden Gate: thanh bên sát mép (icon có màu), thanh công cụ kính ở trên; điện thoại dùng thanh tab dưới."""
+    p = "../" * depth
+    home = p or "./"
+    badge = '<b class="cart-n" data-cart-n hidden></b>'
+    cur = lambda k: ' aria-current="page"' if k == active else ""
+    def it(href, icon, color, label, key="", extra="", attr=""):
+        return f'<a href="{href}" class="c-{color}"{cur(key) if key else ""}{attr}>{ic(icon)}<span>{label}</span>{extra}</a>'
+    subs = "".join(f'<a class="sub" href="{p}kien-thuc/#{slug(c)}">{E(c)}</a>' for c in CATS) if active == "kt" else ""
+    title = {"gt": "Trang chủ", "kt": "Kỹ thuật", "tv": "Vườn bà con", "dh": "Đặt mua"}.get(active, SITE_NAME)
+    ext = ' target="_blank" rel="noopener"'
+    return f"""<a class="skip" href="#noi-dung">Tới nội dung chính</a>
+<aside class="side">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="40" height="40"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+ <nav aria-label="Menu chính">
+  {it(home, "home", "blue", "Trang chủ", "gt")}
+  {it(home + '#gioi-thieu', "sprout", "green", "Giống Tứ Quý")}
+  {it(p + "kien-thuc/", "book", "orange", "Kỹ thuật", "kt")}{subs}
+  {it(p + "thu-vien.html", "image", "purple", "Vườn bà con", "tv")}
+  {it(p + "dat-hang.html", "cart", "red", "Đặt mua", "dh", badge)}
+ </nav>
+ <p class="side-h">Liên hệ</p>
+ <nav aria-label="Liên hệ">
+  {it("tel:" + PHONE_RAW, "phone", "green", PHONE)}
+  <a href="{ZALO}"{ext}><span class="ic zalo-ic" aria-hidden="true"></span><span>Nhắn Zalo</span></a>
+  <a href="{MESSENGER}"{ext}><span class="ic msg-ic" aria-hidden="true"></span><span>Nhắn Messenger</span></a>
+ </nav>
+</aside>
+<header class="tb" id="top">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="36" height="36"></a>
+ <p>{title}</p>
+ <a class="btn btn-sm" href="tel:{PHONE_RAW}">{ic('phone')}<span>{PHONE}</span></a>
+</header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ {it(home, 'home', 'blue', 'Trang chủ', 'gt')}
+ {it(p + 'kien-thuc/', 'book', 'orange', 'Kỹ thuật', 'kt')}
+ {it(p + 'dat-hang.html', 'cart', 'red', 'Đặt mua', 'dh', badge)}
+ {it(p + 'thu-vien.html', 'image', 'purple', 'Vườn', 'tv')}
+ {it('tel:' + PHONE_RAW, 'phone', 'green', 'Gọi')}
+</nav>
+<div id="noi-dung"></div>
+"""
+
+def slug(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
+    return "".join(c for c in t if not unicodedata.combining(c)).replace(" ", "-")
+
 def nav(depth=0, active=""):
+    if GG: return nav_gg(depth, active)
     p = "../" * depth
     home = p or "./"
     def a(href, label, key):
@@ -353,7 +406,7 @@ def build_articles():
     s += nav(1, "kt")
     s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
-<div class="filters" id="catf"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}">{E(c)}</button>' for c in CATS)}</div>
+<div class="filters" id="catf"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in CATS)}</div>
 <div class="agrid" id="alist">{''.join(card_article(a,1).replace('class="acard reveal"', f'class="acard reveal" data-c="{E(a["cat"])}"') for a in ARTICLES)}</div>
 </div></section>"""
     s += footer(1)
@@ -632,10 +685,14 @@ def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for i in imgs)
 
 def build_misc():
-    shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
     for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json", "demo.js", "quan-ly.js", "quan-ly.css"):
         sub = "quan-ly" if f.startswith("quan-ly") else ""
         shutil.copy(os.path.join(os.path.dirname(__file__), sub, f), OUT + "/assets/" + f)
+    here = os.path.dirname(os.path.abspath(__file__))
+    rd = lambda *a: open(os.path.join(here, *a), encoding="utf-8").read()
+    open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else ""))
+    if GG:
+        open(OUT + "/assets/quan-ly.css", "a").write(rd("quan-ly", "golden-gate.css"))
     for f in os.listdir(BRAND):
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")

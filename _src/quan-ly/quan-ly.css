@@ -158,3 +158,4 @@ details.adv summary{padding:.6rem 0}
  .od-act .btn{flex:1 1 auto;padding-inline:.8em;white-space:nowrap}.od-act select{width:100%}
 }
 @media (min-width:641px){.row .side{display:contents}}
+.ql-top .ic{display:none}

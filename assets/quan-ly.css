@@ -158,3 +158,56 @@ details.adv summary{padding:.6rem 0}
  .od-act .btn{flex:1 1 auto;padding-inline:.8em;white-space:nowrap}.od-act select{width:100%}
 }
 @media (min-width:641px){.row .side{display:contents}}
+.ql-top .ic{display:none}
+
+/* ===== Bản 2: kiểu macOS Golden Gate ===== */
+.ql-top .ic{display:block;width:21px;height:21px;color:var(--c,var(--blue))}
+.ql-nav a{gap:.6em}
+.box,.empty,.login{border-radius:var(--r);box-shadow:var(--sh)}
+.rows{gap:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh)}
+.row{border-radius:0;background:none}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:128px;border-top:.5px solid rgba(0,0,0,.13)}
+.row.nodrag+.row::before{left:102px}
+.row img,.im,.add-im,.va,.note,.od pre{border-radius:10px}
+.row.drag{background:#fff;border-radius:var(--r)}
+.rows:has(.od),.rows:has(.empty){background:none;box-shadow:none;gap:12px}
+.od{border-radius:var(--r);box-shadow:var(--sh)}
+.od[data-s="Mới"]{box-shadow:0 0 0 2px var(--orange)}
+.in,.pick,.plus{border:0;box-shadow:0 0 0 1px rgba(0,0,0,.14);background:#fff}
+.in{border-radius:10px;min-height:46px}
+.in:focus{box-shadow:0 0 0 3px rgba(31,138,74,.35),0 0 0 1px var(--lime)}
+.bad .in{box-shadow:0 0 0 2px #c5392c}
+.pick{min-height:38px;font-weight:500}.pick[aria-pressed=true]{background:var(--lime);box-shadow:none}
+.plus{border-radius:999px;min-height:40px;font-weight:600}
+.seg{border-radius:999px;padding:3px;background:rgba(0,0,0,.06)}.seg button{border-radius:999px;min-height:40px;font-weight:500}
+.seg button[aria-pressed=true]{font-weight:600}
+.ql .cats button[aria-pressed=true] span{color:var(--muted)}
+.back{background:#fff;box-shadow:var(--sh);width:40px;height:40px}
+.menu-pop{border-radius:13px;padding:5px;min-width:210px;background:rgba(250,251,249,.94);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--glass-edge),0 12px 36px rgba(0,0,0,.2)}
+.menu-pop button,.menu-pop a{border-radius:8px;padding:.5em .8em}
+.menu-pop button:hover,.menu-pop a:hover,.menu-pop button:focus-visible{background:var(--lime);color:#fff;outline:0}
+.menu-pop .del:hover{background:#c5392c}
+.bar{background:rgba(250,251,249,.9);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--glass-edge),0 8px 28px rgba(0,0,0,.16)}
+.sw input:checked{background:#30b158}
+.ql-toast button{color:#7fe0a0}
+.ql-demo{background:#fff5dc}
+@media (min-width:901px){
+ body.ql{padding-left:var(--side)}
+ .ql-top{position:fixed;inset:0 auto 0 0;width:var(--side);background:rgba(240,242,238,.9);border-right:.5px solid rgba(0,0,0,.16)}
+ .ql-top .ql-w{width:auto;height:100%;flex-direction:column;align-items:stretch;gap:0;padding:14px 10px}
+ .ql-top .logo{padding:4px 8px 16px;color:var(--ink)}
+ .ql-nav{flex-direction:column;background:none;padding:0;gap:1px}
+ .ql-nav a,.ql-shop{min-height:38px;padding:0 10px;border-radius:9px;font-size:.97rem;font-weight:500;color:var(--ink);justify-content:flex-start}
+ .ql-nav a:hover,.ql-shop:hover{background:rgba(0,0,0,.05)}
+ .ql-nav a[aria-current]{background:rgba(0,0,0,.09);box-shadow:none;font-weight:600}
+ .ql-nav .cart-n{margin-left:auto}
+ .ql-shop{margin:1px 0 0;gap:.6em}
+ .pv{top:16px}
+ .ql-toast{left:calc(50% + var(--side)/2)}
+}
+@media (max-width:900px){
+ .ql-top{background:var(--glass);border-bottom:.5px solid rgba(0,0,0,.14)}
+ .ql-nav{background:rgba(0,0,0,.06)}
+}
+@media (max-width:640px){.row+.row::before{left:104px}.ql-tools .cats{margin-inline:0;padding-inline:3px}.bar{border-radius:999px}}
+details.adv{box-shadow:none}

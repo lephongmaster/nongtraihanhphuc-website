@@ -33,6 +33,10 @@
     el.addEventListener('keydown',function(e){ if(e.key==='Enter') open(el); });
   });
 
+  // link tới một nhóm bài, ví dụ kien-thuc/#cham-soc
+  function pick(){ var h=location.hash.slice(1), b=h&&document.querySelector('.filters [data-slug="'+(window.CSS?CSS.escape(h):h)+'"]'); if(b){ b.click(); scrollTo(0,0); } }
+  window.addEventListener('hashchange',pick); setTimeout(pick,0);
+
   // filters (gallery)
   document.querySelectorAll('.filters').forEach(function(f){
     f.addEventListener('click',function(e){
