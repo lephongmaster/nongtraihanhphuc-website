@@ -1,0 +1,314 @@
+/**
+ * TRANG QUẢN LÝ SẢN PHẨM – NÔNG TRẠI HẠNH PHÚC
+ *
+ * Đây là một dự án Apps Script RIÊNG, tách khỏi dự án "cửa hàng" đang nhận đơn (apps-script/Code.gs).
+ * Nó mở cùng một file Google Sheets, nên cài thêm hay gỡ bỏ đều không đụng tới phần nhận đơn.
+ *
+ *   GET  <link /exec>   -> danh sách sản phẩm đang hiện (công khai, cho website)
+ *   POST <link /exec>   -> các thao tác quản lý, phải đăng nhập bằng mã gửi qua Telegram / email
+ *
+ * Cài đặt: xem HUONG-DAN-CAI-DAT.md. Thuộc tính tập lệnh cần có: SHEET_ID.
+ *
+ * Trang SanPham: giữ nguyên cột A–G (dự án cửa hàng đọc 7 cột này), thông tin mới ghi từ cột H trở đi.
+ */
+
+var TZ = 'Asia/Ho_Chi_Minh';
+var COT_MOI = ['Danh mục', 'Giá gốc (đồng)', 'Hết hàng', 'Nhãn', 'Thứ tự', 'Đã xóa', 'Cập nhật lúc'];
+var SO_COT = 7 + COT_MOI.length;
+var BG_COT = 4;
+var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
+var THU_MUC_ANH = 'Ảnh sản phẩm website';
+var NGAY_NHO = 30;           // nhớ đăng nhập 30 ngày
+var ANH_TOI_DA = 4 * 1024 * 1024;
+
+/** Chạy 1 lần khi cài: thêm tiêu đề cột mới (nếu chưa có) và xin đủ quyền. Không sửa dữ liệu có sẵn. */
+function caiDatQuanLy() {
+  chuanBiCot_(sheet_('SanPham'));
+  thuMuc_();
+  MailApp.getRemainingDailyQuota();
+  UrlFetchApp.getRequest('https://api.telegram.org');
+}
+
+/* ---------------- Web app ---------------- */
+function doGet() {
+  var cache = CacheService.getScriptCache(), s = cache.get('sp');
+  if (!s) {
+    s = JSON.stringify({ ok: true, products: docTatCa_().filter(function (p) { return p.show && !p.deleted; }).map(congKhai_) });
+    try { cache.put('sp', s, 60); } catch (e) {}
+  }
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'xinMa') return json_(xinMa_());
+    if (d.action === 'dangNhap') return json_(dangNhap_(d));
+    if (!phienHopLe_(d.token)) return json_({ ok: false, auth: true, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
+    var viec = {
+      ds: function () { return { products: docTatCa_(), orders: docDon_() }; },
+      luu: function () { return { product: luu_(d.product, d.isNew === true) }; },
+      hien: function () { datCo_(d.id, 7, d.value === true); return {}; },
+      hetHang: function () { datCo_(d.id, 10, d.value === true); return {}; },
+      xoa: function () { datCo_(d.id, 13, d.value === true); if (d.value === true) datCo_(d.id, 7, false); return {}; },
+      sapXep: function () { sapXep_(d.ids); return {}; },
+      anh: function () { return { url: luuAnh_(d) }; },
+      don: function () { datTrangThaiDon_(d.id, d.status); return {}; },
+      dangXuat: function () { props_().deleteProperty('phien_' + bam_(d.token)); return {}; }
+    }[d.action];
+    if (!viec) return json_({ ok: false, error: 'Thao tác không hợp lệ.' });
+    var r = d.action === 'ds' ? viec() : khoa_(viec);
+    if (d.action !== 'ds') CacheService.getScriptCache().remove('sp');
+    r.ok = true;
+    return json_(r);
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: err && err.choNguoiDung ? err.message : 'Có lỗi khi xử lý. Vui lòng thử lại sau ít phút.' });
+  }
+}
+
+/* ---------------- Đăng nhập bằng mã dùng 1 lần ---------------- */
+function xinMa_() {
+  return khoa_(function () {
+    var c = CacheService.getScriptCache();
+    if (c.get('ma_cho')) return { ok: false, error: 'Mã vừa được gửi. Vui lòng chờ 1 phút rồi xin mã mới.' };
+    var gio = 'ma_gio_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH'), n = Number(c.get(gio) || 0);
+    if (n >= 6) return { ok: false, error: 'Đã xin mã quá nhiều lần. Vui lòng thử lại sau 1 giờ.' };
+    // Lấy số ngẫu nhiên từ UUID (Math.random không đủ an toàn cho mã đăng nhập)
+    var ma = ('000000' + parseInt(bam_(Utilities.getUuid()).slice(0, 12), 16) % 1000000).slice(-6);
+    var kenh = guiMa_(ma);
+    if (!kenh.length) return { ok: false, error: 'Chưa gửi được mã. Kiểm tra Telegram và email trong trang tính CaiDat.' };
+    c.put('ma', JSON.stringify({ h: bam_(ma), sai: 0 }), 600);
+    c.put('ma_cho', '1', 60);
+    c.put(gio, String(n + 1), 3600);
+    return { ok: true, via: kenh };
+  });
+}
+
+function dangNhap_(d) {
+  return khoa_(function () {
+    var c = CacheService.getScriptCache(), m = JSON.parse(c.get('ma') || 'null');
+    if (!m) return { ok: false, error: 'Mã đã hết hạn. Bấm “Gửi lại mã” để nhận mã mới.' };
+    if (bam_(String(d.code || '').replace(/\D/g, '')) !== m.h) {
+      m.sai++;
+      if (m.sai >= 5) c.remove('ma'); else c.put('ma', JSON.stringify(m), 600);
+      return { ok: false, error: m.sai >= 5 ? 'Nhập sai 5 lần. Vui lòng xin mã mới.' : 'Mã chưa đúng, còn ' + (5 - m.sai) + ' lần thử.' };
+    }
+    c.remove('ma');
+    var p = props_(), tat = p.getProperties(), nay = Date.now();
+    Object.keys(tat).forEach(function (k) { if (k.indexOf('phien_') === 0 && Number(tat[k]) < nay) p.deleteProperty(k); });
+    var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    p.setProperty('phien_' + bam_(token), String(nay + NGAY_NHO * 864e5));
+    return { ok: true, token: token };
+  });
+}
+
+function phienHopLe_(t) {
+  if (typeof t !== 'string' || t.length < 40) return false;
+  return Number(props_().getProperty('phien_' + bam_(t)) || 0) > Date.now();
+}
+
+function guiMa_(ma) {
+  var c = {}, ok = [];
+  sheet_('CaiDat').getDataRange().getValues().forEach(function (r) { c[String(r[0]).trim()] = String(r[1]).trim(); });
+  var tin = '🔐 Mã vào trang quản lý sản phẩm: ' + ma + '\nMã dùng được trong 10 phút. Không đưa mã này cho ai. Nếu không phải bạn xin mã, hãy bỏ qua tin này.';
+  if (c['Telegram Bot Token'] && c['Telegram Chat ID']) {
+    try {
+      var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + c['Telegram Bot Token'] + '/sendMessage',
+        { method: 'post', muteHttpExceptions: true, payload: { chat_id: c['Telegram Chat ID'], text: tin } });
+      if (r.getResponseCode() === 200) ok.push('Telegram');
+    } catch (e) { console.error(e); }
+  }
+  if (c['Email nhận thông báo']) {
+    try { MailApp.sendEmail(c['Email nhận thông báo'], 'Mã vào trang quản lý sản phẩm', tin); ok.push('email'); } catch (e) { console.error(e); }
+  }
+  return ok;
+}
+
+/* ---------------- Sản phẩm ---------------- */
+function chuanBiCot_(sh) {
+  if (sh.getMaxColumns() < SO_COT) sh.insertColumnsAfter(sh.getMaxColumns(), SO_COT - sh.getMaxColumns());
+  var r = sh.getRange(1, 8, 1, COT_MOI.length), co = r.getValues()[0];
+  if (co[0] === COT_MOI[0]) return;
+  if (co.join('') !== '') bao_('Trang SanPham đã có dữ liệu khác từ cột H. Cần kiểm tra trước khi cài.');
+  r.setValues([COT_MOI]).setFontWeight('bold').setBackground('#d9ead3');
+}
+
+function docTatCa_() {
+  var sh = sheet_('SanPham'), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  var bang = docBangGia_(), rong = Math.min(SO_COT, sh.getMaxColumns());
+  return sh.getRange(2, 1, n, rong).getValues()
+    .map(function (r, i) {
+      var id = chu_(r[0]) || 'DONG' + (i + 2), vs = bang[id] || [], g = [];
+      vs.forEach(function (v) { v.tiers.forEach(function (t) { g.push(t.price); }); });
+      return {
+        id: id, name: chu_(r[1]), basePrice: so_(r[2]), price: g.length ? Math.min.apply(null, g) : so_(r[2]),
+        priceMax: g.length ? Math.max.apply(null, g) : so_(r[2]), variants: vs, unit: chu_(r[3]), desc: chu_(r[4]), image: chu_(r[5]),
+        show: co_(r[6]), cat: chu_(r[7]), old: so_(r[8]), soldOut: co_(r[9]), badge: chu_(r[10]),
+        order: r[11] === '' || r[11] === undefined ? 1e6 + i : Number(r[11]) || 0, deleted: co_(r[12]),
+        updated: r[13] instanceof Date ? r[13].getTime() : 0
+      };
+    })
+    .filter(function (p) { return p.name; })
+    .sort(function (a, b) { return a.order - b.order; });
+}
+
+function congKhai_(p) {
+  return { id: p.id, name: p.name, price: p.price, priceMax: p.priceMax, variants: p.variants, unit: p.unit, desc: p.desc,
+    image: p.image, cat: p.cat, old: p.old, soldOut: p.soldOut, badge: p.badge };
+}
+
+function luu_(p, moi) {
+  p = p || {};
+  var id = String(p.id || '').trim();
+  // Mã cũ đã có trong Sheet được giữ nguyên dù có ký tự lạ; chỉ mã mới phải theo mẫu.
+  var sh = sheet_('SanPham'); chuanBiCot_(sh);
+  var dong = dongCua_(sh, id);
+  if (moi && !/^[A-Za-z][A-Za-z0-9_-]{1,19}$/.test(id)) bao_('Mã sản phẩm bắt đầu bằng chữ, chỉ gồm chữ không dấu, số, dấu gạch (2–20 ký tự).');
+  if (moi && dong) bao_('Mã sản phẩm “' + id + '” đã có. Vui lòng chọn mã khác.');
+  if (!moi && !dong) bao_('Không tìm thấy sản phẩm này trong Sheet. Vui lòng tải lại trang.');
+  var ten = sach_(p.name, 150);
+  if (ten.length < 2) bao_('Vui lòng nhập tên sản phẩm.');
+  var anh = (Array.isArray(p.images) ? p.images : []).slice(0, 15).map(function (x) { return String(x).trim(); })
+    .filter(function (x) { return x.length < 500 && (/^https:\/\/[^\s,<>"']+$/.test(x) || /^[\w.-]+$/.test(x)); });
+  var gia = Math.min(so_(p.basePrice), 1e10), bang = [];
+  (Array.isArray(p.variants) ? p.variants : []).slice(0, 20).forEach(function (v) {
+    (Array.isArray(v.tiers) ? v.tiers : []).slice(0, 20).forEach(function (t) {
+      if (so_(t.price) > 0) bang.push([an_(id), an_(sach_(v.name, 60)), Math.max(1, so_(t.min)), Math.min(so_(t.price), 1e10)]);
+    });
+  });
+  if (!dong) dong = sh.getLastRow() + 1;
+  var stt = moi ? thuTuDau_(sh) : sh.getRange(dong, 12).getValue();
+  // Cột A–G rồi H–N, ghi 1 lần để website không đọc phải dòng dở dang
+  sh.getRange(dong, 1, 1, SO_COT).setValues([[an_(id), an_(ten), gia || '', an_(sach_(p.unit, 20)), an_(sach_(p.desc, 5000)), an_(anh.join(' ')),
+    p.show === true, an_(sach_(p.cat, 40)), so_(p.old) || '', p.soldOut === true, an_(sach_(p.badge, 20)), stt, false, new Date()]]);
+  ghiBangGia_(id, bang);
+  SpreadsheetApp.flush();
+  return docTatCa_().filter(function (x) { return x.id === id; })[0];
+}
+
+function datCo_(id, cot, gt) {
+  var sh = sheet_('SanPham'); chuanBiCot_(sh);
+  var d = dongCua_(sh, String(id || ''));
+  if (!d) bao_('Không tìm thấy sản phẩm này trong Sheet. Vui lòng tải lại trang.');
+  sh.getRange(d, cot).setValue(gt);
+  sh.getRange(d, 14).setValue(new Date());
+}
+
+function sapXep_(ids) {
+  if (!Array.isArray(ids)) bao_('Thứ tự không hợp lệ.');
+  var sh = sheet_('SanPham'); chuanBiCot_(sh);
+  var n = sh.getLastRow() - 1; if (n < 1) return;
+  var ma = sh.getRange(2, 1, n, 1).getValues(), r = sh.getRange(2, 12, n, 1), cu = r.getValues();
+  ma.forEach(function (m, i) { var k = ids.indexOf(chu_(m[0]) || 'DONG' + (i + 2)); if (k >= 0) cu[i][0] = k + 1; });
+  r.setValues(cu);
+}
+
+function thuTuDau_(sh) {
+  var n = sh.getLastRow() - 1; if (n < 1) return 1;
+  var a = sh.getRange(2, 12, n, 1).getValues().map(function (r) { return r[0]; }).filter(function (x) { return typeof x === 'number'; });
+  return a.length ? Math.min.apply(null, a) - 1 : 0;
+}
+
+function dongCua_(sh, id) {
+  var n = sh.getLastRow() - 1; if (n < 1 || !id) return 0;
+  var a = sh.getRange(2, 1, n, 2).getValues();
+  for (var i = 0; i < n; i++) if ((chu_(a[i][0]) || (chu_(a[i][1]) ? 'DONG' + (i + 2) : '')) === id) return i + 2;
+  return 0;
+}
+
+function docBangGia_() {
+  var sh = sheet_('BangGia'), n = sh.getLastRow() - 1, out = {};
+  if (n < 1) return out;
+  sh.getRange(2, 1, n, BG_COT).getValues().forEach(function (r) {
+    var id = chu_(r[0]), ten = chu_(r[1]), tu = Math.max(1, so_(r[2])), gia = so_(r[3]);
+    if (!id || !gia) return;
+    var ds = out[id] || (out[id] = []), v = ds.filter(function (x) { return x.name === ten; })[0];
+    if (!v) ds.push(v = { name: ten, tiers: [] });
+    v.tiers = v.tiers.filter(function (t) { return t.min !== tu; });
+    v.tiers.push({ min: tu, price: gia });
+  });
+  Object.keys(out).forEach(function (id) { out[id].forEach(function (v) { v.tiers.sort(function (a, b) { return a.min - b.min; }); }); });
+  return out;
+}
+
+/** Thay các dòng giá của 1 sản phẩm; dòng của sản phẩm khác giữ nguyên. Không đổi gì thì không ghi. */
+function ghiBangGia_(id, moi) {
+  var sh = sheet_('BangGia'), n = Math.max(0, sh.getLastRow() - 1);
+  var cu = n ? sh.getRange(2, 1, n, BG_COT).getValues() : [];
+  var cuaToi = cu.filter(function (r) { return chu_(r[0]) === id; });
+  var sach = function (a) { return JSON.stringify(a.map(function (r) { return [chu_(r[0]), chu_(r[1]).replace(/^'/, ''), so_(r[2]), so_(r[3])]; })); };
+  if (sach(cuaToi) === sach(moi)) return;
+  var ra = cu.filter(function (r) { return chu_(r[0]) !== id; }).concat(moi);
+  while (ra.length < n) ra.push(['', '', '', '']);
+  if (ra.length) sh.getRange(2, 1, ra.length, BG_COT).setValues(ra);
+}
+
+/* ---------------- Ảnh: lưu vào Google Drive ---------------- */
+function luuAnh_(d) {
+  var loai = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' }[d.type];
+  if (!loai) bao_('Chỉ nhận ảnh JPG, PNG hoặc WebP.');
+  var b = Utilities.base64Decode(String(d.data || ''));
+  if (b.length < 100 || b.length > ANH_TOI_DA) bao_('Ảnh quá lớn hoặc bị lỗi. Vui lòng chọn ảnh khác.');
+  var hex = b.slice(0, 12).map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('');
+  if (!/^(ffd8ff|89504e47|52494646.{8}57454250)/.test(hex)) bao_('Tệp này không phải ảnh.');
+  var ten = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd-HHmmss') + '-' + Utilities.getUuid().slice(0, 6) + '.' + loai;
+  var f = thuMuc_().createFile(Utilities.newBlob(b, d.type, ten));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w1200';
+}
+
+function thuMuc_() {
+  var id = props_().getProperty('FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder(THU_MUC_ANH);
+  props_().setProperty('FOLDER_ID', f.getId());
+  return f;
+}
+
+/* ---------------- Đơn hàng ---------------- */
+function docDon_() {
+  var sh = sheet_('DonHang'), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  var dau = Math.max(2, n + 2 - 200), so = n + 2 - dau; // 200 đơn gần nhất
+  return sh.getRange(dau, 1, so, 9).getValues().map(function (r) {
+    return { time: r[0] instanceof Date ? r[0].getTime() : 0, id: chu_(r[1]), name: chu_(r[2]), phone: chu_(r[3]).replace(/^'/, ''), address: chu_(r[4]),
+      items: chu_(r[5]), total: so_(r[6]), note: chu_(r[7]), status: chu_(r[8]) || 'Mới' };
+  }).filter(function (o) { return o.id; }).reverse();
+}
+
+function datTrangThaiDon_(id, tt) {
+  if (TRANG_THAI.indexOf(tt) < 0) bao_('Trạng thái không hợp lệ.');
+  var sh = sheet_('DonHang'), n = sh.getLastRow() - 1;
+  var a = n > 0 ? sh.getRange(2, 2, n, 1).getValues() : [];
+  for (var i = a.length - 1; i >= 0; i--) if (chu_(a[i][0]) === String(id)) { sh.getRange(i + 2, 9).setValue(tt); return; }
+  bao_('Không tìm thấy đơn hàng này.');
+}
+
+/* ---------------- Tiện ích ---------------- */
+var SS_;
+function sheet_(ten) {
+  SS_ = SS_ || SpreadsheetApp.openById(props_().getProperty('SHEET_ID'));
+  var s = SS_.getSheetByName(ten);
+  if (!s) bao_('Không thấy trang tính ' + ten + '.');
+  return s;
+}
+function props_() { return PropertiesService.getScriptProperties(); }
+function khoa_(f) {
+  var l = LockService.getScriptLock();
+  l.waitLock(20000);
+  try { return f(); } finally { l.releaseLock(); }
+}
+function bam_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+function bao_(m) { var e = new Error(m); e.choNguoiDung = true; throw e; }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function chu_(x) { return x === undefined || x === null ? '' : String(x).trim(); }
+function so_(x) { return typeof x === 'number' ? Math.max(0, Math.round(x)) : (Number(String(x === undefined || x === null ? '' : x).replace(/[^\d]/g, '')) || 0); }
+function co_(x) { return x === true || /^(có|co|x|yes|true)$/i.test(chu_(x)); }
+function sach_(s, max) { return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim().slice(0, max); }
+/** Ghi dạng chữ: chặn công thức, và không để Sheets tự đổi "1-2", "1/2", "05" thành ngày hoặc số. */
+function an_(s) { s = String(s); return /^[=+\-@]/.test(s) || /^[\d\s.,:\/%-]+$/.test(s) || /^(true|false)$/i.test(s) ? "'" + s : s; }

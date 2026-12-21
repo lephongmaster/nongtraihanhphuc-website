@@ -27,23 +27,32 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=b2e9f97e">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=f9f9778e">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<a class="skip" href="#noi-dung">Tới nội dung chính</a>
 <header class="nav" id="top">
- <div class="wrap nav-in">
-  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
-  <nav class="menu" id="menu" aria-label="Menu chính">
+ <div class="nav-in">
+  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="44" height="44"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" aria-label="Menu chính">
    <a href="./#gioi-thieu">Giống Tứ Quý</a>
    <a href="kien-thuc/">Kỹ thuật</a>
    <a href="thu-vien.html">Vườn bà con</a>
-   <a href="dat-hang.html" class="active">Đặt mua</a>
-   <a class="btn btn-sm" href="tel:0979978394">📞 0979.978.394</a>
+   <a href="dat-hang.html" class="active" aria-current="page">Đặt mua<b class="cart-n" data-cart-n hidden></b></a>
   </nav>
-  <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <a class="btn btn-sm nav-tel" href="tel:0979978394" aria-label="Gọi 0979.978.394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>0979.978.394</span></a>
  </div>
 </header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ <a href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></a>
+ <a href="kien-thuc/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.5-.2 6.5.3 8.5 1.7 2-1.4 5-1.9 8.5-1.7V4.7C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg><span>Kỹ thuật</span></a>
+ <a href="dat-hang.html" class="active" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M3 4h2.5l2.3 11.5h10.4L20.5 8H6.4"/></svg><span>Đặt mua</span><b class="cart-n" data-cart-n hidden></b></a>
+ <a href="thu-vien.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.7" cy="9.7" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3.5-3.5 4.5 4"/></svg><span>Vườn</span></a>
+ <a href="tel:0979978394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>Gọi</span></a>
+</nav>
+<div id="noi-dung"></div>
 <main class="pd-page" id="product" data-tel="0979978394" data-phone="0979.978.394">
 <section class="pd-top"><div class="wrap pd-main" id="pd-main">
  <div class="pd-gallery"><div class="pd-main-img sk"></div></div>
@@ -52,16 +61,15 @@
 
 <section class="pd-stats pd-tq">
  <div class="wrap stats-grid">
-  <div class="stat"><b>6–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
-  <div class="stat"><b>2–3</b><span>ngày thu hoạch<br>một lần</span></div>
-  <div class="stat"><b>10–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
-  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+  <div class="stat"><b>6–8</b><span>tháng là có măng (đúng giống, đúng kỹ thuật)</span></div>
+  <div class="stat"><b>2–3</b><span>ngày thu hoạch một lần</span></div>
+  <div class="stat"><b>10–15</b><span>năm khai thác từ một lần trồng</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
 <section class="sec"><div class="wrap pd-detail">
  <article class="pd-desc-box">
-  <p class="eyebrow">Thông tin sản phẩm</p>
   <h2>Mô tả chi tiết</h2>
   <div id="pd-desc" class="pd-desc"></div>
   <div class="pd-extra" data-sp="TQ01"><h3 class="pdx-title">GIỐNG TRE TỨ QUÝ LẤY MĂNG</h3><h4 class="pdx-h">1. THÔNG TIN SẢN PHẨM:</h4><ul class="pd-bullets"><li>Tên sản phẩm: GIỐNG CHUẨN MĂNG TRE TỨ QUÝ LẤY MĂNG QUANH NĂM</li><li>Số lượng: 20 cây</li><li>Kỹ thuật: Có hướng dẫn đầy đủ kỹ thuật cho bà con yên tâm trồng.</li><li>Quy cách cây giống: Cây giống có bầu nhỏ, vận chuyển đi toàn quốc không bị động rễ, phát triển nhanh.</li><li>Xuất xứ: NÔNG TRẠI HẠNH PHÚC- Gần Bà Tô, Bà Rịa Vũng Tàu.</li></ul><figure class="pdx-fig"><img src="assets/img/giong-tre-tu-quy-cay-giong-co-bau.webp" width="1200" height="1200" srcset="assets/img/640/giong-tre-tu-quy-cay-giong-co-bau.webp 640w, assets/img/giong-tre-tu-quy-cay-giong-co-bau.webp 1200w" sizes="(max-width: 960px) 92vw, 680px" loading="lazy" decoding="async" alt="Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"></figure><h4 class="pdx-h">2. CHẤT LƯỢNG CÂY GIỐNG:</h4><ul class="pd-bullets"><li>Cây giống tại Nông Trại Hạnh Phúc đã trải qua sàng lọc, loại bỏ cây giống lỗi khuyết và già yếu, chỉ chọn cây giống cái, sung sức do đó khi trồng mới có măng sớm và năng suất cao!</li><li>Giống Tre Tứ Quý cho măng quanh năm, năng suất cao và ít tốn công chăm sóc.</li><li>Chỉ cần bà con đặt giống và trồng đúng kỹ thuật được hướng dẫn sẽ có măng thu sớm, năng suất cao và ít tốn công chăm sóc.</li><li>Bà con đặt giống sẽ được hướng dẫn đầy đủ kỹ thuật trồng và chăm sóc!</li><li>Tre Tứ Quý không phân biệt khí hậu và đất.</li><li>Yêu cầu: Đất không bị úng nước và có nước tưới quanh năm thì trồng mới có hiệu quả!</li></ul><figure class="pdx-fig"><img class="tall" src="assets/img/thu-hoach-mang-tre-tu-quy.webp" width="792" height="1200" srcset="assets/img/640/thu-hoach-mang-tre-tu-quy.webp 480w, assets/img/thu-hoach-mang-tre-tu-quy.webp 792w" sizes="(max-width: 960px) 92vw, 680px" loading="lazy" decoding="async" alt="Thu hoạch xe măng tre Tứ Quý tươi tại vườn Nông Trại Hạnh Phúc"></figure><h4 class="pdx-h">3. KHOẢNG CÁCH TRỒNG:</h4><ul class="pd-bullets"><li>Khoảng cách trồng là 3x3 mét. Hàng cách hàng, cây cách cây đều 3 mét.</li><li>Số lượng cây: Cứ 1 hécta = 1ha = 10.000 m2 thì trồng được khoảng 1000 cây.</li></ul><h4 class="pdx-h">4. SẢN LƯỢNG VÀ GIÁ MĂNG:</h4><ul class="pd-bullets"><li>Nếu chọn đúng giống + trồng và chăm sóc đúng kỹ thuật từ năm thứ 2-3 trở đi cho thu hoạch từ 30-35 tấn/ha/năm.</li><li>Giá măng tùy theo địa phương sẽ khác nhau, trung bình các tỉnh phía nam từ 10k-20k/kg măng nguyên vỏ.</li></ul><h4 class="pdx-h">5. THỜI GIAN GIAO HÀNG:</h4><ul class="pd-bullets"><li>Thời gian ship hàng từ 3-7 ngày tùy theo xa gần. Nông trại mình đã gửi giống đi rất nhiều nên có kinh nghiệm, mọi người cứ yên tâm nhé!</li><li>Vì cây giống mình gửi đi chuyển về lại sẽ rất yếu, nên mong bạn chắc chắn mua mới đặt giống giúp mình nha! Cảm ơn cả nhà mình rất nhiều nè!</li></ul><p>Mình có gửi giống đi cả nước, tỉnh nào cũng gửi được!</p><figure class="pdx-fig"><img src="assets/img/giao-cay-giong-tre-tu-quy-toan-quoc.webp" width="1200" height="1200" srcset="assets/img/640/giao-cay-giong-tre-tu-quy-toan-quoc.webp 640w, assets/img/giao-cay-giong-tre-tu-quy-toan-quoc.webp 1200w" sizes="(max-width: 960px) 92vw, 680px" loading="lazy" decoding="async" alt="Bốc cây giống tre Tứ Quý lên xe tải giao đi toàn quốc"></figure><p>Số lượng ít mình gửi qua bưu điện giao hàng nhanh. Còn số lượng nhiều mình gửi qua xe khách hoặc xe tải.</p><figure class="pdx-fig"><img src="assets/img/mang-tre-tu-quy-moc-quanh-goc.webp" width="1200" height="877" srcset="assets/img/640/mang-tre-tu-quy-moc-quanh-goc.webp 640w, assets/img/mang-tre-tu-quy-moc-quanh-goc.webp 1200w" sizes="(max-width: 960px) 92vw, 680px" loading="lazy" decoding="async" alt="Măng tre Tứ Quý mọc quanh gốc khi trồng đúng kỹ thuật"></figure><p>Hãy trồng và chăm sóc đúng kỹ thuật được hướng dẫn để có măng sớm và năng suất cao!</p><figure class="pdx-fig"><img src="assets/img/bui-tre-tu-quy-ra-nhieu-mang.webp" width="1200" height="880" srcset="assets/img/640/bui-tre-tu-quy-ra-nhieu-mang.webp 640w, assets/img/bui-tre-tu-quy-ra-nhieu-mang.webp 1200w" sizes="(max-width: 960px) 92vw, 680px" loading="lazy" decoding="async" alt="Bụi tre Tứ Quý ra nhiều măng, năng suất cao, ít tốn công chăm sóc"></figure><p>Trồng và chăm sóc theo kỹ thuật được hướng dẫn cho năng suất cao, ít tốn công chăm sóc.</p><p>Tre Tứ Quý Nông Trại Hạnh Phúc</p><p class="pdx-tags">#tretuquy #TreTuQuy #trelaymang #tresieumang #Tre_Tứ_Quý #Giống_Tre #giongtre #giongtretuquy #caygiongtre #mang_tre_tu_quy</p></div>
@@ -80,7 +88,7 @@
 
 <section class="sec alt pd-tq">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Bấm vào ảnh để xem video thực tế tại vườn của bà con.</p></div>
+  <div class="sec-head"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Bấm vào ảnh để xem video thực tế tại vườn của bà con.</p></div>
   <div class="gallery"><figure class="g-item reveal tall" data-type="harvest" data-vid="nAPSd0mxLts" data-short="1" data-title="Vườn tre mới trồng 7–8 tháng, cách nông trại gần 200 km" tabindex="0">
  <img loading="lazy" decoding="async" src="assets/img/nAPSd0mxLts.webp" width="720" height="998" srcset="assets/img/640/nAPSd0mxLts.webp 480w, assets/img/nAPSd0mxLts.webp 720w" sizes="(max-width: 700px) 50vw, 320px" alt="Vườn tre mới trồng 7–8 tháng, cách nông trại gần 200 km">
  <span class="play">▶</span>
@@ -112,7 +120,7 @@
 
 <section class="sec">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Mua hàng dễ dàng</p><h2>Đặt online, tiện lợi và giao hàng nhanh</h2></div>
+  <div class="sec-head"><h2>Đặt online, tiện lợi và giao hàng nhanh</h2></div>
   <div class="steps4">
    <div><span>01</span><h3>Chọn loại, số lượng</h3><p>Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang.</p></div>
    <div><span>02</span><h3>Nông trại gọi lại</h3><p>Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao.</p></div>
@@ -124,7 +132,7 @@
 
 <section class="sec alt pd-tq">
  <div class="wrap faq-wrap">
-  <div class="sec-head"><p class="eyebrow">Hỏi đáp</p><h2>Bà con hay hỏi trước khi đặt giống</h2></div>
+  <div class="sec-head"><h2>Bà con hay hỏi trước khi đặt giống</h2></div>
   <details><summary>Bao lâu thì có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng).</p></details>
   <details><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
   <details><summary>Trồng vào mùa nào?</summary><p>Trồng được quanh năm, miễn là có nguồn nước tưới.</p></details>
@@ -136,7 +144,7 @@
 
 <section class="sec od-sec" id="dat-hang-ngay" hidden>
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Đặt hàng</p><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div>
+  <div class="sec-head"><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div>
   <div class="od-grid">
    <div class="od-prod cart"></div>
    <form id="pd-order-form" class="order-form cart" novalidate>
@@ -161,10 +169,11 @@
 </main>
 <div class="pd-bar" id="pd-bar"></div>
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
-<script src="assets/shop-config.js?v=302b8eab"></script>
+<script src="assets/shop-config.js?v=5c9bae88"></script>
 <script src="assets/addr.js?v=5e6e6cd4"></script>
 <script>window.SP_MEDIA={"TQ01": {"images": [["giong-tre-tu-quy-cay-giong-co-bau", "Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"], ["thu-hoach-mang-tre-tu-quy", "Thu hoạch xe măng tre Tứ Quý tươi tại vườn Nông Trại Hạnh Phúc"], ["giao-cay-giong-tre-tu-quy-toan-quoc", "Bốc cây giống tre Tứ Quý lên xe tải giao đi toàn quốc"], ["mang-tre-tu-quy-moc-quanh-goc", "Măng tre Tứ Quý mọc quanh gốc khi trồng đúng kỹ thuật"], ["bui-tre-tu-quy-ra-nhieu-mang", "Bụi tre Tứ Quý ra nhiều măng, năng suất cao, ít tốn công chăm sóc"]], "main": ["mang-tre-tu-quy-giong-chuan-nong-trai-hanh-phuc", "Bụi tre Tứ Quý giống chuẩn ra nhiều măng quanh gốc tại vườn Nông Trại Hạnh Phúc"], "videos": [["xKRsfC1aQUk", "Video: 1.500 cây giống tre Tứ Quý sẵn sàng lên đường giao cho bà con"], ["th1qjBR4sPw", "Video: cây giống tre Tứ Quý tại Nông Trại Hạnh Phúc"]]}};window.SP_SNAPSHOT=[{"id":"TQ01","name":"Cây giống tre Tứ Quý (đã ươm khoảng 45 ngày)","price":35000,"priceMax":72000,"variants":[{"name":"Cây giống","tiers":[{"min":5,"price":72000},{"min":10,"price":62000},{"min":20,"price":61000},{"min":50,"price":55000},{"min":100,"price":50000},{"min":2000,"price":40000},{"min":10000,"price":35000}]}],"unit":"cây","desc":"Cây giống cái đúng tuổi, tuyển chọn tại vườn. Có măng sau 6–8 tháng nếu trồng đúng kỹ thuật. Giao khắp cả nước.","image":"spare_dUtX"}];</script>
-<script src="assets/shop.js?v=fa6aec79"></script>
+<script src="assets/demo.js?v=1e2641f4"></script>
+<script src="assets/shop.js?v=0625b877"></script>
 <footer class="foot">
  <div class="wrap foot-grid">
   <div>
@@ -187,8 +196,8 @@
 <div class="fab-stack" aria-label="Liên hệ nhanh">
  <a class="fab fab-msg" href="https://m.me/NongTraiHanhPhucVietNam" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="fab-ic msg-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Messenger</span></a>
  <a class="fab fab-zalo" href="https://zalo.me/0979978394" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
- <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><span class="fab-ic" aria-hidden="true">📞</span><span class="fab-lbl">Gọi 0979.978.394</span></a>
+ <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><svg class="fab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span class="fab-lbl">Gọi 0979.978.394</span></a>
 </div>
 <div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
-<script src="assets/app.js?v=b31a530a"></script>
+<script src="assets/app.js?v=7b033fef"></script>
 </body></html>
