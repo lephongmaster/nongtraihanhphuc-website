@@ -256,9 +256,11 @@
     stage.querySelector('.pg-close').addEventListener('click', closeFull);
     window.addEventListener('resize', function () { go(cur, true); });
   }
+  // Thẻ sản phẩm, giỏ hàng: dùng bản 640px của ảnh trên web cho nhẹ; thiếu bản nhỏ thì tự lấy ảnh gốc
+  function smallImg(src) { return 'src="' + esc(src.replace(/^assets\/img\/(?=[^/]+$)/, 'assets/img/640/')) + '" data-full="' + esc(src) + '"'; }
   function fallbackImgs(root) {
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
-      im.addEventListener('error', function () { if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
+      im.addEventListener('error', function () { if (im.dataset.full && im.src.indexOf('/img/640/') > 0) { im.src = im.dataset.full; return; } if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
     });
   }
   function productUrl(p) { return 'san-pham.html?id=' + encodeURIComponent(p.id); }
@@ -448,10 +450,10 @@
       }
       renderTools();
       var list = visibleProducts();
-      grid.innerHTML = !list.length ? '<p class="shop-note">Không có sản phẩm nào khớp. <button type="button" class="linkbtn" data-clear>Xem tất cả sản phẩm</button></p>' : list.map(function (p) {
+      grid.innerHTML = !list.length ? '<p class="shop-note">Không có sản phẩm nào khớp. <button type="button" class="linkbtn" data-clear>Xem tất cả sản phẩm</button></p>' : list.map(function (p, i) {
         var u = productUrl(p), vs = variantsOf(p);
         return '<article class="pcard' + (p.soldOut ? ' is-out' : '') + '" data-id="' + esc(p.id) + '">' +
-          '<a class="pcard-img" href="' + u + '"><img data-fb loading="lazy" src="' + esc(imgList(p)[0]) + '" alt="' + esc(p.name) + '">' + badgeHtml(p) + '<span class="pcard-view">Xem chi tiết</span></a>' +
+          '<a class="pcard-img" href="' + u + '"><img data-fb' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' ' + smallImg(imgList(p)[0]) + ' alt="' + esc(p.name) + '">' + badgeHtml(p) + '<span class="pcard-view">Xem chi tiết</span></a>' +
           '<div class="pcard-body"><h3><a href="' + u + '">' + esc(p.name) + '</a></h3>' +
           '<p class="price">' + rangeHtml(p) + '</p>' +
           (p.desc ? '<p class="desc">' + esc(p.desc.split('\n')[0]) + '</p>' : '') +
@@ -501,7 +503,7 @@
         cartBox.innerHTML = keys.map(function (k) {
           var s = splitKey(k), p = byId[s.id], q = cart[k], g = unitPrice(p, s.v, q);
           if (g) total += g * q; else lienHe = true;
-          return '<div class="ci" data-k="' + esc(k) + '"><img data-fb src="' + esc(imgList(p)[0]) + '" alt=""><div><b><a href="' + productUrl(p) + '">' + esc(p.name) + '</a></b>' +
+          return '<div class="ci" data-k="' + esc(k) + '"><img data-fb ' + smallImg(imgList(p)[0]) + ' alt=""><div><b><a href="' + productUrl(p) + '">' + esc(p.name) + '</a></b>' +
             (s.v && hasChoice(p) ? '<i class="ci-v">Phân loại: ' + esc(s.v) + '</i>' : '') + '<span>' +
             (g ? vnd(g) + ' × ' + q + ' = ' + vnd(g * q) : 'Giá liên hệ') + '</span></div>' +
             '<div class="qty sm"><button type="button" data-c="-1" aria-label="Bớt">−</button><input type="number" min="1" value="' + q + '" aria-label="Số lượng"><button type="button" data-c="1" aria-label="Thêm">+</button></div>' +
@@ -711,7 +713,7 @@
       if (rel) {
         rel.hidden = !others.length;
         rel.querySelector('.pgrid').innerHTML = others.map(function (x) {
-          return '<a class="pcard mini" href="' + productUrl(x) + '"><div class="pcard-img"><img data-fb loading="lazy" src="' + esc(imgList(x)[0]) + '" alt="' + esc(x.name) + '">' + badgeHtml(x) + '</div><div class="pcard-body"><h3>' + esc(x.name) + '</h3><p class="price">' + rangeHtml(x) + '</p></div></a>';
+          return '<a class="pcard mini" href="' + productUrl(x) + '"><div class="pcard-img"><img data-fb loading="lazy" ' + smallImg(imgList(x)[0]) + ' alt="' + esc(x.name) + '">' + badgeHtml(x) + '</div><div class="pcard-body"><h3>' + esc(x.name) + '</h3><p class="price">' + rangeHtml(x) + '</p></div></a>';
         }).join('');
         fallbackImgs(rel);
       }

@@ -488,7 +488,7 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
  #product~.cart-fab.on{bottom:18px}
 }
 @media (max-width:520px){
- .pd-main-img{aspect-ratio:4/3;border-radius:18px}
+ .pd-main-img{border-radius:18px}
  .pd-top{padding-top:84px;padding-bottom:2rem}
  .pd-info h1{font-size:1.7rem}
  .pd-thumbs button{flex-basis:64px;height:64px}
@@ -614,6 +614,7 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 @media (min-width:961px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 @media (max-width:960px){.shop{grid-template-columns:1fr}}
 @media (max-width:760px){
+ .pcard.sk{min-height:calc(100vw + 235px)}
  .pgrid{gap:12px}
  .sp-tools{grid-template-columns:minmax(0,1fr) 132px}
  .pd-bar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -625,3 +626,6 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
  .cart-fab.on,#product~.cart-fab.on{left:14px;bottom:calc(82px + env(safe-area-inset-bottom))}
  body:has(.pd-bar.on) .tabbar{display:none}
 }
+/* Giữ sẵn chỗ khi sản phẩm chưa hiện, để nội dung bên dưới không nhảy (CLS) */
+.pd-main:has(.pd-skel){min-height:1040px}
+@media (max-width:960px){.pd-main:has(.pd-skel){min-height:1680px}}
