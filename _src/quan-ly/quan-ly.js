@@ -227,7 +227,9 @@
       if (!row) return;
       if (e.clientY < 110) scrollBy(0, -12); else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
       var others = $$('.row', ul).filter(function (r) { return r !== row; });
-      var next = others.filter(function (r) { var b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; })[0] || null;
+      // danh sách một cột: so theo chiều dọc; lưới nhiều cột: so theo thứ tự đọc
+      var luoi = getComputedStyle(ul).gridTemplateColumns.split(' ').length > 1;
+      var next = others.filter(function (r) { var b = r.getBoundingClientRect(); return luoi ? e.clientY < b.top || (e.clientY < b.bottom && e.clientX < b.left + b.width / 2) : e.clientY < b.top + b.height / 2; })[0] || null;
       if (next !== row.nextElementSibling) ul.insertBefore(row, next);
     });
     function end() { if (!row) return; row.classList.remove('drag'); row = null; commit(); }

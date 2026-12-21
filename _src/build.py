@@ -9,9 +9,11 @@ if os.path.exists(OUT):
 os.makedirs(OUT + "/kien-thuc", exist_ok=True)
 os.makedirs(OUT + "/assets", exist_ok=True)
 
-# Giao diện: "2026" (bản 1, menu nổi) hoặc "golden-gate" (bản 2, kiểu macOS Golden Gate). Đổi ở đây hoặc đặt biến môi trường GIAO_DIEN.
-GIAO_DIEN = os.environ.get("GIAO_DIEN", "golden-gate")
+# Giao diện: "2026" (bản 1, menu nổi), "golden-gate" (bản 2, kiểu macOS Golden Gate) hoặc "mam" (bản 3, mảng màu lớn, hình mầm măng). Đổi ở đây hoặc đặt biến môi trường GIAO_DIEN.
+GIAO_DIEN = os.environ.get("GIAO_DIEN", "mam")
 GG = GIAO_DIEN == "golden-gate"
+MAM = GIAO_DIEN == "mam"
+PHONG = "Archivo:wdth,wght@62..125,400..900" if MAM else "Be+Vietnam+Pro:wght@400;500;600;700;800"
 
 DEPTH = [0]
 def thumb(vid, short=False, hi=True):
@@ -117,14 +119,14 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="{"#f6f7f5" if GG else "#0f3d24"}">
+<meta name="theme-color" content="{"#f6f7f5" if GG else "#ffcb1f" if MAM else "#0f3d24"}">
 <link rel="icon" href="{p}assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="{p}assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
 {pre}{lds}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family={PHONG}&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}assets/style.css">
 <script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
 </head>
@@ -174,6 +176,56 @@ def nav_gg(depth, active):
 <div id="noi-dung"></div>
 """
 
+def nav_mam(depth, active):
+    """Bản Mầm: thanh menu là một mảng màu liền trang; điện thoại có thanh dưới với nút Đặt mua hình mầm măng ở giữa."""
+    p = "../" * depth
+    home = p or "./"
+    badge = '<b class="cart-n" data-cart-n hidden></b>'
+    cur = lambda k: ' aria-current="page"' if k == active else ""
+    return f"""<a class="skip" href="#noi-dung">Tới nội dung chính</a>
+<header class="hd" id="top" data-p="{active}">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+ <nav aria-label="Menu chính">
+  <a href="{home}#gioi-thieu">Giống Tứ Quý</a>
+  <a href="{p}kien-thuc/"{cur("kt")}>Kỹ thuật</a>
+  <a href="{p}thu-vien.html"{cur("tv")}>Vườn bà con</a>
+ </nav>
+ <a class="hd-tel" href="tel:{PHONE_RAW}">{ic('phone')}<span>{PHONE}</span></a>
+ <a class="hd-buy" href="{p}dat-hang.html"{cur("dh")}>Đặt mua{badge}</a>
+</header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ <a href="{home}"{cur("gt")}>{ic('home')}<span>Trang chủ</span></a>
+ <a href="{p}kien-thuc/"{cur("kt")}>{ic('book')}<span>Kỹ thuật</span></a>
+ <a class="tb-buy" href="{p}dat-hang.html"{cur("dh")}><i>{ic('cart')}</i><span>Đặt mua</span>{badge}</a>
+ <a href="{p}thu-vien.html"{cur("tv")}>{ic('image')}<span>Vườn</span></a>
+ <a href="tel:{PHONE_RAW}">{ic('phone')}<span>Gọi</span></a>
+</nav>
+<div id="noi-dung"></div>
+"""
+
+def hero_mam():
+    """Đầu trang chủ bản Mầm: chữ lớn trên nền vàng, năm tấm ảnh hình mầm măng mọc lên từ mép dưới."""
+    anh = ["mang-tre-tu-quy-moc-quanh-goc", "giong-tre-tu-quy-cay-giong-co-bau", "spare_dUtX", "thu-hoach-mang-tre-tu-quy", "nAPSd0mxLts"]
+    mam = "".join(f'<li><img {img_attrs(a, "(max-width: 760px) 34vw, 20vw")} alt=""{" fetchpriority=\"high\"" if i == 1 else ""}></li>' for i, a in enumerate(anh))
+    return f"""
+<section class="hero-m">
+ <div class="hm-t">
+  <h1><span>Măng Tre Tứ Quý</span> xanh bốn mùa, thu hoạch quanh năm</h1>
+  <div>
+   <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+   <div class="hero-cta"><a class="btn" href="dat-hang.html">Đặt mua cây giống {ic('arrow')}</a><a class="btn glass" href="kien-thuc/">Xem kỹ thuật trồng</a></div>
+  </div>
+ </div>
+ <ul class="hm-mam" aria-hidden="true">{mam}</ul>
+</section>
+<section class="so-m" id="so-lieu"><div class="wrap stats-grid">
+ <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
+ <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
+ <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
+ <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
+</div></section>
+"""
+
 def slug(t):
     import unicodedata
     t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
@@ -181,6 +233,7 @@ def slug(t):
 
 def nav(depth=0, active=""):
     if GG: return nav_gg(depth, active)
+    if MAM: return nav_mam(depth, active)
     p = "../" * depth
     home = p or "./"
     def a(href, label, key):
@@ -394,6 +447,9 @@ def build_index():
  </div>
 </section>
 """
+    if MAM:  # thay phần đầu trang, các phần còn lại dùng chung
+        a, b = s.index('<section class="hero">'), s.index('<section class="sec" id="gioi-thieu">')
+        s = s[:a] + hero_mam().lstrip() + "\n" + s[b:]
     s += footer(0)
     open(OUT + "/index.html", "w").write(s)
 
@@ -690,9 +746,9 @@ def build_misc():
         shutil.copy(os.path.join(os.path.dirname(__file__), sub, f), OUT + "/assets/" + f)
     here = os.path.dirname(os.path.abspath(__file__))
     rd = lambda *a: open(os.path.join(here, *a), encoding="utf-8").read()
-    open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else ""))
-    if GG:
-        open(OUT + "/assets/quan-ly.css", "a").write(rd("quan-ly", "golden-gate.css"))
+    open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else rd("mam.css") if MAM else ""))
+    if GG or MAM:
+        open(OUT + "/assets/quan-ly.css", "a").write(rd("quan-ly", GIAO_DIEN + ".css"))
     for f in os.listdir(BRAND):
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
@@ -712,7 +768,7 @@ def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
     data = f"window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};"
-    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", data))
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", data).replace("Be+Vietnam+Pro:wght@400;500;600;700;800", PHONG))
 
 build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_quan_ly(); build_misc()
 
