@@ -798,3 +798,4 @@ summary{font-weight:600;padding:1rem 1.2rem}
  .tl-dot{box-shadow:0 0 0 5px #fff}
 }
 @media (prefers-reduced-transparency:reduce){:root{--glass:#fafbf9}aside.side,.tabbar,.hero-in{background:#f4f6f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.skip:not(:focus){box-shadow:none}
