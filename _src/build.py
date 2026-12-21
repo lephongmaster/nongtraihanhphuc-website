@@ -155,7 +155,7 @@ def nav(depth=0, active=""):
  {tab(p + 'kien-thuc/', 'book', 'Kỹ thuật', 'kt')}
  {tab(p + 'dat-hang.html', 'cart', 'Đặt mua', 'dh', badge)}
  {tab(p + 'thu-vien.html', 'image', 'Vườn', 'tv')}
- {tab('tel:' + PHONE_RAW, 'phone', 'Gọi', '')}
+ {tab('tel:' + PHONE_RAW, 'phone', 'Gọi', 'goi')}
 </nav>
 <div id="noi-dung"></div>
 """

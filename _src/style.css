@@ -289,6 +289,7 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
  .t-f .ic{grid-row:span 2;margin:0}
  .gallery{columns:2 140px}
  .g-item{border-radius:16px}
+ .g-item img{aspect-ratio:1}
  .g-item figcaption{font-size:.84rem;padding:2.4rem .7rem .7rem}
  .play.big{width:64px;height:64px}
  .sec.dark{margin:0 8px;border-radius:26px}.sec.dark .wrap{width:calc(100% - 24px)}
