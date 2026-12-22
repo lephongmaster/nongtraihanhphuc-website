@@ -580,6 +580,7 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .pcard:hover .pcard-img img{transform:scale(1.03)}
 .pcard-body{padding:1rem .6rem .6rem;container-type:inline-size}
 .pcard .price{font-size:clamp(1rem,7.9cqi,1.2rem);letter-spacing:-.02em} /* thẻ hẹp (máy tính 3 cột): giá và đơn vị vẫn nằm một dòng */
+.price small,.pd-price small,.od-head small{display:inline-block;max-width:100%} /* có xuống dòng thì cả "/ kg" cùng xuống, không tách "/" với "kg" */
 .pcard .more-link{margin:0 0 .9rem}
 .pcard.is-out .pcard-img img{filter:grayscale(.7);opacity:.75}
 .pbadge{display:inline-block;background:var(--gold);color:var(--g900);font-weight:700;font-size:.82rem;padding:.3em .85em;border-radius:999px}
