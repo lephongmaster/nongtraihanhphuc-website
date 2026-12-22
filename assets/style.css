@@ -604,7 +604,7 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .pd-price{font-weight:750;letter-spacing:-.03em}
 .pd-pricebox{background:#fff;border:0}
 .pd-badges{gap:.4rem}
-.pd-badges span{box-shadow:none;border:0;padding-inline:.8em}
+.pd-badges span{box-shadow:none;border:0;padding-inline:.6em} /* giữ chữ to 1rem mà máy tính vẫn đủ chỗ cho cả ba trên một dòng */
 .pd-contact .c-tel{border:1.5px solid var(--line)}
 .pd-stats{background:none;padding:0}
 .pd-bullets li{border:0;padding-block:.3rem}
