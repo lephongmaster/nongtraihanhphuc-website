@@ -48,7 +48,22 @@
     var m = (MEDIA[id] || {}).main, a = images.filter(function (t) { return !ytId(t); });
     return m ? imgUrl(m[0]) : a.length ? imgUrl(a[0]) : '';
   }
-  function thumb(p) { var c = coverOf(p.id, tokens(p)); return c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : '<img alt="" src="assets/logo-mark.png">'; }
+  // Ảnh bìa video, thử theo cùng thứ tự với shop.js. YouTube trả ảnh xám 120x90 khi thiếu nên phải xem cả kích thước.
+  var YT_ANH = ['oardefault', 'oar2', 'maxresdefault', 'hq720', 'hqdefault'], ytOk = {}; // ytOk: ảnh đã tìm được, để bản xem trước không dò lại mỗi lần gõ chữ
+  function ytImg(v) { return '<img src="' + (ytOk[v] || 'assets/img/' + v + '.webp') + '" data-yt="' + v + '" alt="">'; }
+  function ytNext(e) {
+    var im = e.target, f = +(im.dataset.f || 0);
+    if (!im.dataset.yt || f > YT_ANH.length) return;
+    if (e.type === 'load' && im.naturalWidth > 120) { ytOk[im.dataset.yt] = im.getAttribute('src'); return; }
+    im.dataset.f = f + 1;
+    im.src = f < YT_ANH.length ? 'https://i.ytimg.com/vi/' + im.dataset.yt + '/' + YT_ANH[f] + '.jpg' : 'assets/logo-mark.png';
+  }
+  app.addEventListener('load', ytNext, true);
+  app.addEventListener('error', ytNext, true);
+  function thumb(p) {
+    var t = tokens(p), c = coverOf(p.id, t), v = t.map(ytId).filter(Boolean)[0];
+    return c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : v ? ytImg(v) : '<img alt="" src="assets/logo-mark.png">';
+  }
   function priceText(p) { return !p.price ? 'Giá liên hệ' : (p.price === p.priceMax || !p.priceMax ? vnd(p.price) : vnd(p.price) + ' – ' + vnd(p.priceMax)) + (p.unit ? ' / ' + p.unit : ''); }
   function linkOf(p) { return new URL('san-pham.html?id=' + encodeURIComponent(p.id), location.href).href; }
 
@@ -400,10 +415,9 @@
   function paint() {
     $$('.picks').forEach(function (w) { $$('.pick', w).forEach(function (b) { b.setAttribute('aria-pressed', E[w.dataset.k] === b.dataset.v); }); });
     var r = range(), c = coverOf(E.isNew ? '' : E.id, E.photos), yt = images().map(ytId).filter(Boolean)[0];
-    if (!c && yt) c = 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg';
     var tag = E.soldOut ? '<span class="pbadge out">Hết hàng</span>' : E.badge ? '<span class="pbadge">' + esc(E.badge) + '</span>' : '';
     var line = E.desc.split('\n')[0];
-    $('#pv').innerHTML = '<article class="pcard' + (E.soldOut ? ' is-out' : '') + '"><div class="pcard-img">' + (c ? '<img src="' + esc(c) + '" alt="">' : '<div class="noimg">Chưa có ảnh</div>') + tag + '</div><div class="pcard-body"><h3>' + esc(E.name || 'Tên sản phẩm') + '</h3>' +
+    $('#pv').innerHTML = '<article class="pcard' + (E.soldOut ? ' is-out' : '') + '"><div class="pcard-img">' + (c ? '<img src="' + esc(c) + '" alt="">' : yt ? ytImg(yt) : '<div class="noimg">Chưa có ảnh</div>') + tag + '</div><div class="pcard-body"><h3>' + esc(E.name || 'Tên sản phẩm') + '</h3>' +
       '<p class="price">' + (r[0] ? vnd(r[0]) + (r[1] > r[0] ? ' – ' + vnd(r[1]) : '') + (E.unit ? ' <small>/ ' + esc(E.unit) + '</small>' : '') + (E.old > r[1] ? ' <s class="old">' + vnd(E.old) + '</s>' : '') : 'Giá liên hệ') + '</p>' + (line ? '<p class="desc">' + esc(line) + '</p>' : '') + '</div></article>';
   }
 
