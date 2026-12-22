@@ -18,6 +18,7 @@ def noi_dung(t):
     dau, than = t.split("</head>", 1)
     than = than[than.index("<main"):than.index("<footer")]
     than = re.sub(r"<(script|style|svg|time|form)\b.*?</\1>", " ", than, flags=re.S)
+    than = re.sub(r'<span class="nb">(.*?)</span>', r"\1", than)
     ld = "".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', dau, re.S))
     return "\n".join([
         *re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>', dau),

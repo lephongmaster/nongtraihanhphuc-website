@@ -102,12 +102,12 @@ dict(
  slug="cach-trong-cay-giong-da-uom",
  title="Cách trồng cây giống tre đã ươm (giâm cành)",
  cat="Kỹ thuật trồng",
- summary="Chuẩn bị hố trong 45 ngày chờ giống, đặt cây nằm nghiêng, lấp đất vừa đủ, phủ rơm và tưới 5 ngày liên tục.",
+ summary="Múc hố sẵn trong lúc chờ giống, đặt cây nằm nghiêng, lấp đất vừa đủ, phủ rơm và tưới 5 ngày liên tục.",
  videos=["xuwTyCUAPBQ", "JVYckfZuWY0"],
  body="""
 <p>Cây giống được nhân bằng phương pháp <strong>giâm cành</strong> có thân tiếp xúc với đất nên ra rễ rất nhiều, phát triển mạnh hơn các cách nhân giống khác.</p>
 <h2>Chuẩn bị trong thời gian chờ giống</h2>
-<p>Từ lúc đặt giống đến lúc nhận cây mất khoảng <strong>45 ngày</strong> (thời gian ươm cho cây ra rễ, ra mầm). Bà con nên tận dụng thời gian này để <strong>xử lý đất và múc hố sẵn</strong>, nhận giống về là trồng ngay.</p>
+<p>Mua số lượng nhiều thì từ lúc đặt giống đến lúc nhận cây mất khoảng <strong>45 ngày</strong> (thời gian ươm cho cây ra rễ, ra mầm). Mua ít thường có sẵn cây, giao trong <strong>3–7 ngày</strong>. Bà con nên tận dụng thời gian chờ để <strong>xử lý đất và múc hố sẵn</strong>, nhận giống về là trồng ngay.</p>
 <h2>Các bước trồng</h2>
 <ol class="steps">
 <li><strong>Đặt cây nằm nghiêng</strong> trong hố, giống như tư thế khi giâm cành.</li>
@@ -311,15 +311,22 @@ dict(
  slug="quy-trinh-dat-giong-tre-tu-quy",
  title="Quy trình đặt mua giống tre Tứ Quý tại Nông Trại Hạnh Phúc",
  cat="Đặt giống",
- summary="Nông trại không ươm sẵn: nhận đơn mới tuyển chọn và ươm khoảng 45 ngày, sau đó giao tận vườn hoặc gửi xe đi khắp cả nước.",
+ summary="Mua ít thường có sẵn cây, giao trong 3–7 ngày. Mua nhiều thì nông trại tuyển chọn, ươm khoảng 45 ngày rồi giao khắp cả nước.",
  videos=["n-6YMOH6-Qs", "jGPeoHRHbWk"],
  body="""
-<p>Tre Tứ Quý phát triển rất nhanh: ươm khoảng 3 tháng là cây đã lên mụt măng đầu tiên. Vì vậy Nông Trại Hạnh Phúc <strong>không ươm giống sẵn</strong> mà <strong>nhận đơn rồi mới tuyển chọn và ươm</strong>, để bà con nhận đúng cây giống đang ở độ tuổi tốt nhất.</p>
+<p>Tre Tứ Quý phát triển rất nhanh: ươm khoảng 3 tháng là cây đã lên mụt măng đầu tiên. Vì vậy với đơn số lượng nhiều, Nông Trại Hạnh Phúc <strong>nhận đơn rồi mới tuyển chọn và ươm</strong>, để bà con nhận đúng cây giống đang ở độ tuổi tốt nhất.</p>
+<h2>Đặt mua bao lâu thì nhận được cây giống?</h2>
+<ul>
+<li><strong>Mua ít:</strong> thường có sẵn cây, giao trong <strong>3–7 ngày</strong> tùy xa gần.</li>
+<li><strong>Mua nhiều:</strong> nông trại ươm khoảng <strong>45 ngày</strong> rồi giao.</li>
+</ul>
+<p>Bà con gọi hoặc nhắn Zalo cho nông trại để hỏi số cây đang có sẵn.</p>
+<h2>Các bước đặt mua giống</h2>
 <ol class="steps">
 <li><strong>Liên hệ đặt giống</strong> qua điện thoại / Zalo <a href="tel:0979978394">0979.978.394</a>.</li>
-<li>Nông trại <strong>cắt và tuyển chọn cây giống</strong>, rồi <strong>ươm trực tiếp xuống đất</strong> khoảng <strong>45 ngày</strong> để cây ra rễ, ra cành. Cây ươm theo cách này phát triển nhanh hơn hẳn cách nhân giống truyền thống.</li>
+<li>Nông trại <strong>cắt và tuyển chọn cây giống</strong>, rồi <strong>ươm trực tiếp xuống đất</strong> khoảng <strong>45 ngày</strong> để cây ra rễ, ra cành. Cây ươm theo cách này phát triển nhanh hơn hẳn cách nhân giống truyền thống. Đơn mua ít mà có sẵn cây thì không phải chờ bước này.</li>
 <li>Trong thời gian chờ, bà con <strong>chuẩn bị đất và múc hố</strong> theo hướng dẫn.</li>
-<li>Sau 45 ngày, bà con <strong>đến nông trại nhận giống</strong>, hoặc nông trại <strong>gửi qua xe khách, nhà xe hay đơn vị vận chuyển</strong> tới khu vực của bà con. Với đơn lớn, nông trại có thể giao tận vườn.</li>
+<li>Khi cây đã sẵn sàng, bà con <strong>đến nông trại nhận giống</strong>, hoặc nông trại <strong>gửi qua xe khách, nhà xe hay đơn vị vận chuyển</strong> tới khu vực của bà con. Với đơn lớn, nông trại có thể giao tận vườn.</li>
 <li>Bà con nhận cây và được <strong>hướng dẫn đầy đủ kỹ thuật</strong> từ lúc trồng đến lúc chăm sóc, thu hoạch.</li>
 </ol>
 <p>Lợi ích khi chọn đúng giống: có măng sớm sau <strong>6–8 tháng</strong> trồng, năng suất cao và khai thác măng lâu dài <strong>10–15 năm</strong>.</p>
@@ -407,7 +414,10 @@ SP_CHI_TIET = {
         ("li", "Nếu chọn đúng giống + trồng và chăm sóc đúng kỹ thuật từ năm thứ 2-3 trở đi cho thu hoạch từ 30-35 tấn/ha/năm."),
         ("li", "Giá măng tùy theo địa phương sẽ khác nhau, trung bình các tỉnh phía nam từ 10k-20k/kg măng nguyên vỏ."),
         ("h", "5. THỜI GIAN GIAO HÀNG:"),
-        ("li", "Thời gian ship hàng từ 3-7 ngày tùy theo xa gần. Nông trại mình đã gửi giống đi rất nhiều nên có kinh nghiệm, mọi người cứ yên tâm nhé!"),
+        ("li", "Mua số lượng ít thường có sẵn cây giống: thời gian ship hàng từ 3-7 ngày tùy theo xa gần."),
+        ("li", "Mua số lượng nhiều: nông trại ươm cây khoảng 45 ngày rồi mới giao."),
+        ("li", "Bà con gọi hoặc nhắn Zalo cho nông trại để hỏi số cây đang có sẵn nhé!"),
+        ("li", "Nông trại mình đã gửi giống đi rất nhiều nên có kinh nghiệm, mọi người cứ yên tâm nhé!"),
         ("li", "Vì cây giống mình gửi đi chuyển về lại sẽ rất yếu, nên mong bạn chắc chắn mua mới đặt giống giúp mình nha! Cảm ơn cả nhà mình rất nhiều nè!"),
         ("p", "Mình có gửi giống đi cả nước, tỉnh nào cũng gửi được!"),
         ("img", "giao-cay-giong-tre-tu-quy-toan-quoc", "Bốc cây giống tre Tứ Quý lên xe tải giao đi toàn quốc"),
@@ -426,7 +436,7 @@ SP_SEO = {
     "id": "TQ01",
     "name": "Cây giống tre Tứ Quý lấy măng quanh năm",
     "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
-    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc 3–7 ngày. Giá {gia}/cây theo số lượng, có hướng dẫn kỹ thuật trồng. Gọi 0979.978.394.",
+    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc, mua ít giao trong 3–7 ngày. Giá {gia}/cây, có hướng dẫn trồng. Gọi 0979.978.394.",
 }
 # Sản phẩm có trang riêng cho Google: mã sản phẩm -> địa chỉ trang. Sản phẩm khác mở ở sp.html?id=<mã>.
 SP_TRANG = {"TQ01": "san-pham.html"}

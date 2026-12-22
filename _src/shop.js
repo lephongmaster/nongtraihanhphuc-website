@@ -335,12 +335,14 @@
   }
   // Sản phẩm có trang riêng (window.SP_TRANG) thì link thẳng tới trang đó, đúng địa chỉ Google lưu; còn lại mở ở trang dùng chung sp.html
   function productUrl(p) { return (window.SP_TRANG || {})[p.id] || 'sp.html?id=' + encodeURIComponent(p.id); }
+  // Khoảng số và đơn vị ("6–8 tháng") luôn nằm cùng một dòng; cùng quy tắc với giu_so() trong build.py
+  function giuSo(h) { return h.replace(/\d[\d.,]*(?:\s?–\s?\d[\d.,]*(?: (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)(?![a-zà-ỹ]))?|-\d[\d.,]* (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)(?![a-zà-ỹ]))/g, '<span class="nb">$&</span>'); }
   function descHtml(t) {
     var out = '', list = [];
-    function flush() { if (list.length) { out += '<ul class="pd-bullets">' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; list = []; } }
+    function flush() { if (list.length) { out += '<ul class="pd-bullets">' + list.map(function (x) { return '<li>' + giuSo(esc(x)) + '</li>'; }).join('') + '</ul>'; list = []; } }
     String(t || '').split(/\n/).forEach(function (line) {
       var m = line.match(/^\s*[-•+*]\s*(.+)/);
-      if (m) list.push(m[1]); else { flush(); if (line.trim()) out += '<p>' + esc(line.trim()) + '</p>'; }
+      if (m) list.push(m[1]); else { flush(); if (line.trim()) out += '<p>' + giuSo(esc(line.trim())) + '</p>'; }
     });
     flush();
     return out;
@@ -544,7 +546,7 @@
           '<a class="pcard-img" href="' + u + '"><img' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' ' + coverAttrs(p) + ' alt="' + esc(p.name) + '">' + badgeHtml(p) + '<span class="pcard-view">Xem chi tiết</span></a>' +
           '<div class="pcard-body"><h3><a href="' + u + '">' + esc(p.name) + '</a></h3>' +
           '<p class="price">' + rangeHtml(p) + '</p>' +
-          (p.desc ? '<p class="desc">' + esc(p.desc.split('\n')[0]) + '</p>' : '') +
+          (p.desc ? '<p class="desc">' + giuSo(esc(p.desc.split('\n')[0])) + '</p>' : '') +
           '<a class="more-link" href="' + u + '">Xem thông tin sản phẩm →</a>' +
           (p.soldOut ? '<p class="min-note">Tạm hết hàng. Gọi nông trại để đặt trước.</p></div></article>' : (hasChoice(p) ? '<label class="vsel">Phân loại<select><option value="">-- Chọn phân loại --</option>' +
             vs.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('') + '</select></label>' : '') +
@@ -798,7 +800,7 @@
           badgeHtml(p) + '<h1>' + esc(p.name) + '</h1>' +
           '<div class="pd-badges"><span>✅ Tuyển chọn tại vườn</span><span>🚚 Giao toàn quốc</span><span>📞 Tư vấn miễn phí</span></div>' +
           '<div class="pd-pricebox"></div>' +
-          (firstLine ? '<p class="pd-lead">' + esc(firstLine) + '</p>' : '') +
+          (firstLine ? '<p class="pd-lead">' + giuSo(esc(firstLine)) + '</p>' : '') +
           (p.soldOut ? '<p class="pd-out">Sản phẩm tạm hết hàng. Bà con gọi hoặc nhắn Zalo để đặt trước.</p>' : '<div class="pd-ctl">' + ctlHtml(true) + '</div>' +
           '<div class="pd-tierbox"></div>' +
           '<div class="pd-buy"><button type="button" class="btn ghost dark pd-add">🛒 Thêm vào giỏ</button>' +
