@@ -445,7 +445,7 @@ def build_index():
    <h2>Vì sao gọi là tre “Tứ Quý”?</h2>
    <p>Vì giống tre này <strong>cho măng đều và nhiều quanh năm</strong>, không chờ mùa. Chỉ cần đủ nước, đủ dinh dưỡng và chăm sóc đúng kỹ thuật, cứ 2–3 ngày bà con lại có một lứa măng, nguồn thu đều đặn.</p>
   </div>
-  <div class="tile t-photo reveal"><img loading="lazy" decoding="async" {img_attrs('rIlSxRzvY7k', "(max-width: 900px) 100vw, 460px")} alt="Măng tre Tứ Quý vừa thu hoạch"><p><b>Măng ngon</b>Trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</p></div>
+  <div class="tile t-photo reveal"><img loading="lazy" decoding="async" {img_attrs('rIlSxRzvY7k', "(max-width: 900px) 100vw, 460px")} alt="Măng tre Tứ Quý vừa thu hoạch"><p><b>Măng ngon</b>Trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi nắng thành <a href="mang-kho-tu-quy.html">măng khô Tứ Quý</a> màu vàng tự nhiên.</p></div>
   <div class="tile t-f reveal">{ic('leaf')}<h3>Lá to</h3><p>Dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</p></div>
   <div class="tile t-f reveal">{ic('tree')}<h3>Thân đặc ruột, mọc thẳng</h3><p>Có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</p></div>
   <div class="tile t-f reveal">{ic('sprout')}<h3>Dễ trồng</h3><p>Thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</p></div>
@@ -923,6 +923,17 @@ def cache_bust():
                 t2 = pat.sub(lambda m: f'{m.group(1)}?v={ver[m.group(2)]}"', t)
                 if t2 != t: open(fp, "w").write(t2)
 
+def bo_link_ngung_ban():
+    """Chủ web ẩn một sản phẩm thì trang riêng của nó không còn. Link tới trang đó trong bài viết và trang chủ thành chữ thường,
+    khách không bấm vào trang trống. Vì vậy câu có link tới trang sản phẩm phải đọc xuôi cả khi mất link."""
+    het = "|".join(re.escape(t) for ma, t in SP_TRANG.items() if ma not in TRANG)
+    if not het: return
+    for root, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            fp = os.path.join(root, fn); t = open(fp, encoding="utf-8").read()
+            open(fp, "w", encoding="utf-8").write(re.sub(rf'<a href="(?:\.\./)?(?:{het})">(.*?)</a>', r"\1", t))
+
 KHOANG_SO = re.compile(r"\d[\d.,]*(?:\s?–\s?\d[\d.,]*(?: (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)\b)?|-\d[\d.,]* (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)\b)")
 def giu_so():
     """Khoảng số và đơn vị ("3–7 ngày", "1–1,5 m") luôn nằm cùng một dòng, không bị tách khi màn hình hẹp.
@@ -935,6 +946,6 @@ def giu_so():
             manh = re.split(r"(<(?:script|style|svg|textarea|select)\b.*?</(?:script|style|svg|textarea|select)>|<[^>]+>)", t[k:], flags=re.S)
             manh[::2] = [KHOANG_SO.sub(r'<span class="nb">\g<0></span>', x) for x in manh[::2]]  # chỉ sửa chữ, không đụng tới thẻ
             open(fp, "w", encoding="utf-8").write(t[:k] + "".join(manh))
-cache_bust(); giu_so(); ve_san(); build_sitemap(); don_anh_chia_se()
+cache_bust(); bo_link_ngung_ban(); giu_so(); ve_san(); build_sitemap(); don_anh_chia_se()
 if GIAO_DIEN == "2026": ngay.luu()  # dựng thử giao diện khác thì không ghi ngày
 print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")

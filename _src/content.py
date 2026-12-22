@@ -256,7 +256,7 @@ dict(
 </ul>
 <div class="note">Tre Tứ Quý trưởng thành cho măng trung bình <strong>2–3 kg/mụt</strong>, có lúc tới <strong>4–5 kg/mụt</strong>. Thu hoạch đều đặn khoảng <strong>2–3 ngày một lần</strong>.</div>
 <h2>Măng ăn không hết thì làm gì?</h2>
-<p>Măng cắt về ăn hoặc bán không hết thì luộc chín, cắt lát rồi phơi nắng cho khô hẳn, để nơi khô ráo ăn dần. Nông trại cũng làm như vậy: xem <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý phơi nắng</a> và cách ngâm, luộc trước khi nấu.</p>
+<p>Măng cắt về ăn hoặc bán không hết thì luộc chín, cắt lát rồi phơi nắng cho khô hẳn, để nơi khô ráo ăn dần. Nông trại cũng làm <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý phơi nắng</a> theo cách này.</p>
 """),
 dict(
  slug="vi-sao-tre-khong-ra-mang",
@@ -450,7 +450,7 @@ SP_CHI_TIET = {
             ("Khối lượng", "Túi 500g hoặc hộp 1kg"),
             ("Hạn sử dụng", "12 tháng kể từ ngày sản xuất"),
             ("Bảo quản", "Để nơi khô ráo"),
-            ("Xuất xứ", f"Nông Trại Hạnh Phúc, {DIA_CHI[0].lower() + DIA_CHI[1:]}, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: {DIA_CHI_CU})"),
+            ("Xuất xứ", f"Nông Trại Hạnh Phúc, {DIA_CHI[0].lower() + DIA_CHI[1:]}, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: {DIA_CHI_CU})".replace("TP. ", "TP.\u00a0")),
         ]),
         ("img", "mang-kho-tu-quy-mau-vang-tu-nhien", "Măng khô Tứ Quý phơi nắng màu vàng nâu tự nhiên bày trên đĩa trắng"),
         ("h", "2. Đặc điểm măng khô Tứ Quý"),
