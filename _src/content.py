@@ -449,7 +449,7 @@ SP_CHI_TIET = {
             ("Khối lượng", "Túi 500g hoặc hộp 1kg"),
             ("Hạn sử dụng", "12 tháng kể từ ngày sản xuất"),
             ("Bảo quản", "Để nơi khô ráo"),
-            ("Xuất xứ", "Nông Trại Hạnh Phúc, tổ 13, ấp Bà Rịa, xã Hồ Tràm, TP. Hồ Chí Minh (tên cũ: xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu)"),
+            ("Xuất xứ", f"Nông Trại Hạnh Phúc, {DIA_CHI[0].lower() + DIA_CHI[1:]}, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: {DIA_CHI_CU})"),
         ]),
         ("img", "mang-kho-tu-quy-mau-vang-tu-nhien", "Măng khô Tứ Quý phơi nắng màu vàng nâu tự nhiên bày trên đĩa trắng"),
         ("h", "2. Đặc điểm măng khô Tứ Quý"),
@@ -526,7 +526,7 @@ SP_KHUNG = {
             ("500g, 1kg", "chọn túi hoặc hộp, tùy nhà ăn nhiều hay ít"),
         ],
         "vi_sao": ("Vì sao nên chọn măng khô của nông trại?", [
-            "<b>Biết rõ nguồn gốc:</b> măng thu hoạch và phơi tại Nông Trại Hạnh Phúc, xã Hồ Tràm.",
+            f"<b>Biết rõ nguồn gốc:</b> măng thu hoạch và phơi tại Nông Trại Hạnh Phúc, {DIA_CHI_XA}.",
             "<b>Chỉ lấy phần non:</b> ngâm nở là dùng được hết, không phải bỏ phần già.",
             "<b>Luộc chín rồi phơi nắng:</b> giữ mùi thơm và màu vàng nâu tự nhiên của măng tre.",
             "<b>Không chất bảo quản.</b> Ngâm và luộc kỹ trước khi nấu là yên tâm dùng.",
