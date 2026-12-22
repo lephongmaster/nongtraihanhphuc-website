@@ -578,7 +578,8 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .pcard:hover{transform:none;box-shadow:var(--sh2)}
 .pcard-img{border-radius:16px;aspect-ratio:1/1}
 .pcard:hover .pcard-img img{transform:scale(1.03)}
-.pcard-body{padding:1rem .6rem .6rem}
+.pcard-body{padding:1rem .6rem .6rem;container-type:inline-size}
+.pcard .price{font-size:clamp(1rem,7.9cqi,1.2rem);letter-spacing:-.02em} /* thẻ hẹp (máy tính 3 cột): giá và đơn vị vẫn nằm một dòng */
 .pcard .more-link{margin:0 0 .9rem}
 .pcard.is-out .pcard-img img{filter:grayscale(.7);opacity:.75}
 .pbadge{display:inline-block;background:var(--gold);color:var(--g900);font-weight:700;font-size:.82rem;padding:.3em .85em;border-radius:999px}
