@@ -628,5 +628,5 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
  body:has(.pd-bar.on) .tabbar{display:none}
 }
 /* Giữ sẵn chỗ khi sản phẩm chưa hiện, để nội dung bên dưới không nhảy (CLS) */
-.pd-main:has(.pd-skel){min-height:1040px}
+.pd-main:has(.pd-skel){min-height:1040px;align-content:start} /* align-content: trên điện thoại chữ "Đang tải" nằm ngay dưới khung ảnh, không bị đẩy khỏi màn hình */
 @media (max-width:960px){.pd-main:has(.pd-skel){min-height:1680px}}
