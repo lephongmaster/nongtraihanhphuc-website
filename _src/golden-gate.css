@@ -146,7 +146,7 @@ summary{font-weight:600;padding:1rem 1.2rem}
  .tabbar .ic{color:var(--c)}
  .tabbar [aria-current]{background:rgba(0,0,0,.08);font-weight:600}
  .tabbar .cart-n{position:absolute;top:1px;left:calc(50% + 6px);margin:0}
- .fab-stack{bottom:calc(92px + env(safe-area-inset-bottom))}.fab-tel{display:none}
+ .fab-stack{display:flex;bottom:calc(92px + env(safe-area-inset-bottom))}.fab-tel{display:none}
  .cart-fab.on,#product~.cart-fab.on{left:14px;bottom:calc(92px + env(safe-area-inset-bottom))}
  .foot{margin-bottom:calc(-86px - env(safe-area-inset-bottom));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
  .demo-note{position:static;border-radius:0;text-align:center;margin-top:86px}

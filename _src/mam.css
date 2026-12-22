@@ -276,7 +276,7 @@ svg.fab-ic{stroke:var(--ink)}
  .tb-buy i{display:grid;place-items:center;width:66px;height:70px;margin-top:-34px;padding-top:20px;background:var(--yel);color:var(--ink);-webkit-mask:var(--mam);mask:var(--mam)}
  .tb-buy .ic{width:27px;height:27px}
  .tabbar .cart-n{top:-14px;left:calc(50% + 14px);background:var(--clay);color:#fff}
- .fab-stack{right:12px;bottom:calc(96px + env(safe-area-inset-bottom))}
+ .fab-stack{display:flex;right:12px;bottom:calc(96px + env(safe-area-inset-bottom))}
  .cart-fab.on,#product~.cart-fab.on{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:14px;box-shadow:none;background:var(--ink);color:#fff}
  .demo-note{margin-top:0;position:static}
 }
