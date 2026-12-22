@@ -8,10 +8,10 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const RA = path.resolve(process.argv[2]), GOC = path.resolve(__dirname, '../..'), WEB = 'https://nongtraihanhphuc.com/';
 
 // mỗi trang: phần tử chờ hiện + {tên chỗ đánh dấu: phần tử lấy nội dung}
-const TRANG = {
-  'san-pham.html': ['.pd-info h1', { main: '#pd-main', desc: '#pd-desc', od: '.od-prod' }],
-  'dat-hang.html': ['.pcard[data-id]', { grid: '#sp-grid' }],
-};
+const TRANG = { 'dat-hang.html': ['.pcard[data-id]', { grid: '#sp-grid', cats: '#sp-tools .cats' }] };
+for (const t of Object.values(JSON.parse(fs.readFileSync(path.join(RA, 'assets/sp-trang.json'), 'utf8'))))
+  TRANG[t] = ['.pd-info h1', { main: '#pd-main', desc: '#pd-desc', od: '.od-prod', rel: '#pd-related .pgrid' }];
+const DUOC_TRONG = ['desc', 'rel', 'cats']; // sản phẩm không có mô tả, web chỉ có một sản phẩm hay một danh mục
 
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1280, height: 900 } });
@@ -26,6 +26,7 @@ const TRANG = {
     const g = await c.newPage(), loi = [];
     g.on('pageerror', e => loi.push(e.message));
     await g.goto(WEB + ten); await g.waitForSelector(cho);
+    const hien = await g.evaluate(() => ['dat-hang-ngay', 'pd-related'].filter(i => (document.getElementById(i) || {}).hidden === false));
     const ve = await g.evaluate(o => Object.fromEntries(Object.entries(o).map(([k, s]) => {
       const e = document.querySelector(s).cloneNode(true);
       e.querySelectorAll('[data-f]').forEach(x => x.removeAttribute('data-f')); // dấu "đã gắn sự kiện" của lần chạy này
@@ -37,10 +38,10 @@ const TRANG = {
     let t = fs.readFileSync(f, 'utf8');
     for (const [k, v] of Object.entries(ve)) {
       const moi = t.replace(new RegExp('<!--ve:' + k + '-->[\\s\\S]*?<!--/ve-->'), () => v);
-      if (moi === t || !v) throw new Error(ten + ': không vẽ sẵn được phần ' + k);
+      if (moi === t || (!v && !DUOC_TRONG.includes(k))) throw new Error(ten + ': không vẽ sẵn được phần ' + k);
       t = moi;
     }
-    if (ten === 'san-pham.html') t = t.replace('id="dat-hang-ngay" hidden>', 'id="dat-hang-ngay">');
+    for (const i of hien) t = t.replace(`id="${i}" hidden>`, `id="${i}">`);
     fs.writeFileSync(f, t);
     await g.close();
   }

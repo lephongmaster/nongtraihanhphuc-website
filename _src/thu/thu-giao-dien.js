@@ -8,6 +8,8 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  fs.readFile(path.join(D,path.normalize(p)),(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':LOAI[path.extname(p)]||'application/octet-stream'});r.end(b)})});
 // Link máy chủ quản lý đang ghi trong cấu hình; chưa có thì dùng link giả để vẫn thử được
 const CH=fs.readFileSync(D+'assets/shop-config.js','utf8'),ADMIN=(CH.match(/SHOP_ADMIN_API = "([^"]*)"/)||[])[1]||'https://script.google.com/moi';
+// Sản phẩm trong bản chụp và trang riêng của chúng: số lượng, tên, giá đổi theo cửa hàng nên bài thử không viết cứng
+const KHO=()=>JSON.parse(fs.readFileSync(D+'_src/sp_snapshot.json','utf8')).products,TRANG=JSON.parse(fs.readFileSync(D+'assets/sp-trang.json','utf8'));
 let U0;
 const errs=[];
 async function demo(b,n,vp){
@@ -44,7 +46,7 @@ async function demo(b,n,vp){
  A(/Măng khô thử/.test(await g.textContent('.row')),'kéo');
  // cửa hàng thấy sản phẩm, đặt thử, đơn vào quản lý
  await g.goto(U+'dat-hang.html');await g.waitForSelector('.pcard');await g.waitForTimeout(300);
- A.equal(await g.locator('.pcard').count(),4);await g.fill('#sp-tools input','mang kho');A.equal(await g.locator('.pcard:visible').count(),1);
+ A.equal(await g.locator('.pcard').count(),KHO().length+3);await g.fill('#sp-tools input','mang kho thu');A.equal(await g.locator('.pcard:visible').count(),1);
  await shot('7shop');
  await g.click('.pcard h3 a');await g.waitForSelector('.pd-info h1');await g.waitForTimeout(400);await shot('8sp');
  await g.click('.pd-ctl .chip >> nth=1');await g.fill('.pd-ctl .qty input >> nth=0','10');A(/1\.000\.000/.test(await g.textContent('.pd-pricebox')));
@@ -85,7 +87,7 @@ async function prod(b){ // tên miền thật + máy chủ giả lập
 async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
  const c=await b.newContext({viewport:{width:1366,height:800}}),svg=(w,h)=>({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
  const sp=(id,image)=>({id,name:'Phân '+id,price:1000,priceMax:1000,variants:[],unit:'bao',desc:'',image,cat:'',old:0,soldOut:false,badge:''});
- const list=[...JSON.parse(fs.readFileSync(D+'_src/sp_snapshot.json','utf8')).products,sp('SP01','https://youtube.com/shorts/AAAAAAAAAAA spare_n6_cooked'),sp('SP02','https://youtu.be/BBBBBBBBBBB')];
+ const list=[...KHO(),sp('SP01','https://youtube.com/shorts/AAAAAAAAAAA spare_n6_cooked'),sp('SP02','https://youtu.be/BBBBBBBBBBB')];
  let hong=false,mo;const cho=()=>new Promise(k=>mo=k);let doi=cho();
  await c.route('**/*',async r=>{const u=new URL(r.request().url());
   if(u.host==='nongtraihanhphuc.com'){const f=D+decodeURIComponent(u.pathname.slice(1));return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})}
@@ -116,32 +118,52 @@ async function khach(b){ // khách mở link sản phẩm mới đăng, Google t
  A(await g.evaluate(i=>{const P=document.querySelector('.pd-thumbs').getBoundingClientRect(),r=document.querySelectorAll('.pd-thumbs button')[i].getBoundingClientRect();return r.right<=P.right+1},mep.i),'dải ảnh cuộn cho thấy ảnh kế tiếp');
  console.log('khach OK');await c.close();
 }
-async function seo(b){ // cái Google đọc được khi chưa chạy mã, và lúc chạy mã không được vẽ ra thứ khác; câu nhắc ở biểu mẫu
- const SP=JSON.parse(fs.readFileSync(D+'_src/sp_snapshot.json','utf8')).products[0],U='https://nongtraihanhphuc.com/',nghin=n=>n.toLocaleString('vi-VN');let gianh=0;
+async function seo(b){ // cái Google đọc được khi chưa chạy mã, và lúc chạy mã không được vẽ ra thứ khác; giá đổi thì mọi chỗ đổi theo; câu nhắc ở biểu mẫu
+ const U='https://nongtraihanhphuc.com/',nghin=n=>n.toLocaleString('vi-VN');let list=KHO(),gianh=0;
  const mo=async js=>{const c=await b.newContext({viewport:{width:390,height:844},javaScriptEnabled:js});
-  await c.route('**/*',r=>{const u=new URL(r.request().url()),f=D+decodeURIComponent(u.pathname.slice(1));if(u.host==='script.google.com'){gianh++;return setTimeout(()=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,products:[{badge:'',soldOut:false,old:0,cat:'',...SP}]}}).catch(()=>{}),400)}return u.host==='nongtraihanhphuc.com'&&fs.existsSync(f)?r.fulfill({path:f}):r.abort()});
+  await c.route('**/*',r=>{const u=new URL(r.request().url()),f=D+decodeURIComponent(u.pathname.slice(1));if(u.host==='script.google.com'){gianh++;return setTimeout(()=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,products:list.map(p=>({badge:'',soldOut:false,old:0,cat:'',...p}))}}).catch(()=>{}),400)}return u.host==='nongtraihanhphuc.com'&&fs.existsSync(f)?r.fulfill({path:f}):r.abort()});
   const g=await c.newPage();g.on('pageerror',e=>errs.push('seo: '+e.message));return g};
- const g0=await mo(false),g1=await mo(true),lay=(g,s)=>g.locator(s).evaluate(e=>({chu:e.textContent.replace(/\s+/g,' ').trim(),anh:[...e.querySelectorAll('img')].map(i=>i.getAttribute('src')+'|'+i.alt),link:[...e.querySelectorAll('a')].map(a=>a.getAttribute('href'))}));
- for(const[trang,khoi]of[['san-pham.html',['#pd-main','#pd-desc','.od-prod']],['dat-hang.html',['#sp-grid']]]){
-  await g0.goto(U+trang);await g1.evaluate(()=>localStorage.clear()).catch(()=>{});await g1.goto(U+trang);
+ const g0=await mo(false),g1=await mo(true),quen=()=>g1.evaluate(()=>localStorage.clear()).catch(()=>{}),lay=(g,s)=>g.locator(s).evaluate(e=>({chu:e.textContent.replace(/\s+/g,' ').trim(),anh:[...e.querySelectorAll('img')].map(i=>i.getAttribute('src')+'|'+i.alt),link:[...e.querySelectorAll('a')].map(a=>a.getAttribute('href'))}));
+ const rieng=list.filter(p=>TRANG[p.id]),link=p=>TRANG[p.id]||'sp.html?id='+encodeURIComponent(p.id);
+ for(const[trang,p]of[['dat-hang.html'],...rieng.map(p=>[TRANG[p.id],p])]){
+  await g0.goto(U+trang);await quen();await g1.goto(U+trang);
   // máy chủ quản lý trả thêm trường trống: vẫn là danh sách cũ, trang không được vẽ lại lúc khách đang xem
-  await g1.evaluate(()=>{document.querySelector('.pd-tierbox,.pcard-body').firstElementChild.dau=1});await g1.waitForTimeout(900);A(await g1.evaluate(()=>document.querySelector('.pd-tierbox,.pcard-body').firstElementChild.dau),trang+' bị vẽ lại dù sản phẩm không đổi');
-  for(const k of khoi)A.deepEqual(await lay(g0,k),await lay(g1,k),trang+' '+k+': bản vẽ sẵn khác bản shop.js vẽ, dựng lại web');
-  if(trang==='dat-hang.html'){A.deepEqual([...new Set((await lay(g0,'#sp-grid')).link)],['san-pham.html'])}
-  else{A.equal(await g0.locator('h1').count(),1);const t=(await lay(g0,'#pd-main')).chu;SP.variants[0].tiers.forEach(x=>A(t.includes(nghin(x.price)),'thiếu giá '+x.price));
-   A((await g0.textContent('.pd-extra')).includes('tối thiểu '+nghin(SP.variants[0].tiers[0].min)+' '),'số lượng tối thiểu');A(await g0.locator('.pg-slide img').first().isVisible())}}
+  const D1=p?'.pd-pricebox':'.pcard-body h3';await g1.evaluate(s=>{document.querySelector(s).dau=1},D1);await g1.waitForTimeout(900);A(await g1.evaluate(s=>document.querySelector(s).dau,D1),trang+' bị vẽ lại dù sản phẩm không đổi');
+  for(const k of p?['#pd-main','#pd-desc','.od-prod','#pd-related .pgrid']:['#sp-grid','#sp-tools .cats'])A.deepEqual(await lay(g0,k),await lay(g1,k),trang+' '+k+': bản vẽ sẵn khác bản shop.js vẽ, dựng lại web');
+  if(!p){A.deepEqual([...new Set((await lay(g0,'#sp-grid')).link)],list.map(link));continue}
+  A.equal(await g0.locator('h1').count(),1);const t=(await lay(g0,'#pd-main')).chu;A(t.includes(p.name));
+  p.variants.forEach(v=>v.tiers.forEach(x=>A(t.includes(nghin(x.price)),trang+' thiếu giá '+x.price)));A(await g0.locator('.pg-slide img').first().isVisible());
+  for(const x of await g0.locator('[data-toi-thieu]').allTextContents())A.equal(x,nghin(p.variants[0].tiers[0].min),trang+' số lượng tối thiểu');
+  A.equal(await g0.locator('#pd-related').isVisible(),list.length>1);
+  A(!/\{gia|\{toi_thieu|undefined|NaN/.test(await g0.evaluate(()=>document.documentElement.outerHTML.replace(/<script(?! type="application)[\s\S]*?<\/script>/g,''))),trang+' còn chỗ chưa điền')}
  A(gianh>=2);
  // mọi trang bán hàng phải có link thường (không cần chạy mã) tới trang sản phẩm
  for(const p of['index.html','dat-hang.html',...fs.readdirSync(D+'kien-thuc').filter(x=>x!=='index.html').map(x=>'kien-thuc/'+x)])A(/href="(\.\.\/)?san-pham\.html"/.test(fs.readFileSync(D+p,'utf8')),p+' thiếu link tới san-pham.html');
  // chủ web đổi giá mà web chưa dựng lại: chữ và dữ liệu cho Google phải theo giá mới, không còn sót giá cũ ở đâu
- const cu=SP.variants[0].tiers;SP.variants[0].tiers=[{min:10,price:81000},{min:200,price:43000}];SP.price=43000;
- await g1.evaluate(()=>localStorage.clear());await g1.goto(U+'san-pham.html');await g1.waitForFunction(()=>document.querySelector('.tier-list').textContent.includes('81.000'));
- A(/tối thiểu 10 cây/.test(await g1.textContent('.pd-extra')));const sau=await g1.evaluate(()=>[document.querySelector('meta[name=description]').content,document.querySelector('meta[property="og:description"]').content,document.querySelector('script[type="application/ld+json"]').textContent]);
+ const dau=()=>g1.evaluate(()=>[document.querySelector('meta[name=description]').content,document.querySelector('meta[property="og:description"]').content,(document.querySelector('script[type="application/ld+json"]')||{}).textContent]);
+ const chinh=list.find(p=>p.id==='TQ01');chinh.variants[0].tiers=[{min:10,price:81000},{min:200,price:43000}];chinh.price=43000;chinh.priceMax=81000;
+ await quen();await g1.goto(U+'san-pham.html');await g1.waitForFunction(()=>document.querySelector('.tier-list').textContent.includes('81.000'));
+ A(/tối thiểu 10 cây/.test(await g1.textContent('.pd-extra')));const sau=await dau();
  sau.forEach(x=>A(x.includes('43.000–81.000đ')&&!x.includes('35.000'),x));const o=JSON.parse(sau[2]).offers;A.deepEqual([o.lowPrice,o.highPrice,o.offerCount],[43000,81000,2]);
- A(!/35\.000|72\.000/.test(await g1.evaluate(()=>document.body.innerText)),'còn sót giá cũ');SP.variants[0].tiers=cu;
+ A(!/35\.000|72\.000/.test(await g1.evaluate(()=>document.body.innerText)),'còn sót giá cũ');
+ // sản phẩm nhiều phân loại: địa chỉ ?loai= mở đúng loại, đúng giá, đúng ảnh; đổi giá một loại thì chữ và dữ liệu cho Google đổi theo
+ const nhieu=rieng.find(p=>p.variants.length>1);
+ if(nhieu){const tr=TRANG[nhieu.id],ld=()=>g1.evaluate(()=>{const s=[...document.querySelectorAll('script[type="application/ld+json"]')].map(x=>JSON.parse(x.textContent)).find(x=>x.hasVariant);return s&&s.hasVariant.map(v=>[v.size,v.offers.price,v.offers.url,v.image])});
+  await quen();await g1.goto(U+tr);const goc=await ld();A.deepEqual(goc.map(x=>x.slice(0,2)),nhieu.variants.map(v=>[v.name,v.tiers[0].price]));
+  for(const[ten,gia,url,anh]of goc){await g1.goto(url);await g1.waitForSelector('.pd-info h1');await g1.waitForTimeout(300);
+   A.deepEqual([...new Set(await g1.locator('.chip.on').evaluateAll(e=>e.map(x=>x.dataset.v)))],[ten]);A((await g1.textContent('.pd-pricebox')).includes(nghin(gia)));A.equal(await g1.getAttribute('link[rel=canonical]','href'),U+tr);
+   const dang=await g1.evaluate(()=>{const t=document.querySelector('.pg-track');return new URL(t.children[Math.round(t.scrollLeft/t.clientWidth)].querySelector('img').src).pathname});A(anh.endsWith(dang)||!((await g1.evaluate(i=>((window.SP_MEDIA[i]||{}).loai||{}),nhieu.id))[ten]),'mở '+url+' phải thấy ảnh '+anh+', đang thấy '+dang)}
+  const v=nhieu.variants[1],cu=v.tiers;v.tiers=[{min:1,price:987000}];nhieu.priceMax=987000;await quen();await g1.goto(U+tr);await g1.waitForFunction(()=>document.querySelector('.pd-var').textContent.includes('987.000'));
+  A.equal((await ld())[1][1],987000);const chuMoi=await g1.evaluate(()=>document.body.textContent.replace(/window\.SP_MEDIA[\s\S]*?\n/,'')+[...document.querySelectorAll('meta')].map(m=>m.content).join());A(chuMoi.includes('987.000')&&!chuMoi.includes(nghin(cu[0].price)),'còn sót giá cũ của '+v.name);
+  // chủ web bỏ một phân loại: dữ liệu cũ cho Google phải biến mất, không khai loại không còn bán
+  const bo=nhieu.variants.pop();await quen();await g1.goto(U+tr);await g1.waitForFunction(()=>!/"hasVariant"/.test(document.head.textContent));A(!/undefined|NaN/.test(await g1.evaluate(()=>document.body.innerText)));nhieu.variants.push(bo);v.tiers=cu;
+  // địa chỉ chung và địa chỉ cũ chuyển về trang riêng; chưa chọn phân loại thì biểu mẫu nhắc chọn
+  await quen();for(const x of['sp.html?id=','san-pham.html?id=']){await g1.goto(U+x+nhieu.id);await g1.waitForURL(U+tr)}
+  A.equal(await g1.locator('.pd-ctl .chip.on').count(),0);const F=g1.locator('#pd-order-form');A(/Chọn phân loại/.test(await F.locator('.form-hint').textContent()));await g1.click('.pd-ctl .chip >> nth=0');A(/Còn thiếu họ tên/.test(await F.locator('.form-hint').textContent()))}
+ list=KHO();const SP=list.find(p=>p.id==='TQ01');
  // hết hàng đúng lúc khách đang mở trang: nút mua và thanh mua biến mất, trang không báo lỗi
- const con=SP.soldOut,quen=()=>g1.evaluate(()=>localStorage.clear());SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.locator('.pd-now').scrollIntoViewIfNeeded();
- await g1.waitForSelector('.pd-out');await g1.waitForTimeout(250);A.equal(await g1.locator('.pd-now,.pd-bar.on').count(),0);SP.soldOut=con;await quen();
+ SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.locator('.pd-now').scrollIntoViewIfNeeded();
+ await g1.waitForSelector('.pd-out');await g1.waitForTimeout(250);A.equal(await g1.locator('.pd-now,.pd-bar.on').count(),0);SP.soldOut=false;await quen();
  // biểu mẫu nói rõ thiếu gì, sai gì
  await g1.goto(U+'san-pham.html');const F=g1.locator('#pd-order-form'),h=()=>F.locator('.form-hint').textContent(),i=n=>F.locator('[name='+n+']');
  A.equal(await h(),'Còn thiếu họ tên, số điện thoại và địa chỉ nhận hàng.');await i('name').fill('Khách Thử');await i('address').fill('Thôn 1, xã A');A.equal(await h(),'Còn thiếu số điện thoại.');

@@ -399,6 +399,7 @@ SP_ANH_CHINH = {
 
 # Nội dung chi tiết thêm cho từng sản phẩm (theo Mã SP trong Google Sheet), hiện dưới phần "Mô tả" trên trang san-pham.html.
 # Mỗi dòng: ("h", tiêu đề) | ("li", gạch đầu dòng) | ("p", đoạn văn) | ("img", tên ảnh trong assets/img, chú thích ảnh) | ("tags", hashtag)
+# | ("bang", [(tên, giá trị)]) | ("ol", [các bước, viết bằng HTML]) | ("html", đoạn HTML in nguyên)
 SP_CHI_TIET = {
     "TQ01": [
         ("title", "GIỐNG TRE TỨ QUÝ LẤY MĂNG"),
@@ -407,7 +408,7 @@ SP_CHI_TIET = {
         ("li", "Số lượng: mua tối thiểu {toi_thieu} cây"),  # {toi_thieu}: build.py và shop.js điền mức "Mua từ" nhỏ nhất trong bảng giá
         ("li", "Kỹ thuật: Có hướng dẫn đầy đủ kỹ thuật cho bà con yên tâm trồng."),
         ("li", "Quy cách cây giống: Cây giống có bầu nhỏ, vận chuyển đi toàn quốc không bị động rễ, phát triển nhanh."),
-        ("li", "Xuất xứ: NÔNG TRẠI HẠNH PHÚC- Gần Bà Tô, Bà Rịa Vũng Tàu."),
+        ("li", f"Xuất xứ: NÔNG TRẠI HẠNH PHÚC, gần Bà Tô, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: Bà Rịa - Vũng Tàu)."),
         ("img", "giong-tre-tu-quy-cay-giong-co-bau", "Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"),
         ("h", "2. CHẤT LƯỢNG CÂY GIỐNG:"),
         ("li", "Cây giống tại Nông Trại Hạnh Phúc đã trải qua sàng lọc, loại bỏ cây giống lỗi khuyết và già yếu, chỉ chọn cây giống cái, sung sức do đó khi trồng mới có măng sớm và năng suất cao!"),
@@ -492,6 +493,8 @@ SP_CHI_TIET = {
 
 # Sản phẩm có trang riêng cho Google: địa chỉ trang, tên, tiêu đề, mô tả trên kết quả tìm kiếm và nhóm hàng. Sản phẩm khác mở ở sp.html?id=<mã>.
 # {gia} = khoảng giá, {gia:<phân loại>} = giá của một phân loại; build.py lấy từ sp_snapshot.json, đổi giá trong trang quản lý thì shop.js sửa theo.
+# Không bắt buộc: "anh_loai" là ảnh của từng phân loại, khách chọn loại nào thì thư viện ảnh chuyển tới ảnh đó;
+# "anh_ben" là hai ảnh đứng hai bên ảnh đại diện khi gửi link qua Zalo, Facebook, thiếu thì lấy hai ảnh đầu của bài mô tả.
 SP_SEO = {
     "TQ01": {
         "trang": "san-pham.html",
@@ -499,6 +502,7 @@ SP_SEO = {
         "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
         "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc, mua ít giao trong 3–7 ngày. Giá {gia}/cây, có hướng dẫn trồng. Gọi 0979.978.394.",
         "nhom": "Cây giống",
+        "anh_ben": ("spare_dUtX", "thu-hoach-mang-tre-tu-quy"),
     },
     "MK01": {
         "trang": "mang-kho-tu-quy.html",
@@ -506,12 +510,67 @@ SP_SEO = {
         "title": "Măng khô Tứ Quý phơi nắng tự nhiên – Nông Trại Hạnh Phúc",
         "desc": "Măng khô Tứ Quý từ măng tre non, luộc chín rồi phơi nắng, không chất bảo quản. Túi 500g {gia:Túi 500g}, hộp 1kg {gia:Hộp 1kg}, giao toàn quốc. Gọi 0979.978.394.",
         "nhom": "Măng khô",
+        "anh_loai": {"Túi 500g": "mang-kho-tu-quy-nong-trai-hanh-phuc", "Hộp 1kg": "mang-kho-tu-quy-hop-1kg"},
     },
 }
 SP_TRANG = {ma: x["trang"] for ma, x in SP_SEO.items()}
 
-# Các phần riêng quanh bài mô tả của từng trang sản phẩm. {gia:<phân loại>} = giá đang bán của phân loại đó.
+# Các phần riêng quanh bài mô tả của từng trang sản phẩm: "cam_ket" (ba dòng dưới nút mua), "so" (dải con số), "vi_sao" (tiêu đề, [ý]), "luu_y" (khung nhắc),
+# "anh" (tiêu đề, câu dẫn, [mã video trong GALLERY], nút), "buoc" (bốn bước mua), "hoi" (tiêu đề, [(hỏi, đáp)], nút), "ghi_chu" (chữ mờ trong ô Ghi chú).
+# "cam_ket" và "buoc" phải có, thiếu phần khác thì trang không có phần đó.
+# Chữ viết bằng HTML. {gia} = khoảng giá, {gia:<phân loại>} = giá đang bán của phân loại đó, {toi_thieu} = số lượng mua ít nhất: máy điền theo bảng giá.
+# Mã "" dùng cho sản phẩm chưa có phần riêng ở đây.
 SP_KHUNG = {
+    "": {
+        "cam_ket": [
+            "<b>Đặt mua nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.",
+            "<b>Giao hàng khắp cả nước,</b> không cần thanh toán trước.",
+            "<b>Tư vấn miễn phí</b> qua điện thoại và Zalo.",
+        ],
+        "buoc": [
+            ("Chọn loại, số lượng", "Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang."),
+            ("Nông trại gọi lại", "Xác nhận đơn, báo giá và phí giao."),
+            ("Giao khắp cả nước", "Nông trại đóng gói và gửi tới địa chỉ bà con đã ghi."),
+            ("Hỗ trợ sau khi mua", "Cần hỏi thêm, bà con gọi hoặc nhắn Zalo cho nông trại."),
+        ],
+    },
+    "TQ01": {
+        "cam_ket": [
+            "<b>Đặt mua cây giống nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.",
+            "<b>Giao bằng xe khách, nhà xe</b> hoặc tận vườn với đơn lớn.",
+            "<b>Hướng dẫn kỹ thuật</b> từ lúc trồng đến khi thu hoạch.",
+        ],
+        "so": [
+            ("6–8", "tháng là có măng (đúng giống, đúng kỹ thuật)"),
+            ("2–3", "ngày thu hoạch một lần"),
+            ("10–15", "năm khai thác từ một lần trồng"),
+            ("2–3 kg", "mỗi mụt măng trung bình, có lúc 4–5 kg"),
+        ],
+        "vi_sao": ("Vì sao bà con chọn giống của nông trại?", [
+            "<b>Giống cái đúng tuổi,</b> tuyển chọn tại vườn, ươm khoảng 45 ngày trước khi giao.",
+            "<b>Cho măng quanh năm:</b> măng trắng, giòn, ngọt; luộc lên vàng óng.",
+            "<b>Dễ trồng:</b> chịu được đất bạc màu, cát, sỏi đá; đất đỏ bazan càng tốt.",
+            "<b>Hỗ trợ kỹ thuật</b> từ lúc trồng, chăm sóc đến thu hoạch.",
+        ]),
+        "luu_y": f'<b>⚠ Cẩn thận hàng giả:</b> chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a> hoặc trang web này.',
+        "anh": ("Cây giống đã về vườn và kết quả măng", "Bấm vào ảnh để xem video thực tế tại vườn của bà con.",
+                ["z2pDzUhKhz8", "nAPSd0mxLts", "XhBh32hkGSw", "LJTOoLuIz8I", "yfrfXSgOmnY", "CT4N7O3fkWg"],
+                ("thu-vien.html", "Xem thêm vườn của bà con →")),
+        "buoc": [
+            ("Chọn loại, số lượng", "Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang."),
+            ("Nông trại gọi lại", "Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao."),
+            ("Giao khắp cả nước", "Gửi xe khách, nhà xe, hoặc giao tận vườn với đơn lớn."),
+            ("Hướng dẫn kỹ thuật", "Hỗ trợ trồng, chăm sóc đến khi thu hoạch."),
+        ],
+        "ghi_chu": "Ví dụ: loại đất, diện tích, thời gian muốn nhận cây…",
+        "hoi": ("Bà con hay hỏi trước khi đặt giống", [
+            ("Bao lâu thì có măng?", "Đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng là có măng. Trồng và chăm bình thường thì khoảng 8–12 tháng."),
+            ("Một hecta trồng bao nhiêu cây?", "Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây."),
+            ("Trồng vào mùa nào?", "Trồng được quanh năm, miễn là có nguồn nước tưới."),
+            ("Đất xấu có trồng được không?", "Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp. Đất cần cao ráo hoặc thoát nước tốt."),
+            ("Nông trại có giao đi xa không?", "Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn. Mua ít thường có sẵn cây, giao trong 3–7 ngày tùy xa gần. Mua nhiều thì nông trại ươm khoảng 45 ngày rồi giao."),
+        ], ("kien-thuc/", "Xem các bài kỹ thuật trồng →")),
+    },
     "MK01": {
         "cam_ket": [
             "<b>Không cần trả tiền trước.</b> Nông trại gọi lại xác nhận đơn và phí giao.",
