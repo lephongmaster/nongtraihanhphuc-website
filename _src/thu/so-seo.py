@@ -28,7 +28,7 @@ def doc(f):
         "ld": re.findall(r'<script type="application/ld\+json">(.*?)</script>', hd, re.S),
         "h1": [" ".join(re.sub(r"<[^>]+>", " ", x).split()) for x in re.findall(r"<h1.*?</h1>", than, re.S)],
         "links": sorted(set(re.findall(r'<a [^>]*href="([^"#]+)', than))), "img": re.findall(r"<img [^>]*>", than),
-        "alts": sorted(set(re.findall(r'alt="([^"]+)"', than))), "tu": set(chu), "n": len(chu)}
+        "alts": sorted(set(re.findall(r'alt="([^"]+)"', than))), "chu": " ".join(chu), "tu": set(chu), "n": len(chu)}
 
 def dia_chi(p):
     return WEB + re.sub(r"(^|/)index\.html$", r"\1", p)
@@ -62,9 +62,9 @@ def soat():
         if len(d["h1"]) != 1 or not d["h1"][0]: sai(f"H1 {d['h1']}")
         loai = {}
         for x in d["ld"]:
-            o = json.loads(x); loai[o["@type"]] = o
+            o = json.loads(x); loai.update({t: o for t in ([o["@type"]] if isinstance(o["@type"], str) else o["@type"])})
             if o.get("@context") != "https://schema.org": sai("JSON-LD thiếu @context")
-        can = {"index.html": ["OnlineStore", "WebSite"], "san-pham.html": ["Product", "BreadcrumbList"]}.get(p, ["Article", "BreadcrumbList"] if p.startswith("kien-thuc/") and p != "kien-thuc/index.html" else ["BreadcrumbList"])
+        can = {"index.html": ["OnlineStore", "LocalBusiness", "WebSite"], "san-pham.html": ["Product", "BreadcrumbList"]}.get(p, ["Article", "BreadcrumbList"] if p.startswith("kien-thuc/") and p != "kien-thuc/index.html" else ["BreadcrumbList"])
         for k in can:
             if k not in loai: sai("thiếu JSON-LD " + k)
         if "Article" in loai:
@@ -76,6 +76,10 @@ def soat():
         if "Product" in loai:
             o = loai["Product"]["offers"]
             if not (loai["Product"].get("name") and loai["Product"].get("image") and 0 < o["lowPrice"] <= o["highPrice"] and o["priceCurrency"] == "VND"): sai("Product thiếu tên, ảnh hoặc giá")
+        if "LocalBusiness" in loai:
+            a = loai["LocalBusiness"].get("address", {}); ten = [a.get(k) for k in ("streetAddress", "addressLocality", "addressRegion")]
+            if not all(ten) or a.get("addressCountry") != "VN": sai("nông trại thiếu địa chỉ")
+            elif ", ".join(ten) not in d["chu"]: sai("địa chỉ khai với Google khác địa chỉ ở chân trang")
         if "BreadcrumbList" in loai:
             e = loai["BreadcrumbList"]["itemListElement"]
             if [i["position"] for i in e] != list(range(1, len(e) + 1)) or e[-1]["item"] != dia_chi(p): sai("BreadcrumbList sai thứ tự hoặc địa chỉ cuối")

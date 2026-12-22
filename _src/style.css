@@ -209,6 +209,7 @@ details p{margin:0;padding:0 1.3rem 1.2rem;color:var(--muted)}
 .foot .foot-h{color:#fff;margin:.3rem 0 1rem;font-size:1.05rem;font-weight:700}
 .foot a{color:#e9f3ec;text-decoration:none}.foot a:hover{color:var(--lime)}
 .foot p{margin:.5rem 0}
+.foot address{margin:.5rem 0;font-style:normal}.foot address small{display:block;font-size:.88rem;opacity:.85}
 .foot-tel a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .foot-logo{display:inline-block;margin:-.6rem 0 .4rem}
 .foot-logo img{width:160px;height:auto}
@@ -230,6 +231,11 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 .fab-lbl::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg)}
 .fab:hover .fab-lbl,.fab:focus-visible .fab-lbl{opacity:1;transform:translate(0,-50%)}
 @keyframes fabIn{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+/* Vòng sáng nhấp nháy tỏa ra quanh nút Messenger, Zalo, Gọi (chủ web chọn 23/12/2026). Chỉ đổi transform và opacity nên trang không chậm, không xê dịch */
+.fab::before,.fab::after,.nav-lh a::before,.nav-lh a::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);opacity:0;pointer-events:none;animation:vong 3s cubic-bezier(.2,.6,.3,1) infinite}
+.fab::after,.nav-lh a::after{animation-delay:1.5s}
+@keyframes vong{0%{opacity:.65;transform:scale(1)}80%,100%{opacity:0;transform:scale(var(--to,1.55))}}
+@media (min-width:761px){.nav-lh a::before,.nav-lh a::after{content:none}} /* máy tính: vòng sáng ở nút nổi, không ở thanh đầu trang */
 /* biểu tượng Zalo (trắng) và Messenger (trắng) */
 .zalo-ic,.msg-ic{display:inline-block;width:1.25em;height:1.25em;background:#fff;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;vertical-align:-.25em;flex:0 0 auto}
 .fab .zalo-ic,.fab .msg-ic{width:32px;height:32px}
@@ -260,7 +266,7 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 /* Nút liên hệ nổi nằm gọn trong lề phải, không che chữ. Màn hình vừa (máy tính bảng, máy tính nhỏ) lề hẹp nên nới lề và thu nút lại */
 @media (min-width:761px) and (max-width:1360px){
  :root{--le:64px}
- .fab-stack{right:8px;gap:10px}
+ .fab-stack{right:8px;gap:10px;--to:1.32}
  .fab{width:48px;height:48px}
  .fab-ic{width:26px;height:26px}.fab .zalo-ic,.fab .msg-ic{width:27px;height:27px}
  .hero-in{padding-right:72px}
@@ -296,10 +302,10 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
  .logo img{width:40px;height:40px}
  /* điện thoại không có lề trống cho nút nổi: Messenger, Zalo, Gọi nằm trên thanh đầu trang, luôn thấy mà không che chữ */
  .fab-stack{display:none}
- .nav-c,.nav-tel{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
+ .nav-c,.nav-tel{--to:1.34;--c:var(--g400);position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
  .nav-tel span{display:none}
- .nav-zalo{background:#0068ff}
- .nav-msg{background:radial-gradient(circle at 20% 110%,#ff7061 0%,#ff5280 25%,#a033ff 60%,#0099ff 100%)}
+ .nav-zalo{--c:#0068ff;background:#0068ff}
+ .nav-msg{--c:#a033ff;background:radial-gradient(circle at 20% 110%,#ff7061 0%,#ff5280 25%,#a033ff 60%,#0099ff 100%)}
  .nav-c span{width:25px;height:25px}
  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:65;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 -1px 0 rgba(17,58,36,.1)}
  .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;color:var(--muted);text-decoration:none;font-size:.76rem;font-weight:600;border-radius:14px}

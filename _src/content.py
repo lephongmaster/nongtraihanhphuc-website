@@ -8,6 +8,11 @@ FACEBOOK = "https://www.facebook.com/NongTraiHanhPhucVietNam"
 YOUTUBE = "https://www.youtube.com/@nongtraihanhphuc"
 MESSENGER = "https://m.me/NongTraiHanhPhucVietNam"
 DOMAIN = "nongtraihanhphuc.com"
+# Địa chỉ nông trại, chủ web xác nhận 23/12/2026. Từ 1/7/2025 xã Phước Tân nhập vào xã Hồ Tràm, TP. Hồ Chí Minh
+# (khoản 159 Điều 1 Nghị quyết 1685/NQ-UBTVQH15). Nhiều khách còn quen tên cũ nên chân trang ghi cả hai.
+DIA_CHI = "Tổ 13, ấp Bà Rịa"
+DIA_CHI_XA, DIA_CHI_TINH = "xã Hồ Tràm", "TP. Hồ Chí Minh"
+DIA_CHI_CU = "xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu"
 
 # slug, title, category, summary, [video ids], body (HTML)
 ARTICLES = [
