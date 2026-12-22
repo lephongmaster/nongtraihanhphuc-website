@@ -550,8 +550,9 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
  .pd-contact{gap:.5rem}
  .pd-contact a{font-size:.92rem;white-space:nowrap;padding:.8em .4em}
  .foot-logo img{width:150px}
+ .pd-info .pd-price{font-size:clamp(1.35rem,6.3vw,1.8rem)}
 }
-.od-prod .pd-price{font-size:1.6rem}
+.od-prod .pd-price{font-size:clamp(1rem,10vw - 16.5px,1.6rem)} /* ô này hẹp hơn: giá và đơn vị nằm gọn 1 dòng trên điện thoại */
 #dat-hang-ngay{scroll-margin-top:64px}
 .min-note{margin:.35rem 0 0;font-size:.85rem;font-weight:600;color:#a0661a}
 .min-note:empty{display:none}
@@ -603,7 +604,7 @@ body.pd-other .pd-detail{grid-template-columns:1fr}
 .pd-price{font-weight:750;letter-spacing:-.03em}
 .pd-pricebox{background:#fff;border:0}
 .pd-badges{gap:.4rem}
-.pd-badges span{box-shadow:none;border:0;font-size:.92rem;font-weight:600}
+.pd-badges span{box-shadow:none;border:0;padding-inline:.8em}
 .pd-contact .c-tel{border:1.5px solid var(--line)}
 .pd-stats{background:none;padding:0}
 .pd-bullets li{border:0;padding-block:.3rem}

@@ -1,6 +1,6 @@
 // Thử giao diện bằng trình duyệt thật (Playwright + Chromium): bản xem thử trên máy tính, điện thoại,
 // và tên miền thật với Google giả lập. Không gọi Google thật, không gửi đơn thật.
-// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK")
+// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "khach OK")
 const {chromium}=require('playwright'),A=require('assert'),fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const D=path.resolve(__dirname,'../..')+'/',O=path.join(os.tmpdir(),'thu-giao-dien')+'/';fs.mkdirSync(O,{recursive:true});
 const LOAI={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
@@ -82,6 +82,33 @@ async function prod(b){ // tên miền thật + máy chủ giả lập
  broke=true;calls=[];await g.reload();await g.waitForTimeout(500);A.deepEqual(calls,['moi','cu'],'dự phòng');
  console.log('prod OK');await c.close();
 }
+async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
+ const c=await b.newContext({viewport:{width:1366,height:800}}),svg=(w,h)=>({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
+ const sp=(id,image)=>({id,name:'Phân '+id,price:1000,priceMax:1000,variants:[],unit:'bao',desc:'',image,cat:'',old:0,soldOut:false,badge:''});
+ const list=[...JSON.parse(fs.readFileSync(D+'_src/sp_snapshot.json','utf8')).products,sp('SP01','https://youtube.com/shorts/AAAAAAAAAAA spare_n6_cooked'),sp('SP02','https://youtu.be/BBBBBBBBBBB')];
+ let hong=false,mo;const cho=()=>new Promise(k=>mo=k);let doi=cho();
+ await c.route('**/*',async r=>{const u=new URL(r.request().url());
+  if(u.host==='nongtraihanhphuc.com'){const f=D+decodeURIComponent(u.pathname.slice(1));return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})}
+  if(u.host==='script.google.com'){await doi;return hong?r.abort():r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,products:list}})}
+  // Shorts AAA không có oardefault, chỉ có oar2; video thường BBB chỉ có ảnh ngang. Thiếu ảnh thì YouTube trả 404 kèm ảnh xám 120x90
+  if(u.host==='i.ytimg.com')return /A\/oar2/.test(u.pathname)?r.fulfill(svg(1080,1920)):/maxresdefault/.test(u.pathname)?r.fulfill(svg(1280,720)):r.fulfill({status:404,...svg(120,90)});
+  return r.abort()});
+ const g=await c.newPage();g.on('pageerror',e=>errs.push('khach: '+e.message));const U='https://nongtraihanhphuc.com/',chu=()=>g.textContent('#pd-main');
+ const moSP=async(id,h)=>{hong=!!h;doi=cho();await g.goto(U+'san-pham.html?id='+id);await g.waitForTimeout(300);const t=await chu();A(!/Không tìm thấy|Chưa tải được/.test(t),'báo mất sản phẩm khi đang tải');A(/Đang tải/.test(t));mo()};
+ await moSP('SP01');await g.waitForSelector('.pd-info h1');A.equal(await g.textContent('.pd-info h1'),'Phân SP01');
+ await g.waitForFunction(()=>/\/AAAAAAAAAAA\/oar2/.test(document.querySelector('.pg-play img').src));
+ await g.evaluate(()=>localStorage.clear());await moSP('SP02');await g.waitForSelector('.pd-info h1');A.equal(await g.locator('.pg-slide').count(),1,'không chèn ảnh tre vào sản phẩm chỉ có video');
+ await g.waitForFunction(()=>/BBBBBBBBBBB\/maxresdefault/.test(document.querySelector('.pg-play img').src));
+ await g.evaluate(()=>localStorage.clear());await moSP('KHONGCO');await g.waitForSelector('.pd-missing');A(/Không tìm thấy/.test(await chu()));
+ await g.evaluate(()=>localStorage.clear());await moSP('SP01',true);await g.waitForSelector('.pd-missing');A(/Chưa tải được/.test(await chu()));
+ hong=false;await g.goto(U+'dat-hang.html');await g.waitForFunction(()=>/BBBBBBBBBBB\/maxresdefault/.test((document.querySelector('.pcard[data-id=SP02] img')||{}).src));
+ // ảnh nhỏ bị che một phần ở mép dải: bấm vào phải ra đúng ảnh đó
+ await g.goto(U+'san-pham.html?id=TQ01');await g.waitForSelector('.pd-thumbs button');await g.waitForTimeout(300);
+ const mep=await g.evaluate(()=>{const P=document.querySelector('.pd-thumbs').getBoundingClientRect(),b=[...document.querySelectorAll('.pd-thumbs button')].find(x=>x.getBoundingClientRect().right>P.right+4),r=b.getBoundingClientRect();return{i:+b.dataset.i+1,x:(r.left+P.right)/2,y:r.top+r.height/2}});
+ await g.mouse.move(mep.x-3,mep.y);await g.waitForTimeout(500);await g.mouse.click(mep.x,mep.y);await g.waitForTimeout(1200);A.equal(+await g.textContent('.pg-count b'),mep.i,'bấm ảnh ở mép dải');
+ A(await g.evaluate(i=>{const P=document.querySelector('.pd-thumbs').getBoundingClientRect(),r=document.querySelectorAll('.pd-thumbs button')[i].getBoundingClientRect();return r.right<=P.right+1},mep.i),'dải ảnh cuộn cho thấy ảnh kế tiếp');
+ console.log('khach OK');await c.close();
+}
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();
- const r=await Promise.allSettled([demo(b,'pc',{width:1360,height:860}),demo(b,'dt',{width:390,height:844}),prod(b)]);
+ const r=await Promise.allSettled([demo(b,'pc',{width:1360,height:860}),demo(b,'dt',{width:390,height:844}),prod(b),khach(b)]);
  r.forEach(x=>x.reason&&console.log(x.reason.stack.slice(0,900)));console.log('Lỗi trên trang:',[...new Set(errs)]);await b.close();srv.close();process.exitCode=r.some(x=>x.reason)?1:0})();

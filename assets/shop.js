@@ -104,23 +104,30 @@
     var m = mainImg(p); if (m) imgs.unshift(m);
     (def.images || []).forEach(function (x) { imgs.push({ src: imgUrl(x[0]), alt: x[1] || p.name }); });
     imgs.forEach(function (x) { if (!seen[x.src]) { seen[x.src] = 1; out.push({ type: 'img', src: x.src, alt: x.alt }); } });
-    if (out.length === vids.length) out.push({ type: 'img', src: IMG_BASE + DEFAULT_IMG + '.webp', alt: p.name });
+    if (!out.length) out.push({ type: 'img', src: IMG_BASE + DEFAULT_IMG + '.webp', alt: p.name });
     return out;
   }
   // Ảnh bìa video: ưu tiên ảnh có sẵn trên web (assets/img/<mã>.webp), lỗi thì lấy ảnh của YouTube
+  function posterAttrs(v) { return 'src="' + IMG_BASE + v + '.webp" data-yt="' + v + '"'; }
   function posterHtml(v, alt, lazy) {
-    return '<img src="' + IMG_BASE + v + '.webp" data-yt="' + v + '" alt="' + esc(alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false">';
+    return '<img ' + posterAttrs(v) + ' alt="' + esc(alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false">';
   }
-  /* Không có ảnh trên web: thử ảnh dọc của Shorts (oardefault), rồi ảnh thường (hqdefault), cuối cùng là ảnh mặc định của web.
-   * Lưu ý: YouTube KHÔNG báo lỗi khi thiếu ảnh mà trả về ảnh xám 120x90 (có hình nút play) -> phải kiểm tra kích thước ảnh. */
+  /* Không có ảnh trên web: lần lượt thử ảnh của YouTube, cuối cùng là ảnh mặc định của web. Ô ảnh hình vuông phải nét và kín khung, nên:
+   * - oardefault, oar2: ảnh dọc 1080x1920 của Shorts. Nhiều Shorts không có oardefault nhưng có oar2.
+   * - maxresdefault, hq720: ảnh ngang 1280x720 của video thường, cắt giữa vẫn nét.
+   * - hqdefault chỉ là đường cùng: ảnh nhỏ, có dải đen; với Shorts còn bị mờ hai bên.
+   * Lưu ý: YouTube KHÔNG báo lỗi khi thiếu ảnh mà trả về ảnh xám 120x90 (có hình nút play) -> phải kiểm tra kích thước ảnh.
+   * Trang quản lý (quan-ly.js) thử theo cùng thứ tự này để bản xem trước giống web. */
+  var YT_ANH = ['oardefault', 'oar2', 'maxresdefault', 'hq720', 'hqdefault'];
   function ytFallback(root) {
     root.querySelectorAll('img[data-yt]').forEach(function (im) {
+      if (im.dataset.f) return; // đã gắn rồi, gắn lần nữa sẽ bỏ cách ảnh
+      im.dataset.f = 0;
       function next() {
-        var f = +(im.dataset.f || 0), id = im.getAttribute('data-yt');
+        var f = +im.dataset.f;
         im.dataset.f = f + 1;
-        if (f === 0) im.src = 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg';
-        else if (f === 1) im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-        else if (f === 2) im.src = IMG_BASE + DEFAULT_IMG + '.webp';
+        if (f < YT_ANH.length) im.src = 'https://i.ytimg.com/vi/' + im.getAttribute('data-yt') + '/' + YT_ANH[f] + '.jpg';
+        else if (f === YT_ANH.length) im.src = IMG_BASE + DEFAULT_IMG + '.webp';
       }
       im.addEventListener('error', next);
       im.addEventListener('load', function () { if (/ytimg\.com/.test(im.src) && im.naturalWidth <= 120) next(); });
@@ -159,7 +166,7 @@
   function setupGallery(root) {
     var stage = root.querySelector('.pg-stage'), track = root.querySelector('.pg-track');
     if (!stage || !track) return;
-    var slides = track.children, n = slides.length, cur = 0, raf = 0;
+    var slides = track.children, n = slides.length, cur = 0, raf = 0, hovering = false, mx = -1, my = -1;
     var count = stage.querySelector('.pg-count b'), dots = root.querySelectorAll('.pg-dots i'), thumbs = root.querySelectorAll('.pd-thumbs button');
     var thumbBox = root.querySelector('.pd-thumbs');
     ytFallback(root);
@@ -179,13 +186,15 @@
       if (count) count.textContent = i + 1;
       dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
       thumbs.forEach(function (b, k) { b.classList.toggle('on', k === i); });
-      var b = thumbs[i];
-      if (b && thumbBox) { // chỉ cuộn dải ảnh nhỏ, không cuộn cả trang
-        var l = b.offsetLeft, w = thumbBox.clientWidth;
-        if (l < thumbBox.scrollLeft || l + b.offsetWidth > thumbBox.scrollLeft + w) thumbBox.scrollTo({ left: l - (w - b.offsetWidth) / 2, behavior: 'smooth' });
-      }
+      showThumb(i);
       stage.classList.toggle('at-start', i === 0);
       stage.classList.toggle('at-end', i === n - 1);
+    }
+    function showThumb(i) { // chỉ cuộn dải ảnh nhỏ, không cuộn cả trang; đang rê chuột trên dải thì đứng yên để khách bấm trúng
+      var b = thumbs[i];
+      if (!b || !thumbBox || hovering) return;
+      var l = b.offsetLeft, w = thumbBox.clientWidth;
+      if (l < thumbBox.scrollLeft || l + b.offsetWidth > thumbBox.scrollLeft + w) thumbBox.scrollTo({ left: l - (w - b.offsetWidth) / 2, behavior: 'smooth' });
     }
     function go(i, instant) {
       i = Math.max(0, Math.min(n - 1, i));
@@ -200,9 +209,17 @@
     stage.querySelector('.pg-nav.prev') && stage.querySelector('.pg-nav.prev').addEventListener('click', function () { go(cur - 1); });
     stage.querySelector('.pg-nav.next') && stage.querySelector('.pg-nav.next').addEventListener('click', function () { go(cur + 1); });
     thumbs.forEach(function (b) {
-      b.addEventListener('click', function () { go(+b.getAttribute('data-i')); });
-      b.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) go(+b.getAttribute('data-i')); });
+      b.addEventListener('click', function () { hovering = false; go(+b.getAttribute('data-i')); showThumb(cur); });
+      b.addEventListener('mouseenter', function (e) {
+        // Dải ảnh tự cuộn dưới con trỏ đứng yên cũng sinh ra mouseenter: chỉ nhận khi chuột thật sự di chuyển
+        if (!matchMedia('(hover: hover)').matches || (e.clientX === mx && e.clientY === my)) return;
+        hovering = true; go(+b.getAttribute('data-i'));
+      });
     });
+    if (thumbBox) {
+      thumbBox.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; });
+      thumbBox.addEventListener('mouseleave', function () { hovering = false; });
+    }
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
@@ -258,7 +275,13 @@
   }
   // Thẻ sản phẩm, giỏ hàng: dùng bản 640px của ảnh trên web cho nhẹ; thiếu bản nhỏ thì tự lấy ảnh gốc
   function smallImg(src) { return 'src="' + esc(src.replace(/^assets\/img\/(?=[^/]+$)/, 'assets/img/640/')) + '" data-full="' + esc(src) + '"'; }
+  // Ảnh đại diện ở thẻ sản phẩm, giỏ hàng, phần đặt hàng. Sản phẩm chỉ có video thì dùng ảnh bìa của video.
+  function coverAttrs(p) {
+    var v = linkTokens(p).map(ytId);
+    return !mainImg(p) && v.length && v.every(Boolean) ? posterAttrs(v[0]) : 'data-fb ' + smallImg(imgList(p)[0]);
+  }
   function fallbackImgs(root) {
+    ytFallback(root);
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
       im.addEventListener('error', function () { if (im.dataset.full && im.src.indexOf('/img/640/') > 0) { im.src = im.dataset.full; return; } if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
     });
@@ -289,6 +312,7 @@
   }
   function addToCart(id, v, q) { var k = cartKey(id, v); cart[k] = (cart[k] || 0) + Math.max(1, q | 0); saveCart(); }
 
+  // cb(danh sách, tạm): tạm = true là bản lưu sẵn, danh sách mới từ Google còn đang tải. onFail(lý do, đã có bản lưu sẵn)
   function loadProducts(cb, onFail) {
     if (DEMO) { cb(DEMO.visible(), false); return; }
     var cached = load(KEY_SP);
@@ -300,7 +324,7 @@
     // Trang quản lý gặp trục trặc thì quay về danh sách của dự án cửa hàng
     (API_SP ? get(API_SP).catch(function () { return get(API); }) : get(API))
       .then(function (r) { save(KEY_SP, r.products || []); cb(r.products || [], false); })
-      .catch(function () { if (!(cached && cached.length)) onFail && onFail('net'); });
+      .catch(function () { onFail && onFail('net', !!(cached && cached.length)); });
   }
 
   function qtyBox(cls, val) {
@@ -453,7 +477,7 @@
       grid.innerHTML = !list.length ? '<p class="shop-note">Không có sản phẩm nào khớp. <button type="button" class="linkbtn" data-clear>Xem tất cả sản phẩm</button></p>' : list.map(function (p, i) {
         var u = productUrl(p), vs = variantsOf(p);
         return '<article class="pcard' + (p.soldOut ? ' is-out' : '') + '" data-id="' + esc(p.id) + '">' +
-          '<a class="pcard-img" href="' + u + '"><img data-fb' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' ' + smallImg(imgList(p)[0]) + ' alt="' + esc(p.name) + '">' + badgeHtml(p) + '<span class="pcard-view">Xem chi tiết</span></a>' +
+          '<a class="pcard-img" href="' + u + '"><img' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' ' + coverAttrs(p) + ' alt="' + esc(p.name) + '">' + badgeHtml(p) + '<span class="pcard-view">Xem chi tiết</span></a>' +
           '<div class="pcard-body"><h3><a href="' + u + '">' + esc(p.name) + '</a></h3>' +
           '<p class="price">' + rangeHtml(p) + '</p>' +
           (p.desc ? '<p class="desc">' + esc(p.desc.split('\n')[0]) + '</p>' : '') +
@@ -503,7 +527,7 @@
         cartBox.innerHTML = keys.map(function (k) {
           var s = splitKey(k), p = byId[s.id], q = cart[k], g = unitPrice(p, s.v, q);
           if (g) total += g * q; else lienHe = true;
-          return '<div class="ci" data-k="' + esc(k) + '"><img data-fb ' + smallImg(imgList(p)[0]) + ' alt=""><div><b><a href="' + productUrl(p) + '">' + esc(p.name) + '</a></b>' +
+          return '<div class="ci" data-k="' + esc(k) + '"><img ' + coverAttrs(p) + ' alt=""><div><b><a href="' + productUrl(p) + '">' + esc(p.name) + '</a></b>' +
             (s.v && hasChoice(p) ? '<i class="ci-v">Phân loại: ' + esc(s.v) + '</i>' : '') + '<span>' +
             (g ? vnd(g) + ' × ' + q + ' = ' + vnd(g * q) : 'Giá liên hệ') + '</span></div>' +
             '<div class="qty sm"><button type="button" data-c="-1" aria-label="Bớt">−</button><input type="number" min="1" value="' + q + '" aria-label="Số lượng"><button type="button" data-c="1" aria-label="Thêm">+</button></div>' +
@@ -546,7 +570,8 @@
       cart = {}; renderCart(); return;
     }
     renderCart();
-    loadProducts(function (list) { products = list; renderProducts(); }, function () {
+    loadProducts(function (list) { products = list; renderProducts(); }, function (why, daCo) {
+      if (daCo) return;
       grid.innerHTML = '<p class="shop-note">Chưa tải được danh sách sản phẩm. Bạn tải lại trang, hoặc gọi <a href="tel:' + TEL + '">' + PHONE + '</a>.</p>';
     });
   })();
@@ -637,12 +662,13 @@
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function render(list) {
+    function render(list, tam) {
       var p = null;
       list.forEach(function (x) { if (String(x.id) === id) p = x; });
       if (!p && !id && list.length) p = list[0];
       if (!p) {
-        if (!shown) main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
+        // Sản phẩm mới đăng chưa có trong bản lưu sẵn: giữ khung chờ, đợi danh sách mới rồi mới kết luận là không có
+        if (!shown && !tam) main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
         return;
       }
       shown = true; P = p;
@@ -650,7 +676,7 @@
       st.q = Math.max(st.q, minQty(P, st.v));
       if (!document.querySelector('.pd-extra[data-sp="' + String(p.id).replace(/"/g, '') + '"]')) document.title = p.name + ' – Nông Trại Hạnh Phúc'; // SP có nội dung SEO soạn sẵn thì giữ tiêu đề SEO
       document.body.classList.toggle('pd-other', !/t[ứu] qu[ýy]|tre|m[ăa]ng|gi[ốo]ng/i.test(p.name + ' ' + (p.desc || '')));
-      var imgs = imgList(p), media = mediaList(p), gsig = JSON.stringify(media);
+      var media = mediaList(p), gsig = JSON.stringify(media);
       // Dữ liệu mới tải về mà ảnh/video không đổi thì giữ nguyên thư viện (không cắt ngang video đang xem)
       var oldGal = main.querySelector('.pd-gallery'), keepGal = oldGal && oldGal.getAttribute('data-sig') === gsig ? oldGal : null;
       var firstLine = (p.desc || '').split('\n')[0];
@@ -679,7 +705,7 @@
       if (orderSec) {
         orderSec.hidden = !!p.soldOut;
         orderSec.querySelector('.od-prod').innerHTML =
-          '<div class="od-head"><img data-fb src="' + esc(imgs[0]) + '" alt=""><div><b>' + esc(p.name) + '</b><span>' + rangeHtml(p) + '</span></div></div>' +
+          '<div class="od-head"><img ' + coverAttrs(p) + ' alt=""><div><b>' + esc(p.name) + '</b><span>' + rangeHtml(p) + '</span></div></div>' +
           '<div class="pd-ctl">' + ctlHtml(false) + '</div><div class="pd-tierbox"></div><div class="pd-pricebox"></div>';
         fallbackImgs(orderSec);
       }
@@ -713,7 +739,7 @@
       if (rel) {
         rel.hidden = !others.length;
         rel.querySelector('.pgrid').innerHTML = others.map(function (x) {
-          return '<a class="pcard mini" href="' + productUrl(x) + '"><div class="pcard-img"><img data-fb loading="lazy" ' + smallImg(imgList(x)[0]) + ' alt="' + esc(x.name) + '">' + badgeHtml(x) + '</div><div class="pcard-body"><h3>' + esc(x.name) + '</h3><p class="price">' + rangeHtml(x) + '</p></div></a>';
+          return '<a class="pcard mini" href="' + productUrl(x) + '"><div class="pcard-img"><img loading="lazy" ' + coverAttrs(x) + ' alt="' + esc(x.name) + '">' + badgeHtml(x) + '</div><div class="pcard-body"><h3>' + esc(x.name) + '</h3><p class="price">' + rangeHtml(x) + '</p></div></a>';
         }).join('');
         fallbackImgs(rel);
       }
