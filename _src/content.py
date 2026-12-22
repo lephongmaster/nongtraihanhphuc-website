@@ -40,7 +40,7 @@ dict(
  summary="Chọn sai giống có thể khiến bà con chờ 1,5–2 năm mới có măng, thay vì 6–8 tháng. Đây là những sai lầm hay gặp nhất.",
  videos=["eMAZ6E3vtl0", "BS3AOp_JWaA"],
  body="""
-<p>Chọn giống là bước đầu tiên và quan trọng nhất. Chọn <strong>đúng giống, đúng kỹ thuật</strong> thì tre có măng sau khoảng <strong>6–8 tháng</strong> (thông thường 8–12 tháng). Chọn sai thì có khi phải chờ <strong>hơn 1 năm, thậm chí gần 2 năm</strong> tre mới cho măng, và cái sai đó còn kéo dài suốt quá trình trồng.</p>
+<p>Chọn giống là bước đầu tiên và quan trọng nhất. Chọn <strong>đúng giống, đúng kỹ thuật</strong> thì tre có măng sau khoảng <strong>6–8 tháng</strong>; trồng và chăm bình thường thì khoảng 8–12 tháng. Chọn sai thì có khi phải chờ <strong>hơn 1 năm, thậm chí gần 2 năm</strong> tre mới cho măng, và cái sai đó còn kéo dài suốt quá trình trồng.</p>
 <h2>Sai lầm 1: Quên mục đích trồng tre</h2>
 <p>Trồng tre có nhiều mục đích: lấy măng, khai thác giống, khai thác cây, giữ đất, làm rừng phòng hộ. Nếu trồng để <strong>lấy măng</strong>, cần chọn giống đáp ứng 3 điều:</p>
 <ul>
@@ -387,7 +387,7 @@ SP_CHI_TIET = {
         ("title", "GIỐNG TRE TỨ QUÝ LẤY MĂNG"),
         ("h", "1. THÔNG TIN SẢN PHẨM:"),
         ("li", "Tên sản phẩm: GIỐNG CHUẨN MĂNG TRE TỨ QUÝ LẤY MĂNG QUANH NĂM"),
-        ("li", "Số lượng: 20 cây"),
+        ("li", "Số lượng: mua tối thiểu {toi_thieu} cây"),  # {toi_thieu}: build.py và shop.js điền mức "Mua từ" nhỏ nhất trong bảng giá
         ("li", "Kỹ thuật: Có hướng dẫn đầy đủ kỹ thuật cho bà con yên tâm trồng."),
         ("li", "Quy cách cây giống: Cây giống có bầu nhỏ, vận chuyển đi toàn quốc không bị động rễ, phát triển nhanh."),
         ("li", "Xuất xứ: NÔNG TRẠI HẠNH PHÚC- Gần Bà Tô, Bà Rịa Vũng Tàu."),
@@ -421,11 +421,12 @@ SP_CHI_TIET = {
     ],
 }
 
-# SEO cho trang sản phẩm (san-pham.html). Giá phải khớp tab BangGia trong Google Sheet: đổi giá ở Sheet thì sửa luôn ở đây.
+# SEO cho trang sản phẩm (san-pham.html). {gia} = khoảng giá, build.py lấy từ sp_snapshot.json.
 SP_SEO = {
     "id": "TQ01",
     "name": "Cây giống tre Tứ Quý lấy măng quanh năm",
     "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
-    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc 3–7 ngày. Giá 35.000–72.000đ/cây theo số lượng, có hướng dẫn kỹ thuật trồng. Gọi 0979.978.394.",
-    "low": 35000, "high": 72000, "offers": 7,
+    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc 3–7 ngày. Giá {gia}/cây theo số lượng, có hướng dẫn kỹ thuật trồng. Gọi 0979.978.394.",
 }
+# Sản phẩm có trang riêng cho Google: mã sản phẩm -> địa chỉ trang. Sản phẩm khác mở ở sp.html?id=<mã>.
+SP_TRANG = {"TQ01": "san-pham.html"}

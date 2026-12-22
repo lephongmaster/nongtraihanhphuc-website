@@ -5,7 +5,7 @@ Chạy từ thư mục gốc của kho mã. Không lệnh nào gọi Google th�
 | Lệnh | Thử gì | Đạt khi |
 |---|---|---|
 | `node _src/thu/thu-may-chu.js` | Máy chủ quản lý (`QuanLy.gs`) và máy chủ nhận đơn (`Code.gs`) đọc chung một bảng tính giả lập | in `GAS OK`. Các dòng `Error: ...` in ra trước đó là lỗi cố ý gây ra để thử |
-| `node _src/thu/thu-giao-dien.js` | Đăng, sửa, ẩn, sắp xếp, xóa, đặt hàng trên máy tính và điện thoại; đăng nhập và đăng ảnh ở tên miền thật; tự quay về máy chủ cũ khi máy chủ mới hỏng; khách mở link sản phẩm mới khi Google trả lời chậm, ảnh bìa video YouTube, dải ảnh nhỏ | in `prod OK`, `pc demo OK`, `dt demo OK`, `khach OK`. Hai dòng "ViewTransition opt-in disabled" là bình thường |
-| `python3 _src/thu/so-seo.py <thư mục web đang chạy>` | Tiêu đề, mô tả, canonical, JSON-LD, H1, link, sitemap giống web đang chạy | không có dòng `title`, `meta`, `canon`, `ld`, `h1`, `links`; bốn tệp cuối đều `True` |
+| `node _src/thu/thu-giao-dien.js` | Đăng, sửa, ẩn, sắp xếp, xóa, đặt hàng trên máy tính và điện thoại; đăng nhập và đăng ảnh ở tên miền thật; tự quay về máy chủ cũ khi máy chủ mới hỏng; khách mở link sản phẩm mới khi Google trả lời chậm, ảnh bìa video YouTube, dải ảnh nhỏ; HTML vẽ sẵn giống hệt bản `shop.js` vẽ, giá đổi thì mọi chỗ đổi theo, câu nhắc ở biểu mẫu | in `prod OK`, `pc demo OK`, `dt demo OK`, `khach OK`, `seo OK`. Hai dòng "ViewTransition opt-in disabled" là bình thường |
+| `python3 _src/thu/so-seo.py` | Từng trang theo hướng dẫn của Google: tiêu đề, mô tả, địa chỉ chính, H1, ảnh, link, dữ liệu có cấu trúc, ngày trong sitemap. Thêm thư mục web đang chạy (`git worktree add ../web-cu origin/main`, rồi `so-seo.py ../web-cu`) thì in cả chỗ khác nhau | in `SEO OK`. Dòng khác nhau nào cũng phải là thay đổi có chủ ý |
 
 Thử trên Google thật: `_src/quan-ly/thu/ThuThat.gs`, chỉ chạy trên bản sao của bảng tính.

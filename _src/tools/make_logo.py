@@ -61,8 +61,10 @@ def on_bg(im, size, pad=0.0):
 logo = recolor(Image.open(SRC))
 logo.resize((320, 320), Image.LANCZOS).save(os.path.join(OUT, "logo.png"), optimize=True)  # chân trang (nền trong suốt)
 on_bg(logo, 512, 0.04).save(os.path.join(OUT, "logo-512.png"), optimize=True)  # logo cho Google (nền kem)
+logo.resize((320, 320), Image.LANCZOS).save(os.path.join(OUT, "logo.webp"), quality=90, method=6)  # bản nhẹ dùng trên trang
 em = emblem(logo)
-em.resize((96, 96), Image.LANCZOS).save(os.path.join(OUT, "logo-mark.png"), optimize=True)   # menu (hiện 48px)
+em.resize((144, 144), Image.LANCZOS).save(os.path.join(OUT, "logo-mark.webp"), quality=90, method=6)  # menu: 48px, nét cả trên màn hình 3x
+em.resize((96, 96), Image.LANCZOS).save(os.path.join(OUT, "logo-mark.png"), optimize=True)
 em.resize((48, 48), Image.LANCZOS).save(os.path.join(OUT, "favicon-48.png"), optimize=True)
 em.resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "favicon-192.png"), optimize=True)
 on_bg(em, 180, 0.06).save(os.path.join(OUT, "apple-touch-icon.png"), optimize=True)

@@ -1,11 +1,28 @@
 # Website Măng Tre Tứ Quý – Nông Trại Hạnh Phúc
 
-Trang web tĩnh tại https://nongtraihanhphuc.com (GitHub Pages).
-Mã nguồn tạo trang: thư mục `_src` (chạy `python3 _src/build.py <thư mục ra>`).
+Trang web tĩnh tại https://nongtraihanhphuc.com (GitHub Pages, lấy thẳng từ nhánh `main`: gộp vào `main` là web đổi ngay).
+Mọi trang đều do máy dựng từ thư mục `_src`, **không sửa tay** các tệp HTML, `assets/*.js`, `assets/*.css` ở ngoài.
 
-Ảnh: `assets/img/<id>.webp` (1280px) và bản nhỏ `assets/img/640/<id>.webp` (dùng cho srcset trên điện thoại).
-Khi thêm ảnh mới, tạo luôn bản 640px; build tự lấy kích thước ảnh để ghi width/height.
-Trang quản lý sản phẩm: `quan-ly.html` (mã trong `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md`).
+## Dựng lại web
+
+```
+python3 _src/build.py /tmp/web && cp -a /tmp/web/. .
+```
+
+Cần Python 3 (Pillow), Node 22 và Playwright (Chromium): bước cuối `_src/tools/ve_san.js` mở trang bằng trình duyệt để vẽ sẵn sản phẩm vào HTML.
+
+| Muốn đổi | Sửa ở đâu |
+|---|---|
+| Chữ, bài viết, nội dung sản phẩm | `_src/content.py`, các trang ở `_src/build.py` |
+| Giá, sản phẩm | Google Sheet hoặc trang `quan-ly.html`. Khách thấy giá mới ngay. Sau đó chép kết quả link `/exec` (`_src/shop-config.js`) vào `_src/sp_snapshot.json` rồi dựng lại để HTML và Google cũng có giá mới |
+| Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
+| Phông chữ | `_src/tools/cat_phong.py` |
+| Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
+
 Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ liệu nằm trong trình duyệt, không gọi Google, không gửi đơn.
-SEO: dữ liệu có cấu trúc (WebSite, Organization, Article, BreadcrumbList) sinh trong `_src/build.py`;
-khi sửa nội dung lớn, đổi `SITE_UPDATED` để sitemap có `lastmod` đúng.
+
+## SEO
+
+- Ngày cập nhật (sitemap `lastmod`, "Cập nhật" trong bài viết) **tự động theo từng trang**: `_src/ngay.py` so nội dung với `_src/ngay-cap-nhat.json`, chỉ trang có chữ, link hay dữ liệu đổi mới có ngày mới. Dựng thử nhiều lần thì trả lại tệp này (`git checkout _src/ngay-cap-nhat.json`) rồi dựng lần cuối.
+- `san-pham.html` là trang riêng của sản phẩm chính (`SP_TRANG`, `SP_SEO` trong `content.py`). Sản phẩm khác mở ở `sp.html?id=<mã>`, tiêu đề và dữ liệu cho Google do `shop.js` ghi.
+- Trước khi gộp: `python3 _src/thu/so-seo.py` phải in `SEO OK`. Các bài kiểm tra khác ở `_src/thu/README.md`.

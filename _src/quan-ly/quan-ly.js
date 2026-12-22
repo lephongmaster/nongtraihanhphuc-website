@@ -65,7 +65,7 @@
     return c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : v ? ytImg(v) : '<img alt="" src="assets/logo-mark.png">';
   }
   function priceText(p) { return !p.price ? 'Giá liên hệ' : (p.price === p.priceMax || !p.priceMax ? vnd(p.price) : vnd(p.price) + ' – ' + vnd(p.priceMax)) + (p.unit ? ' / ' + p.unit : ''); }
-  function linkOf(p) { return new URL('san-pham.html?id=' + encodeURIComponent(p.id), location.href).href; }
+  function linkOf(p) { return new URL((window.SP_TRANG || {})[p.id] || 'sp.html?id=' + encodeURIComponent(p.id), location.href).href; } // giống productUrl trong shop.js
 
   /* ---------- máy chủ ---------- */
   function api(action, data) {

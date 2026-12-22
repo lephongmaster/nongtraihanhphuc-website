@@ -1,7 +1,7 @@
 /* Cửa hàng online – Nông Trại Hạnh Phúc
  * Sản phẩm lấy từ Google Sheets (qua Google Apps Script), giỏ hàng lưu trên máy khách,
  * đơn hàng gửi về Apps Script để ghi vào Sheets + báo email/Telegram cho chủ vườn.
- * Dùng chung cho 2 trang: dat-hang.html (#shop) và san-pham.html (#product).
+ * Dùng chung cho các trang: dat-hang.html (#shop), san-pham.html và sp.html (#product).
  *
  * Giá kiểu Shopee: mỗi sản phẩm có thể có nhiều PHÂN LOẠI (variants), mỗi loại có
  * giá theo SỐ LƯỢNG (tiers: mua từ X thì đơn giá Y). Chưa chọn thì hiện khoảng giá
@@ -16,6 +16,14 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* Dấu vết của danh sách sản phẩm, để biết danh sách mới tải về có khác cái đang hiện không. Hai máy chủ ghi trường trống mỗi nơi một kiểu
+   * ("", 0, false hoặc không ghi), thứ tự trường cũng có thể khác: những cái đó không tính là khác. */
+  function dauVet(list) {
+    return JSON.stringify(list, function (k, v) {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+      return Object.keys(v).sort().reduce(function (o, i) { if (v[i]) o[i] = v[i]; return o; }, {});
+    });
+  }
   function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + '\u00a0đ'; }
   function unitHtml(p) { return p.unit ? ' <small>/ ' + esc(p.unit) + '</small>' : ''; }
 
@@ -78,6 +86,23 @@
     var m = String(v || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
     return m ? m[1] : '';
   }
+  /* Ảnh có sẵn trên web. window.SP_ANH = {tên ảnh: [ngang, cao, ngang bản 640, ngang bản 960 nếu có]} do build.py ghi:
+   * img/<tên>.webp là bản lớn, img/960/ và img/640/ bản nhỏ hơn, img/240/ cho dải ảnh nhỏ dưới thư viện (tools/anh_nho.py). */
+  function anhWeb(src) {
+    var m = /^assets\/img\/([\w.-]+)\.webp$/.exec(src), k = m && (window.SP_ANH || {})[m[1]];
+    return k ? { ten: m[1], w: k[0], h: k[1], nho: k[2], bo: ['640', '960'].slice(0, k.length - 2).map(function (d, i) { return IMG_BASE + d + '/' + m[1] + '.webp ' + k[i + 2] + 'w, '; }).join('') + esc(src) + ' ' + k[0] + 'w' } : null;
+  }
+  // Ảnh trong khung vuông của thư viện: khai kích thước thật và cho trình duyệt chọn bản vừa đủ nét
+  function lonAttrs(src) {
+    var a = anhWeb(src), r = a && Math.max(1, a.w / a.h);
+    return 'src="' + esc(src) + '"' + (a ? ' width="' + a.w + '" height="' + a.h + '" srcset="' + a.bo + '"' +
+      ' sizes="(max-width: 960px) ' + Math.round(r * 92) + 'vw, ' + Math.round(r * 585) + 'px"' : '');
+  }
+  // Ô ảnh nhỏ: bản 240px là đủ nét, khỏi tải ảnh lớn; thiếu bản nhỏ thì tự lấy ảnh lớn
+  function nhoAttrs(src) {
+    var a = anhWeb(src);
+    return 'width="78" height="78" ' + (a ? 'src="' + IMG_BASE + '240/' + a.ten + '.webp" data-full="' + esc(src) + '"' : 'src="' + esc(src.replace(/(drive\.google\.com\/thumbnail\?.*&sz=w)1200$/, '$1400')) + '"');
+  }
   function linkTokens(p) { return String(p.image || '').split(/[\s,]+/).filter(Boolean); }
   // Ảnh của sản phẩm (bỏ qua link video)
   // Ảnh đại diện soạn sẵn (SP_ANH_CHINH trong content.py) luôn đứng đầu: thẻ sản phẩm, giỏ hàng dùng ảnh này.
@@ -108,22 +133,24 @@
     return out;
   }
   // Ảnh bìa video: ưu tiên ảnh có sẵn trên web (assets/img/<mã>.webp), lỗi thì lấy ảnh của YouTube
-  function posterAttrs(v) { return 'src="' + IMG_BASE + v + '.webp" data-yt="' + v + '"'; }
-  function posterHtml(v, alt, lazy) {
-    return '<img ' + posterAttrs(v) + ' alt="' + esc(alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false">';
-  }
+  function posterAttrs(v, attrs) { return (attrs || lonAttrs)(IMG_BASE + v + '.webp') + ' data-yt="' + v + '"'; }
+  // Ảnh đầu tiên của thư viện tải trước hết (uuTien = true), các ảnh sau tải khi trang đã hiện xong
+  function tai(uuTien) { return uuTien ? ' fetchpriority="high"' : ' loading="lazy"'; }
   /* Không có ảnh trên web: lần lượt thử ảnh của YouTube, cuối cùng là ảnh mặc định của web. Ô ảnh hình vuông phải nét và kín khung, nên:
    * - oardefault, oar2: ảnh dọc 1080x1920 của Shorts. Nhiều Shorts không có oardefault nhưng có oar2.
    * - maxresdefault, hq720: ảnh ngang 1280x720 của video thường, cắt giữa vẫn nét.
    * - hqdefault chỉ là đường cùng: ảnh nhỏ, có dải đen; với Shorts còn bị mờ hai bên.
    * Lưu ý: YouTube KHÔNG báo lỗi khi thiếu ảnh mà trả về ảnh xám 120x90 (có hình nút play) -> phải kiểm tra kích thước ảnh.
    * Trang quản lý (quan-ly.js) thử theo cùng thứ tự này để bản xem trước giống web. */
+  // Bản nhỏ (img/240, img/640) không có thì lấy bản lớn của chính ảnh đó
+  function thuBanLon(im) { if (!im.dataset.full || !/\/img\/\d+\//.test(im.src)) return false; im.src = im.dataset.full; return true; }
   var YT_ANH = ['oardefault', 'oar2', 'maxresdefault', 'hq720', 'hqdefault'];
   function ytFallback(root) {
     root.querySelectorAll('img[data-yt]').forEach(function (im) {
       if (im.dataset.f) return; // đã gắn rồi, gắn lần nữa sẽ bỏ cách ảnh
       im.dataset.f = 0;
       function next() {
+        if (thuBanLon(im)) return;
         var f = +im.dataset.f;
         im.dataset.f = f + 1;
         if (f < YT_ANH.length) im.src = 'https://i.ytimg.com/vi/' + im.getAttribute('data-yt') + '/' + YT_ANH[f] + '.jpg';
@@ -138,19 +165,18 @@
   function galleryHtml(items) {
     var n = items.length;
     var slides = items.map(function (m, i) {
-      var lazy = i > 1;
       if (m.type === 'video') {
         return '<div class="pg-slide is-video" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
-          '<button type="button" class="pg-play" data-vid="' + esc(m.id) + '" aria-label="Phát video">' + posterHtml(m.id, m.alt, lazy) +
+          '<button type="button" class="pg-play" data-vid="' + esc(m.id) + '" aria-label="Phát video"><img ' + posterAttrs(m.id) + ' alt="' + esc(m.alt) + '"' + tai(!i) + ' draggable="false">' +
           '<span class="play big" aria-hidden="true">▶</span><span class="pg-vtag">▶ Video</span></button></div>';
       }
       return '<div class="pg-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' +
-        '<img data-fb' + (i === 0 ? ' id="pd-img"' : '') + ' src="' + esc(m.src) + '" alt="' + esc(m.alt) + '"' + (lazy ? ' loading="lazy"' : '') + ' draggable="false"></div>';
+        '<img data-fb ' + lonAttrs(m.src) + ' alt="' + esc(m.alt) + '"' + tai(!i) + ' draggable="false"></div>';
     }).join('');
     var thumbs = n > 1 ? '<div class="pd-thumbs">' + items.map(function (m, i) {
       var inner = m.type === 'video'
-        ? posterHtml(m.id, '', true) + '<span class="pg-tplay" aria-hidden="true">▶</span>'
-        : '<img data-fb loading="lazy" src="' + esc(m.src) + '" alt="" draggable="false">';
+        ? '<img ' + posterAttrs(m.id, nhoAttrs) + ' alt="" loading="lazy" draggable="false"><span class="pg-tplay" aria-hidden="true">▶</span>'
+        : '<img data-fb ' + nhoAttrs(m.src) + ' alt="" loading="lazy" draggable="false">';
       return '<button type="button" class="' + (i ? '' : 'on') + '" data-i="' + i + '" aria-label="' + (m.type === 'video' ? 'Video' : 'Ảnh ' + (i + 1)) + '">' + inner + '</button>';
     }).join('') + '</div>' : '';
     var dots = n > 1 ? '<div class="pg-dots" aria-hidden="true">' + items.map(function (m, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div>' : '';
@@ -166,6 +192,7 @@
   function setupGallery(root) {
     var stage = root.querySelector('.pg-stage'), track = root.querySelector('.pg-track');
     if (!stage || !track) return;
+    root.xong = true;
     var slides = track.children, n = slides.length, cur = 0, raf = 0, hovering = false, mx = -1, my = -1;
     var count = stage.querySelector('.pg-count b'), dots = root.querySelectorAll('.pg-dots i'), thumbs = root.querySelectorAll('.pd-thumbs button');
     var thumbBox = root.querySelector('.pd-thumbs');
@@ -175,7 +202,7 @@
       var f = sl && sl.querySelector('iframe');
       if (!f) return;
       var v = sl.getAttribute('data-vid');
-      sl.innerHTML = '<button type="button" class="pg-play" data-vid="' + v + '" aria-label="Phát video">' + posterHtml(v, sl.getAttribute('data-alt') || '', false) +
+      sl.innerHTML = '<button type="button" class="pg-play" data-vid="' + v + '" aria-label="Phát video"><img ' + posterAttrs(v) + ' alt="' + esc(sl.getAttribute('data-alt') || '') + '" draggable="false">' +
         '<span class="play big" aria-hidden="true">▶</span><span class="pg-vtag">▶ Video</span></button>';
       ytFallback(sl);
     }
@@ -201,6 +228,21 @@
       track.scrollTo({ left: i * track.clientWidth, behavior: instant ? 'auto' : 'smooth' });
       mark(i);
     }
+    // Ảnh thứ hai trở đi được CSS giữ lại (.pg-slide:not(.nap)) để không giành đường truyền với ảnh đầu. Trang hiện xong thì tải lần lượt
+    // từng ảnh, vuốt tới là đã có; khách chạm vào thư viện sớm hơn thì mở hết ngay.
+    function mo(k) { if (slides[k]) slides[k].classList.add('nap'); }
+    function moHet() { for (var k = 0; k < n; k++) mo(k); }
+    function nap(k) {
+      if (k >= n) return;
+      mo(k);
+      var im = slides[k].querySelector('img[loading]'), tiep = function () { nap(k + 1); };
+      if (!im || im.complete) return tiep();
+      im.addEventListener('load', tiep, { once: true }); im.addEventListener('error', tiep, { once: true });
+      im.loading = 'eager';
+    }
+    function xongTrang() { if ((navigator.connection || {}).saveData) moHet(); else nap(1); } // máy đang tiết kiệm dữ liệu: vuốt gần tới mới tải
+    if (document.readyState === 'complete') xongTrang(); else window.addEventListener('load', xongTrang);
+    ['pointerdown', 'pointerover', 'keydown', 'focusin'].forEach(function (e) { root.addEventListener(e, moHet, { once: true, passive: true }); });
     stage.classList.add('at-start'); if (n < 2) stage.classList.add('at-end');
     track.addEventListener('scroll', function () {
       if (raf) return;
@@ -261,6 +303,7 @@
     });
     function openFull() {
       var i = cur;
+      track.querySelectorAll('img[srcset]').forEach(function (im) { im.sizes = '200vw'; }); // phóng to thì dùng ảnh lớn nhất
       stage.classList.add('full'); document.documentElement.classList.add('pg-lock');
       go(i, true); track.focus({ preventScroll: true });
     }
@@ -271,22 +314,27 @@
       go(i, true);
     }
     stage.querySelector('.pg-close').addEventListener('click', closeFull);
-    window.addEventListener('resize', function () { go(cur, true); });
+    var rong = innerWidth; // điện thoại ẩn hiện thanh địa chỉ cũng báo resize, chỉ canh lại khi bề ngang đổi (xoay máy)
+    window.addEventListener('resize', function () { if (innerWidth !== rong) { rong = innerWidth; go(cur, true); } });
   }
   // Thẻ sản phẩm, giỏ hàng: dùng bản 640px của ảnh trên web cho nhẹ; thiếu bản nhỏ thì tự lấy ảnh gốc
-  function smallImg(src) { return 'src="' + esc(src.replace(/^assets\/img\/(?=[^/]+$)/, 'assets/img/640/')) + '" data-full="' + esc(src) + '"'; }
+  function smallImg(src) {
+    var a = anhWeb(src);
+    return a ? 'src="' + IMG_BASE + '640/' + a.ten + '.webp" data-full="' + esc(src) + '" width="' + a.nho + '" height="' + Math.round(a.nho * a.h / a.w) + '"' : 'src="' + esc(src) + '"';
+  }
   // Ảnh đại diện ở thẻ sản phẩm, giỏ hàng, phần đặt hàng. Sản phẩm chỉ có video thì dùng ảnh bìa của video.
   function coverAttrs(p) {
     var v = linkTokens(p).map(ytId);
-    return !mainImg(p) && v.length && v.every(Boolean) ? posterAttrs(v[0]) : 'data-fb ' + smallImg(imgList(p)[0]);
+    return !mainImg(p) && v.length && v.every(Boolean) ? posterAttrs(v[0], smallImg) : 'data-fb ' + smallImg(imgList(p)[0]);
   }
   function fallbackImgs(root) {
     ytFallback(root);
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
-      im.addEventListener('error', function () { if (im.dataset.full && im.src.indexOf('/img/640/') > 0) { im.src = im.dataset.full; return; } if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
+      im.addEventListener('error', function () { if (thuBanLon(im)) return; if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
     });
   }
-  function productUrl(p) { return 'san-pham.html?id=' + encodeURIComponent(p.id); }
+  // Sản phẩm có trang riêng (window.SP_TRANG) thì link thẳng tới trang đó, đúng địa chỉ Google lưu; còn lại mở ở trang dùng chung sp.html
+  function productUrl(p) { return (window.SP_TRANG || {})[p.id] || 'sp.html?id=' + encodeURIComponent(p.id); }
   function descHtml(t) {
     var out = '', list = [];
     function flush() { if (list.length) { out += '<ul class="pd-bullets">' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; list = []; } }
@@ -360,11 +408,20 @@
     var phoneErr = form.querySelector('.field-err'), hint = form.querySelector('.form-hint'), msg = form.querySelector('.order-msg');
     function nameOk() { return f.name.value.trim().length >= 2; }
     function addrOk() { return f.address.value.trim().length >= 5; }
+    // Nói rõ còn thiếu ô nào, số điện thoại sai chỗ nào
+    function conThieu() {
+      var sdt = f.phone.value.trim(), thieu = [];
+      if (!nameOk()) thieu.push('họ tên');
+      if (!sdt) thieu.push('số điện thoại');
+      if (!addrOk()) thieu.push('địa chỉ nhận hàng');
+      return (sdt ? phoneProblem(sdt) + ' ' : '') + (thieu.length ? 'Còn thiếu ' + thieu.join(', ').replace(/, ([^,]*)$/, ' và $1') + '.' : '');
+    }
     function update() {
       var wait = opts.notReady();
       var ok = !!(API && !wait && nameOk() && !phoneProblem(f.phone.value) && addrOk());
       btn.disabled = !ok;
-      hint.textContent = ok ? '' : (!API ? 'Bà con vui lòng gọi hoặc nhắn Zalo để đặt hàng.' : wait || 'Điền đủ họ tên, số điện thoại đúng và địa chỉ để gửi đơn.');
+      hint.textContent = ok ? '' : (!API ? 'Bà con vui lòng gọi hoặc nhắn Zalo để đặt hàng.' : wait || conThieu());
+      hint.classList.toggle('loi', !ok && !wait && f.phone.classList.contains('bad'));
     }
     function showPhone(force) {
       var p = phoneProblem(f.phone.value), started = f.phone.value.trim() !== '';
@@ -379,7 +436,7 @@
       if (v !== f.phone.value) f.phone.value = v;
       showPhone(false); update();
     });
-    f.phone.addEventListener('blur', function () { showPhone(false); });
+    f.phone.addEventListener('blur', function () { showPhone(false); update(); });
     [f.name, f.address].forEach(function (el) { el.addEventListener('input', update); });
     if (window.VNAddress) window.VNAddress.attach(f.address, update);
 
@@ -464,10 +521,17 @@
       view = { q: '', cat: '', sort: view.sort }; tools.querySelector('input').value = ''; renderProducts();
     });
 
-    function renderProducts() {
-      byId = {};
+    // Danh sách đang hiện trên trang. build.py đã vẽ sẵn bản chụp vào HTML; tải về mà vẫn giống thì giữ nguyên thẻ, không nháy, không mất số lượng khách vừa chọn
+    var dangHien = grid.querySelector('[data-id]') ? dauVet(window.SP_SNAPSHOT) : '';
+    if (dangHien) fallbackImgs(grid);
+    function setProducts(list) {
+      var moi = dauVet(list), giong = moi === dangHien;
+      products = list; dangHien = moi; byId = {};
       products.forEach(function (p) { byId[p.id] = p; });
       Object.keys(cart).forEach(function (k) { if (!lineOk(k)) delete cart[k]; });
+      if (giong) { renderTools(); renderCart(); } else renderProducts();
+    }
+    function renderProducts() {
       if (!products.length) {
         grid.innerHTML = '<p class="shop-note">Hiện chưa có sản phẩm nào được đăng bán. Bà con vui lòng gọi trực tiếp cho nông trại.</p>';
         renderCart(); return;
@@ -570,20 +634,21 @@
       cart = {}; renderCart(); return;
     }
     renderCart();
-    loadProducts(function (list) { products = list; renderProducts(); }, function (why, daCo) {
+    loadProducts(setProducts, function (why, daCo) {
       if (daCo) return;
       grid.innerHTML = '<p class="shop-note">Chưa tải được danh sách sản phẩm. Bạn tải lại trang, hoặc gọi <a href="tel:' + TEL + '">' + PHONE + '</a>.</p>';
     });
   })();
 
-  /* ================= TRANG THÔNG TIN SẢN PHẨM (san-pham.html) ================= */
+  /* ================= TRANG THÔNG TIN SẢN PHẨM (san-pham.html, sp.html) ================= */
   var pd = document.getElementById('product');
   if (pd) (function () {
-    var id = new URLSearchParams(location.search).get('id') || '';
+    var GOC = pd.getAttribute('data-sp') || ''; // san-pham.html là trang riêng của sản phẩm này; sp.html để trống
+    var id = new URLSearchParams(location.search).get('id') || GOC;
     var TEL = pd.getAttribute('data-tel'), PHONE = pd.getAttribute('data-phone');
     var main = pd.querySelector('#pd-main'), rel = document.getElementById('pd-related'), bar = document.getElementById('pd-bar');
     var orderSec = document.getElementById('dat-hang-ngay'), orderForm = document.getElementById('pd-order-form');
-    var shown = false, P = null;
+    var shown = false, P = null, dangHien = '';
     // Lựa chọn hiện tại (dùng chung cho phần đầu trang và phần đặt hàng cuối trang)
     var st = { v: '', q: 1, touched: false };
     var updateForm = function () {};
@@ -662,26 +727,72 @@
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
+    /* sp.html dùng chung cho nhiều sản phẩm nên HTML không ghi sẵn gì: điền tiêu đề, mô tả, địa chỉ chính và dữ liệu có cấu trúc
+     * của đúng sản phẩm đang xem, để Google coi mỗi sản phẩm là một trang riêng. san-pham.html đã có sẵn trong HTML nên không đụng tới. */
+    function theDau(tag, attrs) {
+      var el = document.createElement(tag);
+      Object.keys(attrs).forEach(function (k) { if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); });
+      document.head.appendChild(el);
+    }
+    function ghiDau(p) {
+      document.head.querySelectorAll('[data-sp-dau]').forEach(function (x) { x.remove(); });
+      var g = minMax(p), url = 'https://nongtraihanhphuc.com/' + productUrl(p), ten = 'Nông Trại Hạnh Phúc';
+      var mo = [p.name + '.', (p.desc || '').split('\n')[0], 'Giá ' + rangeText(p).replace(/^Giá /, '') + (g[0] && p.unit ? '/' + p.unit : '') + '.', 'Gọi ' + PHONE + '.'].filter(Boolean).join(' ');
+      document.title = p.name + ' – ' + ten;
+      document.head.querySelector('meta[name=description]').setAttribute('content', mo);
+      theDau('link', { rel: 'canonical', href: url, 'data-sp-dau': '' });
+      if (!g[0]) return; // giá liên hệ: Google không nhận dữ liệu sản phẩm thiếu giá
+      var muc = variantsOf(p).reduce(function (s, v) { return s + v.tiers.length; }, 0);
+      var gia = { priceCurrency: 'VND', availability: 'https://schema.org/' + (p.soldOut ? 'OutOfStock' : 'InStock'), url: url };
+      theDau('script', { type: 'application/ld+json', 'data-sp-dau': '', text: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: String(p.id), description: p.desc || p.name,
+        image: imgList(p).map(function (x) { return new URL(x, location.href).href; }), brand: { '@type': 'Brand', name: ten },
+        offers: Object.assign(g[0] === g[1] ? { '@type': 'Offer', price: g[0] } : { '@type': 'AggregateOffer', lowPrice: g[0], highPrice: g[1], offerCount: muc }, gia) }) });
+    }
+
+    /* san-pham.html: giá và số lượng tối thiểu trong HTML là của lúc dựng web. Chủ web đổi trong trang quản lý thì sửa theo ngay,
+     * để phần mô tả, câu "mua tối thiểu" và dữ liệu cho Google luôn khớp bảng giá đang hiện. */
+    function suaTheoGia(p) {
+      document.querySelectorAll('.pd-extra[data-sp="' + GOC + '"] [data-toi-thieu]').forEach(function (x) { x.textContent = minQty(p).toLocaleString('vi-VN'); });
+      var the = [].filter.call(document.head.querySelectorAll('script[type="application/ld+json"]'), function (s) { return /"@type":"Product"/.test(s.textContent); })[0];
+      var g = minMax(p), o = the && JSON.parse(the.textContent), gia = o && o.offers, con = 'https://schema.org/' + (p.soldOut ? 'OutOfStock' : 'InStock');
+      if (!o || !g[0] || (gia.lowPrice === g[0] && gia.highPrice === g[1] && gia.availability === con)) return;
+      var khoang = function (a, b) { return a.toLocaleString('vi-VN') + '–' + b.toLocaleString('vi-VN') + 'đ'; }, cu = khoang(gia.lowPrice, gia.highPrice), moi = khoang(g[0], g[1]);
+      document.head.querySelectorAll('meta[name=description],meta[property="og:description"]').forEach(function (m) { m.content = m.content.replace(cu, moi); });
+      o.description = o.description.replace(cu, moi);
+      gia.lowPrice = g[0]; gia.highPrice = g[1]; gia.availability = con;
+      gia.offerCount = variantsOf(p).reduce(function (s, v) { return s + v.tiers.length; }, 0) || 1;
+      the.textContent = JSON.stringify(o);
+    }
+
     function render(list, tam) {
       var p = null;
       list.forEach(function (x) { if (String(x.id) === id) p = x; });
-      if (!p && !id && list.length) p = list[0];
       if (!p) {
-        // Sản phẩm mới đăng chưa có trong bản lưu sẵn: giữ khung chờ, đợi danh sách mới rồi mới kết luận là không có
-        if (!shown && !tam) main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
+        // Chưa có trong bản lưu sẵn (sản phẩm mới đăng): giữ khung chờ, đợi danh sách mới rồi mới kết luận là không có.
+        // Đang hiện mà danh sách mới về trống trơn thì coi như Google trục trặc, giữ nguyên trang.
+        if (!tam && (list.length || !shown)) {
+          if (orderSec) orderSec.hidden = true;
+          if (bar) { bar.innerHTML = ''; bar.classList.remove('on'); P = null; }
+          main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
+          if (!GOC) theDau('meta', { name: 'robots', content: 'noindex' }); // trang báo không có thì đừng để Google lưu
+        }
         return;
       }
+      // Danh sách mới tải về giống hệt cái đang hiện: giữ nguyên, không vẽ lại lúc khách đang chọn
+      var moi = dauVet(list);
+      if (moi === dangHien) return;
+      dangHien = moi;
       shown = true; P = p;
       if (st.v && !findVariant(P, st.v)) st.v = '';
       st.q = Math.max(st.q, minQty(P, st.v));
-      if (!document.querySelector('.pd-extra[data-sp="' + String(p.id).replace(/"/g, '') + '"]')) document.title = p.name + ' – Nông Trại Hạnh Phúc'; // SP có nội dung SEO soạn sẵn thì giữ tiêu đề SEO
+      if (GOC) suaTheoGia(p); else ghiDau(p);
       document.body.classList.toggle('pd-other', !/t[ứu] qu[ýy]|tre|m[ăa]ng|gi[ốo]ng/i.test(p.name + ' ' + (p.desc || '')));
       var media = mediaList(p), gsig = JSON.stringify(media);
-      // Dữ liệu mới tải về mà ảnh/video không đổi thì giữ nguyên thư viện (không cắt ngang video đang xem)
+      // Ảnh/video không đổi thì giữ nguyên thư viện: bản vẽ sẵn trong HTML không bị nháy, video đang xem không bị cắt ngang
       var oldGal = main.querySelector('.pd-gallery'), keepGal = oldGal && oldGal.getAttribute('data-sig') === gsig ? oldGal : null;
       var firstLine = (p.desc || '').split('\n')[0];
       main.innerHTML =
-        '<div class="pd-gallery" data-sig="' + esc(gsig) + '">' + galleryHtml(media) + '</div>' +
+        '<div class="pd-gallery" data-sig="' + esc(gsig) + '">' + (keepGal ? '' : galleryHtml(media)) + '</div>' +
         '<div class="pd-info">' +
           '<a class="pd-crumb" href="dat-hang.html">← Cửa hàng</a>' +
           badgeHtml(p) + '<h1>' + esc(p.name) + '</h1>' +
@@ -705,13 +816,13 @@
       if (orderSec) {
         orderSec.hidden = !!p.soldOut;
         orderSec.querySelector('.od-prod').innerHTML =
-          '<div class="od-head"><img ' + coverAttrs(p) + ' alt=""><div><b>' + esc(p.name) + '</b><span>' + rangeHtml(p) + '</span></div></div>' +
+          '<div class="od-head"><img loading="lazy" ' + coverAttrs(p) + ' alt=""><div><b>' + esc(p.name) + '</b><span>' + rangeHtml(p) + '</span></div></div>' +
           '<div class="pd-ctl">' + ctlHtml(false) + '</div><div class="pd-tierbox"></div><div class="pd-pricebox"></div>';
         fallbackImgs(orderSec);
       }
 
       if (keepGal) main.replaceChild(keepGal, main.querySelector('.pd-gallery'));
-      else setupGallery(main.querySelector('.pd-gallery'));
+      if (!keepGal || !keepGal.xong) setupGallery(main.querySelector('.pd-gallery'));
       function goOrder() {
         if (orderSec && orderForm) { orderSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         if (needVariant()) { askVariant(); return; }
