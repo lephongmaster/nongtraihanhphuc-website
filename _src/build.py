@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, sys, json, html, shutil, datetime, subprocess
+import os, re, sys, json, html, shutil, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import *
 import ngay
@@ -244,7 +244,7 @@ def hero_mam():
  <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
  <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
  <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
- <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–&#8288;5&nbsp;kg</span></div>
+ <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
 </div></section>
 """
 
@@ -382,7 +382,7 @@ def build_index():
   <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
   <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
   <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
-  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–&#8288;5&nbsp;kg</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
@@ -454,7 +454,7 @@ def build_index():
   <div class="sec-head reveal"><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
   <div class="steps4">
    <div class="reveal"><span>01</span><h3>Gọi / nhắn Zalo</h3><p>Liên hệ <a href="tel:{PHONE_RAW}">{PHONE}</a> để được tư vấn số lượng và đất trồng.</p></div>
-   <div class="reveal"><span>02</span><h3>Tuyển chọn &amp; ươm</h3><p>Nông trại chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày.</p></div>
+   <div class="reveal"><span>02</span><h3>Tuyển chọn &amp; ươm</h3><p>Nông trại chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày. Mua ít thường có sẵn cây.</p></div>
    <div class="reveal"><span>03</span><h3>Giao khắp cả nước</h3><p>Nhận tại vườn, gửi xe khách, nhà xe hoặc giao tận nơi với đơn lớn.</p></div>
    <div class="reveal"><span>04</span><h3>Hướng dẫn kỹ thuật</h3><p>Hỗ trợ từ lúc trồng, chăm sóc đến thu hoạch và đầu ra.</p></div>
   </div>
@@ -474,7 +474,7 @@ def build_index():
   <details class="reveal"><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
   <details class="reveal"><summary>Đất xấu, đất sỏi, đất cát có trồng được không?</summary><p>Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp; đất đỏ bazan thì càng tốt. Đất phải cao ráo hoặc thoát nước tốt, chỉ chịu ngập ngắn 1–2 ngày.</p></details>
   <details class="reveal"><summary>Có trồng dưới đường điện cao thế được không?</summary><p>Được, nhưng phải giữ cây mẹ cao khoảng 3,5–4 m và theo dõi thường xuyên để đảm bảo an toàn.</p></details>
-  <details class="reveal"><summary>Nông trại có giao giống đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn.</p></details>
+  <details class="reveal"><summary>Nông trại có giao giống đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn. Mua ít thường có sẵn cây, giao trong 3–7 ngày tùy xa gần. Mua nhiều thì nông trại ươm khoảng 45 ngày rồi giao.</p></details>
  </div>
 </section>
 """
@@ -698,7 +698,7 @@ def khung_san_pham(ten, sid, s):
   <div class="stat"><b>6–8</b><span>tháng là có măng (đúng giống, đúng kỹ thuật)</span></div>
   <div class="stat"><b>2–3</b><span>ngày thu hoạch một lần</span></div>
   <div class="stat"><b>10–15</b><span>năm khai thác từ một lần trồng</span></div>
-  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–&#8288;5&nbsp;kg</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
@@ -747,7 +747,7 @@ def khung_san_pham(ten, sid, s):
   <details><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
   <details><summary>Trồng vào mùa nào?</summary><p>Trồng được quanh năm, miễn là có nguồn nước tưới.</p></details>
   <details><summary>Đất xấu có trồng được không?</summary><p>Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp. Đất cần cao ráo hoặc thoát nước tốt.</p></details>
-  <details><summary>Nông trại có giao đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn.</p></details>
+  <details><summary>Nông trại có giao đi xa không?</summary><p>Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn. Mua ít thường có sẵn cây, giao trong 3–7 ngày tùy xa gần. Mua nhiều thì nông trại ươm khoảng 45 ngày rồi giao.</p></details>
   <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem các bài kỹ thuật trồng →</a></div>
  </div>
 </section>
@@ -808,7 +808,6 @@ def build_misc():
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
-    import re
     absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
     s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))
     s += absol(nav(0))
@@ -837,7 +836,7 @@ build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham()
 
 def cache_bust():
     """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""
-    import hashlib, re
+    import hashlib
     ver = {}
     for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "quan-ly.js", "quan-ly.css"):
         ver[f] = hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
@@ -848,6 +847,19 @@ def cache_bust():
                 fp = os.path.join(root, fn); t = open(fp).read()
                 t2 = pat.sub(lambda m: f'{m.group(1)}?v={ver[m.group(2)]}"', t)
                 if t2 != t: open(fp, "w").write(t2)
-cache_bust(); ve_san(); build_sitemap()
+
+KHOANG_SO = re.compile(r"\d[\d.,]*(?:\s?–\s?\d[\d.,]*(?: (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)\b)?|-\d[\d.,]* (?:ngày|tháng|năm|giờ|phút|lần|cm|m|mét|kg|tấn|cây)\b)")
+def giu_so():
+    """Khoảng số và đơn vị ("3–7 ngày", "1–1,5 m") luôn nằm cùng một dòng, không bị tách khi màn hình hẹp.
+    Chữ do shop.js vẽ có giuSo() cùng quy tắc."""
+    for root, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html") or fn == "quan-ly.html": continue
+            fp = os.path.join(root, fn); t = open(fp, encoding="utf-8").read(); k = t.find("<body")
+            if k < 0: continue
+            manh = re.split(r"(<(?:script|style|svg|textarea|select)\b.*?</(?:script|style|svg|textarea|select)>|<[^>]+>)", t[k:], flags=re.S)
+            manh[::2] = [KHOANG_SO.sub(r'<span class="nb">\g<0></span>', x) for x in manh[::2]]  # chỉ sửa chữ, không đụng tới thẻ
+            open(fp, "w", encoding="utf-8").write(t[:k] + "".join(manh))
+cache_bust(); giu_so(); ve_san(); build_sitemap()
 if GIAO_DIEN == "2026": ngay.luu()  # dựng thử giao diện khác thì không ghi ngày
 print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")
