@@ -7,7 +7,7 @@
  *   GET  <link /exec>   -> danh sách sản phẩm đang hiện (công khai, cho website)
  *   POST <link /exec>   -> các thao tác quản lý, phải đăng nhập bằng mã gửi qua Telegram / email
  *
- * Cài đặt: xem HUONG-DAN-CAI-DAT.md. Thuộc tính tập lệnh cần có: SHEET_ID.
+ * Cài đặt: xem HUONG-DAN-CAI-DAT.md. Thuộc tính tập lệnh cần có: SHEET_ID. Quyền cần xin nằm trong appsscript.json.
  *
  * Trang SanPham: giữ nguyên cột A–G (dự án cửa hàng đọc 7 cột này), thông tin mới ghi từ cột H trở đi.
  */
@@ -255,7 +255,7 @@ function ghiBangGia_(id, moi) {
   if (ra.length) sh.getRange(2, 1, ra.length, BG_COT).setValues(ra);
 }
 
-/* ---------------- Ảnh: lưu vào Google Drive ---------------- */
+/* ---------------- Ảnh: lưu vào Google Drive. Chỉ xin quyền với tệp do chính phần này tạo (drive.file) ---------------- */
 function luuAnh_(d) {
   var loai = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' }[d.type];
   if (!loai) bao_('Chỉ nhận ảnh JPG, PNG hoặc WebP.');
@@ -264,17 +264,18 @@ function luuAnh_(d) {
   var hex = b.slice(0, 12).map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('');
   if (!/^(ffd8ff|89504e47|52494646.{8}57454250)/.test(hex)) bao_('Tệp này không phải ảnh.');
   var ten = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd-HHmmss') + '-' + Utilities.getUuid().slice(0, 6) + '.' + loai;
-  var f = thuMuc_().createFile(Utilities.newBlob(b, d.type, ten));
-  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://drive.google.com/thumbnail?id=' + f.getId() + '&sz=w1200';
+  var f = Drive.Files.create({ name: ten, parents: [thuMuc_()] }, Utilities.newBlob(b, d.type, ten), { fields: 'id' });
+  Drive.Permissions.create({ type: 'anyone', role: 'reader' }, f.id);
+  return 'https://drive.google.com/thumbnail?id=' + f.id + '&sz=w1200';
 }
 
+/** Mã thư mục ảnh; tạo mới nếu chưa có hoặc đã bị bỏ vào thùng rác. */
 function thuMuc_() {
   var id = props_().getProperty('FOLDER_ID');
-  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  var f = DriveApp.createFolder(THU_MUC_ANH);
-  props_().setProperty('FOLDER_ID', f.getId());
-  return f;
+  if (id) { try { if (!Drive.Files.get(id, { fields: 'trashed' }).trashed) return id; } catch (e) {} }
+  id = Drive.Files.create({ name: THU_MUC_ANH, mimeType: 'application/vnd.google-apps.folder' }, null, { fields: 'id' }).id;
+  props_().setProperty('FOLDER_ID', id);
+  return id;
 }
 
 /* ---------------- Đơn hàng ---------------- */
