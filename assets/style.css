@@ -5,7 +5,7 @@
 @font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(fonts/be-vietnam-pro-600.woff2) format("woff2")}
 @font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(fonts/be-vietnam-pro-700.woff2) format("woff2")}
 @font-face{font-family:"Be Vietnam Pro";font-weight:800;font-display:swap;src:url(fonts/be-vietnam-pro-800.woff2) format("woff2")}
-.nb{white-space:nowrap}
+.nb{all:unset!important;white-space:nowrap!important}/* chỉ giữ khoảng số trên một dòng; chữ phải giống hệt chữ quanh nó, không dính kiểu "... span" nào */
 :root{
  --g900:#0b2417;--g800:#113a24;--g700:#175733;--g600:#1b7040;--g400:#4fbf6b;--lime:#a8e65c;
  --gold:#f0c44c;--cream:#f5f7f1;--sand:#e9eee2;--ink:#15211a;--muted:#54625a;--line:#dde4d8;
