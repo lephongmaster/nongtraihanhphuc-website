@@ -1,20 +1,16 @@
 (function(){
-  var nav=document.querySelector('.nav');
-  var hasHero=!!document.querySelector('.hero');
-  function onScroll(){ if(!hasHero || window.scrollY>40) nav.classList.add('solid'); else nav.classList.remove('solid'); }
-  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
-  document.querySelectorAll('.menu a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('open')})});
+  // Bản xem thử (không phải tên miền thật): máy chủ xem thử không tự mở index.html của thư mục, nên nối thêm vào link
+  if(!/(^|\.)nongtraihanhphuc\.com$/.test(location.hostname)){
+    document.querySelectorAll('a[href]').forEach(function(a){ var h=a.getAttribute('href'); if(!/^(https?:|tel:|#)/.test(h)) a.setAttribute('href',h.replace(/(^|\/)(?=$|#)/,'$1index.html')); });
+    var note=document.createElement('p'); note.className='demo-note'; note.textContent='Bản xem thử. Đơn đặt ở đây không gửi đi.'; document.body.appendChild(note);
+  }
+  // số món trong giỏ hàng trên menu
+  try{ var c=JSON.parse(localStorage.getItem('nthp_cart_v1'))||{}, n=Object.keys(c).reduce(function(t,k){return t+c[k]},0);
+    document.querySelectorAll('[data-cart-n]').forEach(function(e){e.textContent=n;e.hidden=!n}); }catch(e){}
 
   // reveal on scroll
-  var io=('IntersectionObserver' in window)? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}) : null;
+  var io=(!matchMedia('(prefers-reduced-motion:reduce)').matches && 'IntersectionObserver' in window)? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}) : null;
   document.querySelectorAll('.reveal').forEach(function(el,i){ el.style.transitionDelay=((i%4)*80)+'ms'; if(io) io.observe(el); else el.classList.add('in'); });
-
-  // count up
-  document.querySelectorAll('[data-count]').forEach(function(el){
-    var n=+el.dataset.count, done=false;
-    var ob=new IntersectionObserver(function(es){ if(es[0].isIntersecting && !done){ done=true; var t0=performance.now(); (function step(t){ var p=Math.min(1,(t-t0)/1200); el.textContent=Math.round(n*p); if(p<1) requestAnimationFrame(step); })(t0); } });
-    ob.observe(el);
-  });
 
   // inline youtube
   document.querySelectorAll('.yt[data-vid]').forEach(function(el){
@@ -36,6 +32,10 @@
     el.addEventListener('click',function(){open(el)});
     el.addEventListener('keydown',function(e){ if(e.key==='Enter') open(el); });
   });
+
+  // link tới một nhóm bài, ví dụ kien-thuc/#cham-soc
+  function pick(){ var h=location.hash.slice(1), b=h&&document.querySelector('.filters [data-slug="'+(window.CSS?CSS.escape(h):h)+'"]'); if(b){ b.click(); scrollTo(0,0); } }
+  window.addEventListener('hashchange',pick); setTimeout(pick,0);
 
   // filters (gallery)
   document.querySelectorAll('.filters').forEach(function(f){

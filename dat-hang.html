@@ -26,32 +26,46 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=b2e9f97e">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=a3359488">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<a class="skip" href="#noi-dung">Tới nội dung chính</a>
 <header class="nav" id="top">
- <div class="wrap nav-in">
-  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
-  <nav class="menu" id="menu" aria-label="Menu chính">
+ <div class="nav-in">
+  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="44" height="44"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" aria-label="Menu chính">
    <a href="./#gioi-thieu">Giống Tứ Quý</a>
    <a href="kien-thuc/">Kỹ thuật</a>
    <a href="thu-vien.html">Vườn bà con</a>
-   <a href="dat-hang.html" class="active">Đặt mua</a>
-   <a class="btn btn-sm" href="tel:0979978394">📞 0979.978.394</a>
+   <a href="dat-hang.html" class="active" aria-current="page">Đặt mua<b class="cart-n" data-cart-n hidden></b></a>
   </nav>
-  <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <a class="btn btn-sm nav-tel" href="tel:0979978394" aria-label="Gọi 0979.978.394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>0979.978.394</span></a>
  </div>
 </header>
-<section class="page-hero"><div class="wrap"><p class="eyebrow">Cửa hàng</p><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
+<nav class="tabbar" aria-label="Menu nhanh">
+ <a href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></a>
+ <a href="kien-thuc/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.5-.2 6.5.3 8.5 1.7 2-1.4 5-1.9 8.5-1.7V4.7C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg><span>Kỹ thuật</span></a>
+ <a href="dat-hang.html" class="active" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M3 4h2.5l2.3 11.5h10.4L20.5 8H6.4"/></svg><span>Đặt mua</span><b class="cart-n" data-cart-n hidden></b></a>
+ <a href="thu-vien.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.7" cy="9.7" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3.5-3.5 4.5 4"/></svg><span>Vườn</span></a>
+ <a href="tel:0979978394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>Gọi</span></a>
+</nav>
+<div id="noi-dung"></div>
+<section class="page-hero"><div class="wrap"><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="0979978394" data-phone="0979.978.394" data-img-base="assets/img/">
  <div class="shop-main">
   <h2 class="shop-h">Sản phẩm</h2>
+  <div class="sp-tools" id="sp-tools" hidden>
+   <label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"></label>
+   <select aria-label="Sắp xếp"><option value="">Mặc định</option><option value="up">Giá thấp đến cao</option><option value="down">Giá cao đến thấp</option></select>
+   <div class="cats" role="group" aria-label="Danh mục"></div>
+  </div>
   <div class="pgrid" id="sp-grid"><div class="pcard sk"></div><div class="pcard sk"></div></div>
  </div>
  <aside class="shop-side" id="gio-hang">
   <div class="cart">
-   <h2 class="shop-h">🛒 Giỏ hàng</h2>
+   <h2 class="shop-h">Giỏ hàng</h2>
    <div id="cart-items"><p class="empty">Giỏ hàng trống. Chọn sản phẩm và bấm “Thêm vào giỏ”.</p></div>
    <p class="cart-total" id="cart-total"></p>
    <form id="order-form" class="order-form" novalidate>
@@ -70,10 +84,11 @@
  </aside>
 </div></section>
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
-<script src="assets/shop-config.js?v=302b8eab"></script>
+<script src="assets/shop-config.js?v=8fcf66b0"></script>
 <script src="assets/addr.js?v=5e6e6cd4"></script>
 <script>window.SP_MEDIA={"TQ01": {"images": [["giong-tre-tu-quy-cay-giong-co-bau", "Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"], ["thu-hoach-mang-tre-tu-quy", "Thu hoạch xe măng tre Tứ Quý tươi tại vườn Nông Trại Hạnh Phúc"], ["giao-cay-giong-tre-tu-quy-toan-quoc", "Bốc cây giống tre Tứ Quý lên xe tải giao đi toàn quốc"], ["mang-tre-tu-quy-moc-quanh-goc", "Măng tre Tứ Quý mọc quanh gốc khi trồng đúng kỹ thuật"], ["bui-tre-tu-quy-ra-nhieu-mang", "Bụi tre Tứ Quý ra nhiều măng, năng suất cao, ít tốn công chăm sóc"]], "main": ["mang-tre-tu-quy-giong-chuan-nong-trai-hanh-phuc", "Bụi tre Tứ Quý giống chuẩn ra nhiều măng quanh gốc tại vườn Nông Trại Hạnh Phúc"], "videos": [["xKRsfC1aQUk", "Video: 1.500 cây giống tre Tứ Quý sẵn sàng lên đường giao cho bà con"], ["th1qjBR4sPw", "Video: cây giống tre Tứ Quý tại Nông Trại Hạnh Phúc"]]}};window.SP_SNAPSHOT=[{"id":"TQ01","name":"Cây giống tre Tứ Quý (đã ươm khoảng 45 ngày)","price":35000,"priceMax":72000,"variants":[{"name":"Cây giống","tiers":[{"min":5,"price":72000},{"min":10,"price":62000},{"min":20,"price":61000},{"min":50,"price":55000},{"min":100,"price":50000},{"min":2000,"price":40000},{"min":10000,"price":35000}]}],"unit":"cây","desc":"Cây giống cái đúng tuổi, tuyển chọn tại vườn. Có măng sau 6–8 tháng nếu trồng đúng kỹ thuật. Giao khắp cả nước.","image":"spare_dUtX"}];</script>
-<script src="assets/shop.js?v=fa6aec79"></script>
+<script src="assets/demo.js?v=1e2641f4"></script>
+<script src="assets/shop.js?v=99328141"></script>
 <footer class="foot">
  <div class="wrap foot-grid">
   <div>
@@ -96,8 +111,8 @@
 <div class="fab-stack" aria-label="Liên hệ nhanh">
  <a class="fab fab-msg" href="https://m.me/NongTraiHanhPhucVietNam" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="fab-ic msg-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Messenger</span></a>
  <a class="fab fab-zalo" href="https://zalo.me/0979978394" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
- <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><span class="fab-ic" aria-hidden="true">📞</span><span class="fab-lbl">Gọi 0979.978.394</span></a>
+ <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><svg class="fab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span class="fab-lbl">Gọi 0979.978.394</span></a>
 </div>
 <div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
-<script src="assets/app.js?v=b31a530a"></script>
+<script src="assets/app.js?v=1771f622"></script>
 </body></html>

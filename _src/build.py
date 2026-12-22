@@ -9,6 +9,12 @@ if os.path.exists(OUT):
 os.makedirs(OUT + "/kien-thuc", exist_ok=True)
 os.makedirs(OUT + "/assets", exist_ok=True)
 
+# Giao diện: "2026" (bản 1, menu nổi), "golden-gate" (bản 2, kiểu macOS Golden Gate) hoặc "mam" (bản 3, mảng màu lớn, hình mầm măng). Đổi ở đây hoặc đặt biến môi trường GIAO_DIEN.
+GIAO_DIEN = os.environ.get("GIAO_DIEN", "2026")
+GG = GIAO_DIEN == "golden-gate"
+MAM = GIAO_DIEN == "mam"
+PHONG = "Archivo:wdth,wght@62..125,400..900" if MAM else "Be+Vietnam+Pro:wght@400;500;600;700;800"
+
 DEPTH = [0]
 def thumb(vid, short=False, hi=True):
     return "../" * DEPTH[0] + f"assets/img/{vid}.webp"
@@ -16,6 +22,24 @@ def abs_img(vid):
     return f"https://{DOMAIN}/assets/img/{vid}.webp"
 
 E = html.escape
+# Biểu tượng nét mảnh (SVG nhúng thẳng, không tải thêm file)
+ICONS = {
+ "home": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+ "book": '<path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.5-.2 6.5.3 8.5 1.7 2-1.4 5-1.9 8.5-1.7V4.7C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>',
+ "cart": '<circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M3 4h2.5l2.3 11.5h10.4L20.5 8H6.4"/>',
+ "image": '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.7" cy="9.7" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3.5-3.5 4.5 4"/>',
+ "phone": '<path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/>',
+ "arrow": '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+ "sprout": '<path d="M12 21v-9"/><path d="M12 13c0-4-3-6.5-8-6.5 0 4.5 3 6.5 8 6.5z"/><path d="M12 10.5c0-4 3-7 8-7 0 5-3 7-8 7z"/>',
+ "leaf": '<path d="M4.5 19.5C4 10 9 4 20 4c0 11-6 16-14 14.5"/><path d="M4.5 19.5C7 14.5 10 11.5 14 9.5"/>',
+ "tree": '<path d="M9 21V3"/><path d="M15 21V3"/><path d="M7.5 8h3M7.5 14h3M13.5 6h3M13.5 11h3M13.5 17h3"/>',
+ "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
+ "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>',
+ "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+}
+def ic(name, cls="ic"):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+
 CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "Đặt giống"]
 
 SITE_NAME = "Nông Trại Hạnh Phúc"
@@ -95,37 +119,151 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, prelo
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f3d24">
+<meta name="theme-color" content="{"#f6f7f5" if GG else "#ffcb1f" if MAM else "#0f3d24"}">
 <link rel="icon" href="{p}assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="{p}assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
 {pre}{lds}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family={PHONG}&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}assets/style.css">
+<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
 </head>
 <body>
 """
 
-def nav(depth=0, active=""):
+def nav_gg(depth, active):
+    """Bản Golden Gate: thanh bên sát mép (icon có màu), thanh công cụ kính ở trên; điện thoại dùng thanh tab dưới."""
     p = "../" * depth
+    home = p or "./"
+    badge = '<b class="cart-n" data-cart-n hidden></b>'
+    cur = lambda k: ' aria-current="page"' if k == active else ""
+    def it(href, icon, color, label, key="", extra="", attr=""):
+        return f'<a href="{href}" class="c-{color}"{cur(key) if key else ""}{attr}>{ic(icon)}<span>{label}</span>{extra}</a>'
+    subs = "".join(f'<a class="sub" href="{p}kien-thuc/#{slug(c)}">{E(c)}</a>' for c in CATS) if active == "kt" else ""
+    title = {"gt": "Trang chủ", "kt": "Kỹ thuật", "tv": "Vườn bà con", "dh": "Đặt mua"}.get(active, SITE_NAME)
+    ext = ' target="_blank" rel="noopener"'
+    return f"""<a class="skip" href="#noi-dung">Tới nội dung chính</a>
+<aside class="side">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="40" height="40"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+ <nav aria-label="Menu chính">
+  {it(home, "home", "blue", "Trang chủ", "gt")}
+  {it(home + '#gioi-thieu', "sprout", "green", "Giống Tứ Quý")}
+  {it(p + "kien-thuc/", "book", "orange", "Kỹ thuật", "kt")}{subs}
+  {it(p + "thu-vien.html", "image", "purple", "Vườn bà con", "tv")}
+  {it(p + "dat-hang.html", "cart", "red", "Đặt mua", "dh", badge)}
+ </nav>
+ <p class="side-h">Liên hệ</p>
+ <nav aria-label="Liên hệ">
+  {it("tel:" + PHONE_RAW, "phone", "green", PHONE)}
+  <a href="{ZALO}"{ext}><span class="ic zalo-ic" aria-hidden="true"></span><span>Nhắn Zalo</span></a>
+  <a href="{MESSENGER}"{ext}><span class="ic msg-ic" aria-hidden="true"></span><span>Nhắn Messenger</span></a>
+ </nav>
+</aside>
+<header class="tb" id="top">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="36" height="36"></a>
+ <p>{title}</p>
+ <a class="btn btn-sm" href="tel:{PHONE_RAW}">{ic('phone')}<span>{PHONE}</span></a>
+</header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ {it(home, 'home', 'blue', 'Trang chủ', 'gt')}
+ {it(p + 'kien-thuc/', 'book', 'orange', 'Kỹ thuật', 'kt')}
+ {it(p + 'dat-hang.html', 'cart', 'red', 'Đặt mua', 'dh', badge)}
+ {it(p + 'thu-vien.html', 'image', 'purple', 'Vườn', 'tv')}
+ {it('tel:' + PHONE_RAW, 'phone', 'green', 'Gọi')}
+</nav>
+<div id="noi-dung"></div>
+"""
+
+def nav_mam(depth, active):
+    """Bản Mầm: thanh menu là một mảng màu liền trang; điện thoại có thanh dưới với nút Đặt mua hình mầm măng ở giữa."""
+    p = "../" * depth
+    home = p or "./"
+    badge = '<b class="cart-n" data-cart-n hidden></b>'
+    cur = lambda k: ' aria-current="page"' if k == active else ""
+    return f"""<a class="skip" href="#noi-dung">Tới nội dung chính</a>
+<header class="hd" id="top" data-p="{active}">
+ <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+ <nav aria-label="Menu chính">
+  <a href="{home}#gioi-thieu">Giống Tứ Quý</a>
+  <a href="{p}kien-thuc/"{cur("kt")}>Kỹ thuật</a>
+  <a href="{p}thu-vien.html"{cur("tv")}>Vườn bà con</a>
+ </nav>
+ <a class="hd-tel" href="tel:{PHONE_RAW}">{ic('phone')}<span>{PHONE}</span></a>
+ <a class="hd-buy" href="{p}dat-hang.html"{cur("dh")}>Đặt mua{badge}</a>
+</header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ <a href="{home}"{cur("gt")}>{ic('home')}<span>Trang chủ</span></a>
+ <a href="{p}kien-thuc/"{cur("kt")}>{ic('book')}<span>Kỹ thuật</span></a>
+ <a class="tb-buy" href="{p}dat-hang.html"{cur("dh")}><i>{ic('cart')}</i><span>Đặt mua</span>{badge}</a>
+ <a href="{p}thu-vien.html"{cur("tv")}>{ic('image')}<span>Vườn</span></a>
+ <a href="tel:{PHONE_RAW}">{ic('phone')}<span>Gọi</span></a>
+</nav>
+<div id="noi-dung"></div>
+"""
+
+def hero_mam():
+    """Đầu trang chủ bản Mầm: chữ lớn trên nền vàng, năm tấm ảnh hình mầm măng mọc lên từ mép dưới."""
+    anh = ["mang-tre-tu-quy-moc-quanh-goc", "giong-tre-tu-quy-cay-giong-co-bau", "spare_dUtX", "thu-hoach-mang-tre-tu-quy", "nAPSd0mxLts"]
+    mam = "".join(f'<li><img {img_attrs(a, "(max-width: 760px) 34vw, 20vw")} alt=""{" fetchpriority=\"high\"" if i == 1 else ""}></li>' for i, a in enumerate(anh))
+    return f"""
+<section class="hero-m">
+ <div class="hm-t">
+  <h1><span>Măng Tre Tứ Quý</span> xanh bốn mùa, thu hoạch quanh năm</h1>
+  <div>
+   <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+   <div class="hero-cta"><a class="btn" href="dat-hang.html">Đặt mua cây giống {ic('arrow')}</a><a class="btn glass" href="kien-thuc/">Xem kỹ thuật trồng</a></div>
+  </div>
+ </div>
+ <ul class="hm-mam" aria-hidden="true">{mam}</ul>
+</section>
+<section class="so-m" id="so-lieu"><div class="wrap stats-grid">
+ <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
+ <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
+ <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
+ <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
+</div></section>
+"""
+
+def slug(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
+    return "".join(c for c in t if not unicodedata.combining(c)).replace(" ", "-")
+
+def nav(depth=0, active=""):
+    if GG: return nav_gg(depth, active)
+    if MAM: return nav_mam(depth, active)
+    p = "../" * depth
+    home = p or "./"
     def a(href, label, key):
-        cls = ' class="active"' if key == active else ""
+        cls = ' class="active" aria-current="page"' if key == active else ""
         return f'<a href="{p}{href}"{cls}>{label}</a>'
-    return f"""<header class="nav" id="top">
- <div class="wrap nav-in">
-  <a class="logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
-  <nav class="menu" id="menu" aria-label="Menu chính">
+    def tab(href, icon, label, key, extra=""):
+        cls = ' class="active" aria-current="page"' if key == active else ""
+        return f'<a href="{href}"{cls}>{ic(icon)}<span>{label}</span>{extra}</a>'
+    badge = '<b class="cart-n" data-cart-n hidden></b>'
+    return f"""<a class="skip" href="#noi-dung">Tới nội dung chính</a>
+<header class="nav" id="top">
+ <div class="nav-in">
+  <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.png" alt="" width="44" height="44"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" aria-label="Menu chính">
    {a(('' if p else './') + '#gioi-thieu','Giống Tứ Quý','gt')}
    {a('kien-thuc/','Kỹ thuật','kt')}
    {a('thu-vien.html','Vườn bà con','tv')}
-   {a('dat-hang.html','Đặt mua','dh')}
-   <a class="btn btn-sm" href="tel:{PHONE_RAW}">📞 {PHONE}</a>
+   <a href="{p}dat-hang.html"{' class="active" aria-current="page"' if active == 'dh' else ''}>Đặt mua{badge}</a>
   </nav>
-  <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <a class="btn btn-sm nav-tel" href="tel:{PHONE_RAW}" aria-label="Gọi {PHONE}">{ic('phone')}<span>{PHONE}</span></a>
  </div>
 </header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ {tab(home, 'home', 'Trang chủ', 'gt')}
+ {tab(p + 'kien-thuc/', 'book', 'Kỹ thuật', 'kt')}
+ {tab(p + 'dat-hang.html', 'cart', 'Đặt mua', 'dh', badge)}
+ {tab(p + 'thu-vien.html', 'image', 'Vườn', 'tv')}
+ {tab('tel:' + PHONE_RAW, 'phone', 'Gọi', 'goi')}
+</nav>
+<div id="noi-dung"></div>
 """
 
 def footer(depth=0):
@@ -152,7 +290,7 @@ def footer(depth=0):
 <div class="fab-stack" aria-label="Liên hệ nhanh">
  <a class="fab fab-msg" href="{MESSENGER}" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="fab-ic msg-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Messenger</span></a>
  <a class="fab fab-zalo" href="{ZALO}" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
- <a class="fab fab-tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện {PHONE}"><span class="fab-ic" aria-hidden="true">📞</span><span class="fab-lbl">Gọi {PHONE}</span></a>
+ <a class="fab fab-tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện {PHONE}">{ic("phone", "fab-ic")}<span class="fab-lbl">Gọi {PHONE}</span></a>
 </div>
 <div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
 <script src="{p}assets/app.js"></script>
@@ -194,57 +332,51 @@ def build_index():
                "url": SITE_URL, "inLanguage": "vi", "publisher": {"@id": ORG_ID}}
     s = head("Măng Tre Tứ Quý – Cây giống tre lấy măng quanh năm | Nông Trại Hạnh Phúc",
              "Cây giống tre Tứ Quý lấy măng quanh năm: có măng sau 6–8 tháng, khai thác 10–15 năm. Kỹ thuật trồng, chăm sóc từ kênh YouTube Nông Trại Hạnh Phúc. Đặt giống: 0979.978.394.", "",
-             ld=[site_ld, org_ld()], preload="spare_dUtX")
+             ld=[site_ld, org_ld()])
     s += nav(0, "gt")
     s += f"""
 <section class="hero">
- <div class="hero-bg" style="background-image:url('{thumb("spare_dUtX")}')"></div>
- <div class="hero-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
- <div class="wrap hero-in">
-  <p class="eyebrow">🎋 Nông Trại Hạnh Phúc</p>
-  <h1>Măng Tre <em>Tứ Quý</em><br>xanh bốn mùa, thu hoạch quanh năm</h1>
-  <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
-  <div class="hero-cta">
-   <a class="btn" href="dat-hang.html">🛒 Đặt mua cây giống</a>
-   <a class="btn ghost" href="kien-thuc/">Xem kỹ thuật trồng</a>
+ <div class="hero-card">
+  <img class="hero-img" {img_attrs('spare_dUtX', '100vw')} alt="" fetchpriority="high">
+  <div class="hero-in">
+   <p class="eyebrow">Giống tre lấy măng</p>
+   <h1>Măng Tre Tứ Quý xanh bốn mùa, thu hoạch quanh năm</h1>
+   <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+   <div class="hero-cta">
+    <a class="btn" href="dat-hang.html">Đặt mua cây giống {ic('arrow')}</a>
+    <a class="btn glass" href="kien-thuc/">Xem kỹ thuật trồng</a>
+   </div>
   </div>
  </div>
- <a class="scroll-hint" href="#so-lieu" aria-label="Cuộn xuống">⌄</a>
-</section>
-
-<section class="stats" id="so-lieu">
- <div class="wrap stats-grid">
-  <div class="stat reveal"><b data-count="6">6</b><b>–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
-  <div class="stat reveal"><b data-count="2">2</b><b>–3</b><span>ngày thu hoạch<br>một lần</span></div>
-  <div class="stat reveal"><b data-count="10">10</b><b>–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
-  <div class="stat reveal"><b data-count="2">2</b><b>–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+ <div class="stats-grid hero-stats" id="so-lieu">
+  <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
+  <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
+  <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
 <section class="sec" id="gioi-thieu">
- <div class="wrap split">
-  <div class="split-media reveal">
-   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" decoding="async" {img_attrs('UnQhKOxYu-I', "(max-width: 900px) 100vw, 560px")} alt="Video: cách phân biệt tre Tứ Quý chuẩn giống"><span class="play big">▶</span></div>
+ <div class="wrap bento">
+  <div class="tile t-video reveal">
+   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" decoding="async" {img_attrs('UnQhKOxYu-I', "(max-width: 900px) 100vw, 680px")} alt="Video: cách phân biệt tre Tứ Quý chuẩn giống"><span class="play big">▶</span></div>
    <p class="cap">Video: Cách phân biệt tre Tứ Quý</p>
   </div>
-  <div class="reveal">
-   <p class="eyebrow">Giới thiệu giống</p>
-   <h2>Vì sao gọi là tre <em>“Tứ Quý”</em>?</h2>
+  <div class="tile t-intro reveal">
+   <h2>Vì sao gọi là tre “Tứ Quý”?</h2>
    <p>Vì giống tre này <strong>cho măng đều và nhiều quanh năm</strong>, không chờ mùa. Chỉ cần đủ nước, đủ dinh dưỡng và chăm sóc đúng kỹ thuật, cứ 2–3 ngày bà con lại có một lứa măng, nguồn thu đều đặn.</p>
-   <ul class="checks">
-    <li><b>Măng ngon:</b> trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</li>
-    <li><b>Lá to:</b> dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</li>
-    <li><b>Thân đặc ruột, mọc thẳng,</b> có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</li>
-    <li><b>Dễ trồng:</b> thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</li>
-    <li><b>Ít tốn công:</b> ít dùng phân hóa học và thuốc bảo vệ thực vật, cho măng tươi sạch.</li>
-   </ul>
   </div>
+  <div class="tile t-photo reveal"><img loading="lazy" decoding="async" {img_attrs('rIlSxRzvY7k', "(max-width: 900px) 100vw, 460px")} alt="Măng tre Tứ Quý vừa thu hoạch"><p><b>Măng ngon</b>Trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</p></div>
+  <div class="tile t-f reveal">{ic('leaf')}<h3>Lá to</h3><p>Dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</p></div>
+  <div class="tile t-f reveal">{ic('tree')}<h3>Thân đặc ruột, mọc thẳng</h3><p>Có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</p></div>
+  <div class="tile t-f reveal">{ic('sprout')}<h3>Dễ trồng</h3><p>Thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</p></div>
+  <div class="tile t-f reveal">{ic('sun')}<h3>Ít tốn công</h3><p>Ít dùng phân hóa học và thuốc bảo vệ thực vật, cho măng tươi sạch.</p></div>
  </div>
 </section>
 
 <section class="sec alt">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Hành trình một vườn tre</p><h2>Từ cây giống đến mùa măng bội thu</h2></div>
+  <div class="sec-head reveal"><h2>Từ cây giống đến mùa măng bội thu</h2></div>
   <ol class="timeline">
    <li class="reveal"><span class="tl-dot">1</span><div><h3>Đặt giống, chuẩn bị đất</h3><p>Nông trại tuyển chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày. Bà con múc hố sẵn: sâu 50–60 cm, rộng 60–70 cm, cách nhau 3 m × 3 m.</p></div></li>
    <li class="reveal"><span class="tl-dot">2</span><div><h3>Trồng và giữ ẩm</h3><p>Đặt cây nằm nghiêng, lấp đất vừa đủ, phủ rơm, tưới 5 ngày liên tục. Trồng mùa nào cũng được nếu có nước tưới.</p></div></li>
@@ -257,7 +389,7 @@ def build_index():
 
 <section class="sec" id="kien-thuc">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Chia sẻ kỹ thuật</p><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
+  <div class="sec-head reveal"><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
   <div class="agrid">{''.join(card_article(a) for a in featured)}</div>
   <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem tất cả {len(ARTICLES)} bài kỹ thuật →</a></div>
  </div>
@@ -265,7 +397,7 @@ def build_index():
 
 <section class="sec dark" id="vuon-ba-con">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
+  <div class="sec-head reveal"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
   {gallery_filters()}
   <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
   <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY)} video) →</a></div>
@@ -275,7 +407,6 @@ def build_index():
 <section class="sec">
  <div class="wrap split rev">
   <div class="reveal">
-   <p class="eyebrow">Cẩn thận mua nhầm giống</p>
    <h2>Chọn sai giống, mất trắng 1–2 năm</h2>
    <p>Giống đực hoặc giống yếu chỉ ra cành lá, chờ 1,5–2 năm vẫn không có măng. Có nơi còn bán giống Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”.</p>
    <div class="warn"><b>⚠ Cảnh báo giả mạo:</b> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn, giống già yếu, giống đực. Bà con chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a>.</div>
@@ -290,7 +421,7 @@ def build_index():
 
 <section class="sec alt" id="dat-giong">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Đặt giống</p><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
+  <div class="sec-head reveal"><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
   <div class="steps4">
    <div class="reveal"><span>01</span><h3>Gọi / nhắn Zalo</h3><p>Liên hệ <a href="tel:{PHONE_RAW}">{PHONE}</a> để được tư vấn số lượng và đất trồng.</p></div>
    <div class="reveal"><span>02</span><h3>Tuyển chọn &amp; ươm</h3><p>Nông trại chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày.</p></div>
@@ -299,14 +430,14 @@ def build_index():
   </div>
   <div class="cta-box reveal">
    <div><h3>Bắt đầu vườn măng quanh năm của bạn</h3><p>Tư vấn miễn phí loại đất, số lượng cây và cách trồng.</p></div>
-   <div class="cta-btns"><a class="btn" href="dat-hang.html">🛒 Đặt hàng online</a><a class="btn ghost dark" href="tel:{PHONE_RAW}">📞 Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>
+   <div class="cta-btns"><a class="btn" href="dat-hang.html">Đặt hàng online</a><a class="btn glass" href="tel:{PHONE_RAW}">Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>
   </div>
  </div>
 </section>
 
 <section class="sec">
  <div class="wrap faq-wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Hỏi đáp</p><h2>Câu hỏi bà con hay hỏi</h2></div>
+  <div class="sec-head reveal"><h2>Câu hỏi bà con hay hỏi</h2></div>
   <details class="reveal"><summary>Bao lâu thì tre Tứ Quý có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng). Giống sai có khi phải chờ 1,5–2 năm.</p></details>
   <details class="reveal"><summary>Trồng vào mùa nào là tốt nhất?</summary><p>Tre Tứ Quý trồng được quanh năm, miễn là có nguồn nước tưới quanh năm.</p></details>
   <details class="reveal"><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
@@ -316,6 +447,9 @@ def build_index():
  </div>
 </section>
 """
+    if MAM:  # thay phần đầu trang, các phần còn lại dùng chung
+        a, b = s.index('<section class="hero">'), s.index('<section class="sec" id="gioi-thieu">')
+        s = s[:a] + hero_mam().lstrip() + "\n" + s[b:]
     s += footer(0)
     open(OUT + "/index.html", "w").write(s)
 
@@ -326,9 +460,9 @@ def build_articles():
              "Các bài chia sẻ kỹ thuật chọn giống, trồng, bón phân, cắt tỉa, thay lứa và thu hoạch măng tre Tứ Quý.", "kien-thuc/", depth=1,
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/")])])
     s += nav(1, "kt")
-    s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Kiến thức</p><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
-<div class="filters" id="catf"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}">{E(c)}</button>' for c in CATS)}</div>
+<div class="filters" id="catf"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in CATS)}</div>
 <div class="agrid" id="alist">{''.join(card_article(a,1).replace('class="acard reveal"', f'class="acard reveal" data-c="{E(a["cat"])}"') for a in ARTICLES)}</div>
 </div></section>"""
     s += footer(1)
@@ -352,7 +486,8 @@ def build_articles():
                  og_type="article", ld=[art_ld, bc], preload=vids[0])
         s += nav(1, "kt")
         s += f"""<article class="post">
-<header class="post-hero" style="background-image:linear-gradient(rgba(11,46,27,.78),rgba(11,46,27,.92)),url('{thumb(vids[0])}')"><div class="wrap narrow">
+<div class="read-bar" aria-hidden="true"></div>
+<header class="post-hero"><div class="wrap narrow">
  <nav class="crumbs" aria-label="Breadcrumb"><a class="crumb" href="../">Trang chủ</a> › <a class="crumb" href="./">Kỹ thuật</a></nav><span class="tag">{E(a['cat'])}</span>
  <h1>{E(a['title'])}</h1><p class="lead">{E(a['summary'])}</p>
  <p class="byline">{SITE_NAME} · <time datetime="{SITE_UPDATED}">Cập nhật {datetime.date.fromisoformat(SITE_UPDATED).strftime("%d/%m/%Y")}</time></p>
@@ -361,7 +496,7 @@ def build_articles():
  <div class="yt reveal" data-vid="{vids[0]}"><img {img_attrs(vids[0], "(max-width: 820px) 100vw, 780px")} alt="Video: {E(a['title'])}"><span class="play big">▶</span></div>
  {a['body']}
  <div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
- <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">📞 {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div></div>
+ <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="tel:{PHONE_RAW}">Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div></div>
 </div>
 </article>
 <section class="sec alt"><div class="wrap"><div class="sec-head"><h2>Bài liên quan</h2></div><div class="agrid">{''.join(card_article(r,1) for r in related)}</div></div></section>
@@ -375,7 +510,7 @@ def build_gallery():
              "Hình ảnh giao cây giống tre Tứ Quý, thăm vườn tre của bà con khắp nơi và kết quả thu hoạch măng.", "thu-vien.html",
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Vườn bà con", SITE_URL + "thu-vien.html")])])
     s += nav(0, "tv")
-    s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Thư viện</p><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
 <section class="sec"><div class="wrap">{gallery_filters()}<div class="gallery">{''.join(gitem(g) for g in GALLERY)}</div></div></section>"""
     s += footer(0)
     open(OUT + "/thu-vien.html", "w").write(s)
@@ -389,15 +524,20 @@ def build_shop():
              img=abs_img(next(iter(SP_ANH_CHINH.values()))[0]) if SP_ANH_CHINH else None,
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])], shop=True)
     s += nav(0, "dh")
-    s += f"""<section class="page-hero"><div class="wrap"><p class="eyebrow">Cửa hàng</p><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="{PHONE_RAW}" data-phone="{PHONE}" data-img-base="assets/img/">
  <div class="shop-main">
   <h2 class="shop-h">Sản phẩm</h2>
+  <div class="sp-tools" id="sp-tools" hidden>
+   <label class="sp-search">{ic('search')}<input type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"></label>
+   <select aria-label="Sắp xếp"><option value="">Mặc định</option><option value="up">Giá thấp đến cao</option><option value="down">Giá cao đến thấp</option></select>
+   <div class="cats" role="group" aria-label="Danh mục"></div>
+  </div>
   <div class="pgrid" id="sp-grid"><div class="pcard sk"></div><div class="pcard sk"></div></div>
  </div>
  <aside class="shop-side" id="gio-hang">
   <div class="cart">
-   <h2 class="shop-h">🛒 Giỏ hàng</h2>
+   <h2 class="shop-h">Giỏ hàng</h2>
    <div id="cart-items"><p class="empty">Giỏ hàng trống. Chọn sản phẩm và bấm “Thêm vào giỏ”.</p></div>
    <p class="cart-total" id="cart-total"></p>
    <form id="order-form" class="order-form" novalidate>
@@ -419,6 +559,7 @@ def build_shop():
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
 <script>window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};</script>
+<script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
@@ -501,16 +642,15 @@ def build_san_pham():
 
 <section class="pd-stats pd-tq">
  <div class="wrap stats-grid">
-  <div class="stat"><b>6–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
-  <div class="stat"><b>2–3</b><span>ngày thu hoạch<br>một lần</span></div>
-  <div class="stat"><b>10–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
-  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+  <div class="stat"><b>6–8</b><span>tháng là có măng (đúng giống, đúng kỹ thuật)</span></div>
+  <div class="stat"><b>2–3</b><span>ngày thu hoạch một lần</span></div>
+  <div class="stat"><b>10–15</b><span>năm khai thác từ một lần trồng</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
 <section class="sec"><div class="wrap pd-detail">
  <article class="pd-desc-box">
-  <p class="eyebrow">Thông tin sản phẩm</p>
   <h2>Mô tả chi tiết</h2>
   <div id="pd-desc" class="pd-desc"></div>
   {sp_chi_tiet_html()}
@@ -529,7 +669,7 @@ def build_san_pham():
 
 <section class="sec alt pd-tq">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Bấm vào ảnh để xem video thực tế tại vườn của bà con.</p></div>
+  <div class="sec-head"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Bấm vào ảnh để xem video thực tế tại vườn của bà con.</p></div>
   <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
   <div class="center"><a class="btn ghost dark" href="thu-vien.html">Xem thêm vườn của bà con →</a></div>
  </div>
@@ -537,7 +677,7 @@ def build_san_pham():
 
 <section class="sec">
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Mua hàng dễ dàng</p><h2>Đặt online, tiện lợi và giao hàng nhanh</h2></div>
+  <div class="sec-head"><h2>Đặt online, tiện lợi và giao hàng nhanh</h2></div>
   <div class="steps4">
    <div><span>01</span><h3>Chọn loại, số lượng</h3><p>Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang.</p></div>
    <div><span>02</span><h3>Nông trại gọi lại</h3><p>Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao.</p></div>
@@ -549,7 +689,7 @@ def build_san_pham():
 
 <section class="sec alt pd-tq">
  <div class="wrap faq-wrap">
-  <div class="sec-head"><p class="eyebrow">Hỏi đáp</p><h2>Bà con hay hỏi trước khi đặt giống</h2></div>
+  <div class="sec-head"><h2>Bà con hay hỏi trước khi đặt giống</h2></div>
   <details><summary>Bao lâu thì có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng).</p></details>
   <details><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
   <details><summary>Trồng vào mùa nào?</summary><p>Trồng được quanh năm, miễn là có nguồn nước tưới.</p></details>
@@ -561,7 +701,7 @@ def build_san_pham():
 
 <section class="sec od-sec" id="dat-hang-ngay" hidden>
  <div class="wrap">
-  <div class="sec-head"><p class="eyebrow">Đặt hàng</p><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div>
+  <div class="sec-head"><h2>Đặt mua ngay tại đây</h2><p>Chọn phân loại, số lượng và để lại thông tin. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div>
   <div class="od-grid">
    <div class="od-prod cart"></div>
    <form id="pd-order-form" class="order-form cart" novalidate>
@@ -589,6 +729,7 @@ def build_san_pham():
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
 <script>window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};</script>
+<script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
     s += footer(0)
@@ -600,9 +741,14 @@ def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for i in imgs)
 
 def build_misc():
-    shutil.copy(os.path.join(os.path.dirname(__file__), "style.css"), OUT + "/assets/style.css")
-    for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json"):
-        shutil.copy(os.path.join(os.path.dirname(__file__), f), OUT + "/assets/" + f)
+    for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json", "demo.js", "quan-ly.js", "quan-ly.css"):
+        sub = "quan-ly" if f.startswith("quan-ly") else ""
+        shutil.copy(os.path.join(os.path.dirname(__file__), sub, f), OUT + "/assets/" + f)
+    here = os.path.dirname(os.path.abspath(__file__))
+    rd = lambda *a: open(os.path.join(here, *a), encoding="utf-8").read()
+    open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else rd("mam.css") if MAM else ""))
+    if GG or MAM:
+        open(OUT + "/assets/quan-ly.css", "a").write(rd("quan-ly", GIAO_DIEN + ".css"))
     for f in os.listdir(BRAND):
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
@@ -618,15 +764,21 @@ def build_misc():
     s += absol(footer(0))
     open(OUT + "/404.html", "w").write(s)
 
-build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_misc()
+def build_quan_ly():
+    """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
+    data = f"window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={sp_snapshot_json()};"
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", data).replace("Be+Vietnam+Pro:wght@400;500;600;700;800", PHONG))
+
+build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_quan_ly(); build_misc()
 
 def cache_bust():
     """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""
     import hashlib, re
     ver = {}
-    for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js"):
+    for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "quan-ly.js", "quan-ly.css"):
         ver[f] = hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
-    pat = re.compile(r'(assets/(style\.css|app\.js|shop\.js|shop-config\.js|addr\.js))"')
+    pat = re.compile(r'(assets/(style\.css|app\.js|shop\.js|shop-config\.js|addr\.js|demo\.js|quan-ly\.js|quan-ly\.css))"')
     for root, _, files in os.walk(OUT):
         for fn in files:
             if fn.endswith(".html"):

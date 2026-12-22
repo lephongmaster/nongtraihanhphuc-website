@@ -20,78 +20,80 @@
 <link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="assets/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/img/spare_dUtX.webp" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://nongtraihanhphuc.com/#website","name":"Nông Trại Hạnh Phúc","alternateName":["Nông Trại Hạnh Phúc – Măng Tre Tứ Quý","nongtraihanhphuc.com"],"url":"https://nongtraihanhphuc.com/","inLanguage":"vi","publisher":{"@id":"https://nongtraihanhphuc.com/#organization"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://nongtraihanhphuc.com/#organization","name":"Nông Trại Hạnh Phúc","alternateName":"Măng Tre Tứ Quý Nông Trại Hạnh Phúc","url":"https://nongtraihanhphuc.com/","logo":{"@type":"ImageObject","url":"https://nongtraihanhphuc.com/assets/logo-512.png","width":512,"height":512},"image":"https://nongtraihanhphuc.com/assets/img/spare_dUtX.webp","description":"Cung cấp cây giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.","telephone":"+84979978394","contactPoint":{"@type":"ContactPoint","telephone":"+84979978394","contactType":"sales","areaServed":"VN","availableLanguage":"vi"},"sameAs":["https://www.youtube.com/@nongtraihanhphuc","https://www.facebook.com/NongTraiHanhPhucVietNam"]}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=b2e9f97e">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=a3359488">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<a class="skip" href="#noi-dung">Tới nội dung chính</a>
 <header class="nav" id="top">
- <div class="wrap nav-in">
-  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="48" height="48"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
-  <nav class="menu" id="menu" aria-label="Menu chính">
-   <a href="./#gioi-thieu" class="active">Giống Tứ Quý</a>
+ <div class="nav-in">
+  <a class="logo" href="./" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="assets/logo-mark.png" alt="" width="44" height="44"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
+  <nav class="menu" aria-label="Menu chính">
+   <a href="./#gioi-thieu" class="active" aria-current="page">Giống Tứ Quý</a>
    <a href="kien-thuc/">Kỹ thuật</a>
    <a href="thu-vien.html">Vườn bà con</a>
-   <a href="dat-hang.html">Đặt mua</a>
-   <a class="btn btn-sm" href="tel:0979978394">📞 0979.978.394</a>
+   <a href="dat-hang.html">Đặt mua<b class="cart-n" data-cart-n hidden></b></a>
   </nav>
-  <button class="burger" aria-label="Mở menu" onclick="document.body.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <a class="btn btn-sm nav-tel" href="tel:0979978394" aria-label="Gọi 0979.978.394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>0979.978.394</span></a>
  </div>
 </header>
+<nav class="tabbar" aria-label="Menu nhanh">
+ <a href="./" class="active" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><span>Trang chủ</span></a>
+ <a href="kien-thuc/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.5-.2 6.5.3 8.5 1.7 2-1.4 5-1.9 8.5-1.7V4.7C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg><span>Kỹ thuật</span></a>
+ <a href="dat-hang.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M3 4h2.5l2.3 11.5h10.4L20.5 8H6.4"/></svg><span>Đặt mua</span><b class="cart-n" data-cart-n hidden></b></a>
+ <a href="thu-vien.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.7" cy="9.7" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3.5-3.5 4.5 4"/></svg><span>Vườn</span></a>
+ <a href="tel:0979978394"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span>Gọi</span></a>
+</nav>
+<div id="noi-dung"></div>
 
 <section class="hero">
- <div class="hero-bg" style="background-image:url('assets/img/spare_dUtX.webp')"></div>
- <div class="hero-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
- <div class="wrap hero-in">
-  <p class="eyebrow">🎋 Nông Trại Hạnh Phúc</p>
-  <h1>Măng Tre <em>Tứ Quý</em><br>xanh bốn mùa, thu hoạch quanh năm</h1>
-  <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
-  <div class="hero-cta">
-   <a class="btn" href="dat-hang.html">🛒 Đặt mua cây giống</a>
-   <a class="btn ghost" href="kien-thuc/">Xem kỹ thuật trồng</a>
+ <div class="hero-card">
+  <img class="hero-img" src="assets/img/spare_dUtX.webp" width="1280" height="720" srcset="assets/img/640/spare_dUtX.webp 640w, assets/img/spare_dUtX.webp 1280w" sizes="100vw" alt="" fetchpriority="high">
+  <div class="hero-in">
+   <p class="eyebrow">Giống tre lấy măng</p>
+   <h1>Măng Tre Tứ Quý xanh bốn mùa, thu hoạch quanh năm</h1>
+   <p class="lead">Giống tre lấy măng cho măng liên tục quanh năm, không phân biệt mùa nắng hay mùa mưa. Chọn đúng giống, trồng đúng kỹ thuật: có măng sau 6–8 tháng, khai thác 10–15 năm.</p>
+   <div class="hero-cta">
+    <a class="btn" href="dat-hang.html">Đặt mua cây giống <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <a class="btn glass" href="kien-thuc/">Xem kỹ thuật trồng</a>
+   </div>
   </div>
  </div>
- <a class="scroll-hint" href="#so-lieu" aria-label="Cuộn xuống">⌄</a>
-</section>
-
-<section class="stats" id="so-lieu">
- <div class="wrap stats-grid">
-  <div class="stat reveal"><b data-count="6">6</b><b>–8</b><span>tháng là có măng<br>(đúng giống, đúng kỹ thuật)</span></div>
-  <div class="stat reveal"><b data-count="2">2</b><b>–3</b><span>ngày thu hoạch<br>một lần</span></div>
-  <div class="stat reveal"><b data-count="10">10</b><b>–15</b><span>năm khai thác<br>từ một lần trồng</span></div>
-  <div class="stat reveal"><b data-count="2">2</b><b>–3 kg</b><span>mỗi mụt măng trung bình,<br>có lúc 4–5 kg</span></div>
+ <div class="stats-grid hero-stats" id="so-lieu">
+  <div class="stat"><b>6–8 tháng</b><span>là có măng, nếu đúng giống và đúng kỹ thuật</span></div>
+  <div class="stat"><b>2–3 ngày</b><span>thu hoạch một lần</span></div>
+  <div class="stat"><b>10–15 năm</b><span>khai thác từ một lần trồng</span></div>
+  <div class="stat"><b>2–3 kg</b><span>mỗi mụt măng trung bình, có lúc 4–5 kg</span></div>
  </div>
 </section>
 
 <section class="sec" id="gioi-thieu">
- <div class="wrap split">
-  <div class="split-media reveal">
-   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" decoding="async" src="assets/img/UnQhKOxYu-I.webp" width="1280" height="720" srcset="assets/img/640/UnQhKOxYu-I.webp 640w, assets/img/UnQhKOxYu-I.webp 1280w" sizes="(max-width: 900px) 100vw, 560px" alt="Video: cách phân biệt tre Tứ Quý chuẩn giống"><span class="play big">▶</span></div>
+ <div class="wrap bento">
+  <div class="tile t-video reveal">
+   <div class="yt" data-vid="UnQhKOxYu-I"><img loading="lazy" decoding="async" src="assets/img/UnQhKOxYu-I.webp" width="1280" height="720" srcset="assets/img/640/UnQhKOxYu-I.webp 640w, assets/img/UnQhKOxYu-I.webp 1280w" sizes="(max-width: 900px) 100vw, 680px" alt="Video: cách phân biệt tre Tứ Quý chuẩn giống"><span class="play big">▶</span></div>
    <p class="cap">Video: Cách phân biệt tre Tứ Quý</p>
   </div>
-  <div class="reveal">
-   <p class="eyebrow">Giới thiệu giống</p>
-   <h2>Vì sao gọi là tre <em>“Tứ Quý”</em>?</h2>
+  <div class="tile t-intro reveal">
+   <h2>Vì sao gọi là tre “Tứ Quý”?</h2>
    <p>Vì giống tre này <strong>cho măng đều và nhiều quanh năm</strong>, không chờ mùa. Chỉ cần đủ nước, đủ dinh dưỡng và chăm sóc đúng kỹ thuật, cứ 2–3 ngày bà con lại có một lứa măng, nguồn thu đều đặn.</p>
-   <ul class="checks">
-    <li><b>Măng ngon:</b> trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</li>
-    <li><b>Lá to:</b> dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</li>
-    <li><b>Thân đặc ruột, mọc thẳng,</b> có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</li>
-    <li><b>Dễ trồng:</b> thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</li>
-    <li><b>Ít tốn công:</b> ít dùng phân hóa học và thuốc bảo vệ thực vật, cho măng tươi sạch.</li>
-   </ul>
   </div>
+  <div class="tile t-photo reveal"><img loading="lazy" decoding="async" src="assets/img/rIlSxRzvY7k.webp" width="1280" height="720" srcset="assets/img/640/rIlSxRzvY7k.webp 640w, assets/img/rIlSxRzvY7k.webp 1280w" sizes="(max-width: 900px) 100vw, 460px" alt="Măng tre Tứ Quý vừa thu hoạch"><p><b>Măng ngon</b>Trắng tươi, giòn, ngọt; luộc lên vàng óng, phơi khô màu vàng tự nhiên.</p></div>
+  <div class="tile t-f reveal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5C4 10 9 4 20 4c0 11-6 16-14 14.5"/><path d="M4.5 19.5C7 14.5 10 11.5 14 9.5"/></svg><h3>Lá to</h3><p>Dài 30–35 cm, bản rộng, giúp cây quang hợp mạnh, lớn nhanh.</p></div>
+  <div class="tile t-f reveal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21V3"/><path d="M15 21V3"/><path d="M7.5 8h3M7.5 14h3M13.5 6h3M13.5 11h3M13.5 17h3"/></svg><h3>Thân đặc ruột, mọc thẳng</h3><p>Có rễ phụ ở các đốt: vừa lấy măng vừa dùng được cây.</p></div>
+  <div class="tile t-f reveal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 13c0-4-3-6.5-8-6.5 0 4.5 3 6.5 8 6.5z"/><path d="M12 10.5c0-4 3-7 8-7 0 5-3 7-8 7z"/></svg><h3>Dễ trồng</h3><p>Thích nghi từ Bắc vào Nam, chịu được đất bạc màu, cát trắng, sỏi đá, đất đỏ bazan.</p></div>
+  <div class="tile t-f reveal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg><h3>Ít tốn công</h3><p>Ít dùng phân hóa học và thuốc bảo vệ thực vật, cho măng tươi sạch.</p></div>
  </div>
 </section>
 
 <section class="sec alt">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Hành trình một vườn tre</p><h2>Từ cây giống đến mùa măng bội thu</h2></div>
+  <div class="sec-head reveal"><h2>Từ cây giống đến mùa măng bội thu</h2></div>
   <ol class="timeline">
    <li class="reveal"><span class="tl-dot">1</span><div><h3>Đặt giống, chuẩn bị đất</h3><p>Nông trại tuyển chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày. Bà con múc hố sẵn: sâu 50–60 cm, rộng 60–70 cm, cách nhau 3 m × 3 m.</p></div></li>
    <li class="reveal"><span class="tl-dot">2</span><div><h3>Trồng và giữ ẩm</h3><p>Đặt cây nằm nghiêng, lấp đất vừa đủ, phủ rơm, tưới 5 ngày liên tục. Trồng mùa nào cũng được nếu có nước tưới.</p></div></li>
@@ -104,7 +106,7 @@
 
 <section class="sec" id="kien-thuc">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Chia sẻ kỹ thuật</p><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
+  <div class="sec-head reveal"><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
   <div class="agrid"><a class="acard reveal" href="kien-thuc/cach-phan-biet-tre-tu-quy.html">
  <div class="acard-img"><img loading="lazy" decoding="async" src="assets/img/UnQhKOxYu-I.webp" width="1280" height="720" srcset="assets/img/640/UnQhKOxYu-I.webp 640w, assets/img/UnQhKOxYu-I.webp 1280w" sizes="(max-width: 700px) 100vw, 400px" alt="Cách phân biệt tre Tứ Quý chuẩn giống"><span class="tag">Chọn giống</span></div>
  <div class="acard-body"><h3>Cách phân biệt tre Tứ Quý chuẩn giống</h3><p>Mo măng xanh đều từ gốc đến ngọn, lá to dài 30–35 cm, thân thẳng và có rễ phụ ở các đốt: những dấu hiệu nhận ra tre Tứ Quý thật.</p><span class="more">Đọc bài →</span></div>
@@ -130,7 +132,7 @@
 
 <section class="sec dark" id="vuon-ba-con">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Bà con khắp nơi</p><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
+  <div class="sec-head reveal"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
   <div class="filters" role="tablist">
  <button class="on" data-f="all">Tất cả</button>
  <button data-f="visit">Thăm vườn bà con</button>
@@ -193,7 +195,6 @@
 <section class="sec">
  <div class="wrap split rev">
   <div class="reveal">
-   <p class="eyebrow">Cẩn thận mua nhầm giống</p>
    <h2>Chọn sai giống, mất trắng 1–2 năm</h2>
    <p>Giống đực hoặc giống yếu chỉ ra cành lá, chờ 1,5–2 năm vẫn không có măng. Có nơi còn bán giống Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”.</p>
    <div class="warn"><b>⚠ Cảnh báo giả mạo:</b> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn, giống già yếu, giống đực. Bà con chỉ đặt giống qua số chính thức <a href="tel:0979978394">0979.978.394</a>.</div>
@@ -208,7 +209,7 @@
 
 <section class="sec alt" id="dat-giong">
  <div class="wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Đặt giống</p><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
+  <div class="sec-head reveal"><h2>4 bước nhận cây giống Tứ Quý chuẩn</h2></div>
   <div class="steps4">
    <div class="reveal"><span>01</span><h3>Gọi / nhắn Zalo</h3><p>Liên hệ <a href="tel:0979978394">0979.978.394</a> để được tư vấn số lượng và đất trồng.</p></div>
    <div class="reveal"><span>02</span><h3>Tuyển chọn &amp; ươm</h3><p>Nông trại chọn cây giống cái đúng tuổi, ươm khoảng 45 ngày.</p></div>
@@ -217,14 +218,14 @@
   </div>
   <div class="cta-box reveal">
    <div><h3>Bắt đầu vườn măng quanh năm của bạn</h3><p>Tư vấn miễn phí loại đất, số lượng cây và cách trồng.</p></div>
-   <div class="cta-btns"><a class="btn" href="dat-hang.html">🛒 Đặt hàng online</a><a class="btn ghost dark" href="tel:0979978394">📞 Gọi 0979.978.394</a><a class="btn btn-zalo" href="https://zalo.me/0979978394" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>
+   <div class="cta-btns"><a class="btn" href="dat-hang.html">Đặt hàng online</a><a class="btn glass" href="tel:0979978394">Gọi 0979.978.394</a><a class="btn btn-zalo" href="https://zalo.me/0979978394" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div>
   </div>
  </div>
 </section>
 
 <section class="sec">
  <div class="wrap faq-wrap">
-  <div class="sec-head reveal"><p class="eyebrow">Hỏi đáp</p><h2>Câu hỏi bà con hay hỏi</h2></div>
+  <div class="sec-head reveal"><h2>Câu hỏi bà con hay hỏi</h2></div>
   <details class="reveal"><summary>Bao lâu thì tre Tứ Quý có măng?</summary><p>Chọn đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng đã có măng (thông thường 8–12 tháng). Giống sai có khi phải chờ 1,5–2 năm.</p></details>
   <details class="reveal"><summary>Trồng vào mùa nào là tốt nhất?</summary><p>Tre Tứ Quý trồng được quanh năm, miễn là có nguồn nước tưới quanh năm.</p></details>
   <details class="reveal"><summary>Một hecta trồng bao nhiêu cây?</summary><p>Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây.</p></details>
@@ -255,8 +256,8 @@
 <div class="fab-stack" aria-label="Liên hệ nhanh">
  <a class="fab fab-msg" href="https://m.me/NongTraiHanhPhucVietNam" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="fab-ic msg-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Messenger</span></a>
  <a class="fab fab-zalo" href="https://zalo.me/0979978394" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
- <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><span class="fab-ic" aria-hidden="true">📞</span><span class="fab-lbl">Gọi 0979.978.394</span></a>
+ <a class="fab fab-tel" href="tel:0979978394" aria-label="Gọi điện 0979.978.394"><svg class="fab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h3.3l1.7 4.3-2.2 1.6a12 12 0 0 0 6.3 6.3l1.6-2.2 4.3 1.7v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg><span class="fab-lbl">Gọi 0979.978.394</span></a>
 </div>
 <div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
-<script src="assets/app.js?v=b31a530a"></script>
+<script src="assets/app.js?v=1771f622"></script>
 </body></html>
