@@ -178,7 +178,10 @@ function luu_(p, moi) {
       if (so_(t.price) > 0) bang.push([an_(id), an_(sach_(v.name, 60)), Math.max(1, so_(t.min)), Math.min(so_(t.price), 1e10)]);
     });
   });
-  if (!dong) dong = sh.getLastRow() + 1;
+  if (!dong) {
+    dong = dongCuoi_(sh) + 1;
+    if (dong > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 1);
+  }
   var stt = moi ? thuTuDau_(sh) : sh.getRange(dong, 12).getValue();
   // Cột A–G rồi H–N, ghi 1 lần để website không đọc phải dòng dở dang
   sh.getRange(dong, 1, 1, SO_COT).setValues([[an_(id), an_(ten), gia || '', an_(sach_(p.unit, 20)), an_(sach_(p.desc, 5000)), an_(anh.join(' ')),
@@ -209,6 +212,13 @@ function thuTuDau_(sh) {
   var n = sh.getLastRow() - 1; if (n < 1) return 1;
   var a = sh.getRange(2, 12, n, 1).getValues().map(function (r) { return r[0]; }).filter(function (x) { return typeof x === 'number'; });
   return a.length ? Math.min.apply(null, a) - 1 : 0;
+}
+
+/** Dòng cuối có sản phẩm. Không dùng getLastRow vì cột "Hiện trên web" có sẵn ô tích tới tận cuối trang. */
+function dongCuoi_(sh) {
+  var n = sh.getLastRow() - 1, a = n > 0 ? sh.getRange(2, 1, n, 6).getValues() : [];
+  while (n > 0 && !a[n - 1].some(chu_)) n--;
+  return n + 1;
 }
 
 function dongCua_(sh, id) {
