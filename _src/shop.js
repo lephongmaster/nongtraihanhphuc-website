@@ -766,6 +766,10 @@
       the.textContent = JSON.stringify(o);
     }
 
+    // Theo dõi nút mua, khung đặt hàng có đang trên màn hình không. Vẽ lại trang thì bỏ theo dõi các nút cũ.
+    var theoDoi = [];
+    function boTheoDoi() { theoDoi.forEach(function (o) { o.disconnect(); }); theoDoi = []; }
+
     function render(list, tam) {
       var p = null;
       list.forEach(function (x) { if (String(x.id) === id) p = x; });
@@ -775,6 +779,7 @@
         if (!tam && (list.length || !shown)) {
           if (orderSec) orderSec.hidden = true;
           if (bar) { bar.innerHTML = ''; bar.classList.remove('on'); P = null; }
+          boTheoDoi();
           main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
           if (!GOC) theDau('meta', { name: 'robots', content: 'noindex' }); // trang báo không có thì đừng để Google lưu
         }
@@ -793,6 +798,7 @@
       // Ảnh/video không đổi thì giữ nguyên thư viện: bản vẽ sẵn trong HTML không bị nháy, video đang xem không bị cắt ngang
       var oldGal = main.querySelector('.pd-gallery'), keepGal = oldGal && oldGal.getAttribute('data-sig') === gsig ? oldGal : null;
       var firstLine = (p.desc || '').split('\n')[0];
+      boTheoDoi();
       main.innerHTML =
         '<div class="pd-gallery" data-sig="' + esc(gsig) + '">' + (keepGal ? '' : galleryHtml(media)) + '</div>' +
         '<div class="pd-info">' +
@@ -841,10 +847,17 @@
         bar.innerHTML = '<div><b>' + esc(p.name) + '</b><span></span></div><button type="button" class="btn">Đặt mua ngay</button>';
         bar.querySelector('button').addEventListener('click', goOrder);
         if ('IntersectionObserver' in window) {
+          // Thanh mua hiện khi khách đã cuộn qua nút "Đặt mua ngay" (nút trôi lên khỏi mép trên) và chưa tới khung đặt hàng
           var vis = { now: true, form: false };
-          var upd = function () { bar.classList.toggle('on', !vis.now && !vis.form && main.querySelector('.pd-now').getBoundingClientRect().top < 0); };
-          new IntersectionObserver(function (es) { vis.now = es[0].isIntersecting; upd(); }).observe(main.querySelector('.pd-now'));
-          if (orderSec) new IntersectionObserver(function (es) { vis.form = es[0].isIntersecting; upd(); }).observe(orderSec);
+          var xem = function (el, ten, le) {
+            var o = new IntersectionObserver(function (es) {
+              vis[ten] = es[es.length - 1].isIntersecting;
+              bar.classList.toggle('on', !vis.now && !vis.form);
+            }, { rootMargin: le });
+            o.observe(el); theoDoi.push(o);
+          };
+          xem(main.querySelector('.pd-now'), 'now', '0px 0px 99999px 0px'); // nới mép dưới: nút còn ở phía dưới thì chưa tính là đã qua
+          if (orderSec) xem(orderSec, 'form', '0px');
         }
       }
 

@@ -139,6 +139,9 @@ async function seo(b){ // cái Google đọc được khi chưa chạy mã, và 
  A(/tối thiểu 10 cây/.test(await g1.textContent('.pd-extra')));const sau=await g1.evaluate(()=>[document.querySelector('meta[name=description]').content,document.querySelector('meta[property="og:description"]').content,document.querySelector('script[type="application/ld+json"]').textContent]);
  sau.forEach(x=>A(x.includes('43.000–81.000đ')&&!x.includes('35.000'),x));const o=JSON.parse(sau[2]).offers;A.deepEqual([o.lowPrice,o.highPrice,o.offerCount],[43000,81000,2]);
  A(!/35\.000|72\.000/.test(await g1.evaluate(()=>document.body.innerText)),'còn sót giá cũ');SP.variants[0].tiers=cu;
+ // hết hàng đúng lúc khách đang mở trang: nút mua và thanh mua biến mất, trang không báo lỗi
+ const con=SP.soldOut,quen=()=>g1.evaluate(()=>localStorage.clear());SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.locator('.pd-now').scrollIntoViewIfNeeded();
+ await g1.waitForSelector('.pd-out');await g1.waitForTimeout(250);A.equal(await g1.locator('.pd-now,.pd-bar.on').count(),0);SP.soldOut=con;await quen();
  // biểu mẫu nói rõ thiếu gì, sai gì
  await g1.goto(U+'san-pham.html');const F=g1.locator('#pd-order-form'),h=()=>F.locator('.form-hint').textContent(),i=n=>F.locator('[name='+n+']');
  A.equal(await h(),'Còn thiếu họ tên, số điện thoại và địa chỉ nhận hàng.');await i('name').fill('Khách Thử');await i('address').fill('Thôn 1, xã A');A.equal(await h(),'Còn thiếu số điện thoại.');
