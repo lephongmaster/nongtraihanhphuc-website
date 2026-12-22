@@ -101,12 +101,13 @@ def jsonld(obj):
 
 def org_ld():
     return {
-        "@type": "OnlineStore", "@id": ORG_ID, "name": SITE_NAME,
+        "@type": ["OnlineStore", "LocalBusiness"], "@id": ORG_ID, "name": SITE_NAME,
         "alternateName": "Măng Tre Tứ Quý Nông Trại Hạnh Phúc",
         "url": SITE_URL, "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png", "width": 512, "height": 512},
         "image": abs_img("spare_dUtX"),
         "description": "Cung cấp cây giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.",
         "telephone": "+84979978394",
+        "address": {"@type": "PostalAddress", "streetAddress": DIA_CHI, "addressLocality": DIA_CHI_XA, "addressRegion": DIA_CHI_TINH, "addressCountry": "VN"},
         "contactPoint": {"@type": "ContactPoint", "telephone": "+84979978394", "contactType": "sales", "areaServed": "VN", "availableLanguage": "vi"},
         "sameAs": [YOUTUBE, FACEBOOK],
     }
@@ -292,6 +293,10 @@ def nav(depth=0, active=""):
 <main id="noi-dung">
 """
 
+def lien_ten(t):
+    """Địa chỉ chỉ xuống dòng sau dấu phẩy, không tách giữa tên ("TP. Hồ | Chí Minh")."""
+    return re.sub(r"[^,]+,?", lambda m: f' <span class="nb">{m[0].strip()}</span>', t).strip()
+
 def footer(depth=0):
     p = "../" * depth
     return f"""</main>
@@ -306,6 +311,7 @@ def footer(depth=0):
    <p class="foot-tel">📞 Điện thoại : <a href="tel:{PHONE_RAW}">{PHONE}</a> (<a href="{ZALO}" target="_blank" rel="noopener">Zalo</a>)</p>
    <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6.1h2.05l.31-2.38H13.4V9.5c0-.69.19-1.16 1.18-1.16h1.26V6.21a16.9 16.9 0 0 0-1.84-.09c-1.82 0-3.07 1.11-3.07 3.15v1.75H8.87v2.38h2.06v6.1z"/></svg>Facebook: <a href="{FACEBOOK}" target="_blank" rel="noopener">Nông Trại Hạnh Phúc</a></p>
    <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="0" y="4" width="24" height="16.5" rx="4.6" fill="#FF0000"/><path fill="#fff" d="M9.6 8.6v7.3l6.3-3.65z"/></svg>Kênh YouTube: <a href="{YOUTUBE}" target="_blank" rel="noopener">@nongtraihanhphuc</a></p>
+   <address>📍 Địa chỉ : {lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")} <small>(tên cũ: {lien_ten(DIA_CHI_CU + ")")}</small></address>
   </div>
   <div>
    <p class="foot-h">Kiến thức</p>
