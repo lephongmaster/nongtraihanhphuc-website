@@ -44,7 +44,7 @@ dict(
 <h2>Sai lầm 1: Quên mục đích trồng tre</h2>
 <p>Trồng tre có nhiều mục đích: lấy măng, khai thác giống, khai thác cây, giữ đất, làm rừng phòng hộ. Nếu trồng để <strong>lấy măng</strong>, cần chọn giống đáp ứng 3 điều:</p>
 <ul>
-<li><strong>Măng phải ngon:</strong> măng Tứ Quý khi thu hoạch trắng tươi, giòn thơm, muối chua rất ngon; luộc lên có màu vàng óng; phơi khô có màu vàng tự nhiên rất đẹp.</li>
+<li><strong>Măng phải ngon:</strong> măng Tứ Quý khi thu hoạch trắng tươi, giòn thơm, muối chua rất ngon; luộc lên có màu vàng óng; <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý</a> phơi nắng có màu vàng tự nhiên rất đẹp.</li>
 <li><strong>Sản lượng cao:</strong> cho măng liên tục, không phân biệt mùa; cứ 2–3 ngày thu hoạch một lần nên dòng tiền đều đặn.</li>
 <li><strong>Dễ chăm sóc:</strong> sinh trưởng nhanh, ít tốn công, thích nghi khí hậu từ Bắc vào Nam.</li>
 </ul>
@@ -250,6 +250,8 @@ dict(
 <li>Măng cái mọc <strong>sát cây mẹ</strong>: cắt ngang sâu để lấy hết phần non nằm dưới đất.</li>
 </ul>
 <div class="note">Tre Tứ Quý trưởng thành cho măng trung bình <strong>2–3 kg/mụt</strong>, có lúc tới <strong>4–5 kg/mụt</strong>. Thu hoạch đều đặn khoảng <strong>2–3 ngày một lần</strong>.</div>
+<h2>Măng ăn không hết thì làm gì?</h2>
+<p>Măng cắt về ăn hoặc bán không hết thì luộc chín, cắt lát rồi phơi nắng cho khô hẳn, để nơi khô ráo ăn dần. Nông trại cũng làm như vậy: xem <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý phơi nắng</a> và cách ngâm, luộc trước khi nấu.</p>
 """),
 dict(
  slug="vi-sao-tre-khong-ra-mang",
@@ -435,7 +437,6 @@ SP_CHI_TIET = {
     # Nguồn: bài và giá của chủ web (23/12/2026), chữ trên nhãn hộp 1kg. Không ghi "hữu cơ", giấy chứng nhận hay so sánh với hàng khác: chưa có giấy tờ chứng minh.
     "MK01": [
         ("title", "Măng Tứ Quý phơi khô tự nhiên"),
-        ("p", "Măng khô Tứ Quý làm từ búp măng tre Tứ Quý còn non, thu hoạch tại Nông Trại Hạnh Phúc, luộc chín rồi phơi khô hẳn dưới nắng. Miếng măng có màu vàng nâu tự nhiên, thơm mùi măng tre, nấu lên giòn và ngọt."),
         ("h", "1. Thông tin sản phẩm"),
         ("bang", [
             ("Tên sản phẩm", "Măng tre non khô Tứ Quý"),
@@ -512,11 +513,12 @@ SP_KHUNG = {
             "<b>Măng non phơi nắng tự nhiên,</b> không chất bảo quản.",
             "<b>Hạn sử dụng 12 tháng,</b> để nơi khô ráo.",
         ],
+        "ghi_chu": "Ví dụ: ngày muốn nhận hàng, gói làm quà…",  # chữ mờ trong ô Ghi chú của biểu mẫu
         "so": [
             ("100%", "măng tre non, không chất bảo quản"),
             ("7–8 tiếng", "ngâm nước vo gạo là măng nở đều"),
             ("12 tháng", "hạn sử dụng kể từ ngày sản xuất"),
-            ("500g, 1kg", "túi nhỏ ăn thử hoặc hộp lớn"),
+            ("500g, 1kg", "chọn túi hoặc hộp, tùy nhà ăn nhiều hay ít"),
         ],
         "vi_sao": ("Vì sao nên chọn măng khô của nông trại?", [
             "<b>Biết rõ nguồn gốc:</b> măng thu hoạch và phơi tại Nông Trại Hạnh Phúc, xã Hồ Tràm.",
