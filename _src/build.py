@@ -10,7 +10,7 @@ os.makedirs(OUT + "/kien-thuc", exist_ok=True)
 os.makedirs(OUT + "/assets", exist_ok=True)
 
 # Giao diện: "2026" (bản 1, menu nổi), "golden-gate" (bản 2, kiểu macOS Golden Gate) hoặc "mam" (bản 3, mảng màu lớn, hình mầm măng). Đổi ở đây hoặc đặt biến môi trường GIAO_DIEN.
-GIAO_DIEN = os.environ.get("GIAO_DIEN", "mam")
+GIAO_DIEN = os.environ.get("GIAO_DIEN", "2026")
 GG = GIAO_DIEN == "golden-gate"
 MAM = GIAO_DIEN == "mam"
 PHONG = "Archivo:wdth,wght@62..125,400..900" if MAM else "Be+Vietnam+Pro:wght@400;500;600;700;800"
