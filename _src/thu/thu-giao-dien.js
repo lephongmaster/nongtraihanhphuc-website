@@ -240,7 +240,7 @@ async function khach(b){ // khách mở link sản phẩm mới đăng, Google t
 async function moTrang(b,js,ds,ten,rong=390){
  const c=await b.newContext({viewport:{width:rong,height:844},javaScriptEnabled:js});
  await c.route('**/*',r=>{const u=new URL(r.request().url()),f=D+decodeURIComponent(u.pathname.slice(1));
-  if(u.host==='script.google.com'){moTrang.goi++;return setTimeout(()=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,products:ds().map(p=>({badge:'',soldOut:false,old:0,cat:'',...p}))}}).catch(()=>{}),400)}
+  if(u.host==='script.google.com'){moTrang.goi++;const tra=()=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,products:ds().map(p=>({badge:'',soldOut:false,old:0,cat:'',...p}))}}).catch(()=>{});return moTrang.giu?moTrang.giu.then(tra):setTimeout(tra,400)} // giu: bài thử tự định lúc nào máy chủ trả lời
   if(u.host==='nongtraihanhphuc.com')return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404});
   return r.request().resourceType()==='image'?r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"/>'}):r.abort()}); // ảnh máy chưa kịp chép về web
  const g=await c.newPage();g.on('pageerror',e=>errs.push(ten+': '+e.message));return g;
@@ -303,7 +303,7 @@ async function seo(b){ // địa chỉ Google đọc; giá đổi thì mọi ch�
   A.equal(await g1.locator('.pd-ctl .chip.on').count(),0);const F=g1.locator('#pd-order-form');A(/Chọn phân loại/.test(await F.locator('.form-hint').textContent()));await g1.click('.pd-ctl .chip >> nth=0');A(/Còn thiếu họ tên/.test(await F.locator('.form-hint').textContent()))}
  list=KHO();const SP=list.find(p=>p.id==='TQ01');
  // hết hàng đúng lúc khách đang mở trang: nút mua và thanh mua biến mất, trang không báo lỗi
- SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.evaluate(()=>document.querySelector('.pd-now').scrollIntoView());
+ SP.soldOut=true;await quen();let traLoi;moTrang.giu=new Promise(k=>traLoi=k);await g1.goto(U+'san-pham.html');await g1.evaluate(()=>document.querySelector('.pd-now').scrollIntoView());traLoi();moTrang.giu=null;
  await g1.waitForSelector('.pd-out');await g1.waitForTimeout(250);A.equal(await g1.locator('.pd-now,.pd-bar.on').count(),0);SP.soldOut=false;await quen();
  // biểu mẫu nói rõ thiếu gì, sai gì
  await g1.goto(U+'san-pham.html');const F=g1.locator('#pd-order-form'),h=()=>F.locator('.form-hint').textContent(),i=n=>F.locator('[name='+n+']');

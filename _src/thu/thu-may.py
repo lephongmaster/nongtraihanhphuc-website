@@ -88,7 +88,7 @@ class CuaHang:
         open(s.g + "/ds", "w", encoding="utf-8").write(tho(ds))
         if ds2 is not None: open(s.g + "/ds2", "w", encoding="utf-8").write(tho(ds2))
         open(s.g + "/bai", "w", encoding="utf-8").write(bai if isinstance(bai, str) else tho([]) if bai is None else json.dumps({"ok": True, "tong": len(bai), "posts": bai}))
-        shutil.rmtree(s.t + "/web", ignore_errors=True); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
+        shutil.rmtree(s.t + "/web", ignore_errors=True); s.git("clone", "-q", "--depth", "1", "file://" + s.g + "/kho.git", s.t + "/web", o="")
         truoc = s.git("rev-parse", "HEAD"); open(s.g + "/github", "w"); ra = ""
         m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", "DUA_BAI_VIET": "true", **mt}
         for b in [b for b in ("doc", "dung", "dua-len") if b not in bo]:
@@ -99,7 +99,7 @@ class CuaHang:
         s.nhac = [json.loads(x) for x in open(s.g + "/nhac")]; ra += r.stdout + r.stderr
         s.ra = ra; s.goi = [json.loads(x) for x in open(s.g + "/github")]
         s.moi = s.git("--git-dir", s.g + "/kho.git", "rev-parse", "main", o="") != truoc
-        shutil.rmtree(s.t + "/web"); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
+        shutil.rmtree(s.t + "/web"); s.git("clone", "-q", "--depth", "1", "file://" + s.g + "/kho.git", s.t + "/web", o="")
         return ra
     def co(s, f): return os.path.exists(f"{s.t}/web/{f}")
     def doc(s, f): return open(f"{s.t}/web/{f}", encoding="utf-8").read()
