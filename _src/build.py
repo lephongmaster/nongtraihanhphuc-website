@@ -438,7 +438,11 @@ def ten_chinh(t):
     dau = t.split(" | ")[0]
     return dau if len(dau) >= 20 else t
 
-def gitem(g, dau=False, trang="thu-vien", an=False, co="(max-width: 700px) 50vw, 320px"):
+# Bề rộng ô video để trình duyệt chọn bản ảnh. Trên điện thoại ghi hẹp hơn ô thật một chút: bản 480 trong ô 177px (gấp 2,7 lần) đã đủ nét
+# cho màn hình 3x mà nhẹ bằng nửa bản lớn, trang có mấy chục ảnh nên mở nhanh hơn hẳn trên mạng chậm.
+CO_DOC, CO_NGANG = "(max-width: 700px) 40vw, 290px", "(max-width: 700px) 58vw, 600px"
+
+def gitem(g, dau=False, trang="thu-vien", an=False, co="(max-width: 700px) 40vw, 320px"):
     cls = "g-item" + ("" if dau else " reveal") + (" tall" if g["short"] else "") + (" hide" if an else "")
     nhom = nhom_cua(g, trang)
     return f"""<figure class="{cls}" data-type="{' '.join(nhom)}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
@@ -471,8 +475,7 @@ def luoi_video(ds, trang=None, dau=0):
     """Lưới video mới, xếp theo ngày đăng, mới nhất đứng đầu."""
     if not ds: return ""
     hien, _ = vua_o(ds, MOI_LAN)
-    co = lambda v: "(max-width: 700px) 50vw, 290px" if v["short"] else "(max-width: 700px) 100vw, 600px"
-    o = "".join(gitem(v, i < dau, trang, v["id"] not in hien, co(v)) for i, v in enumerate(ds))
+    o = "".join(gitem(v, i < dau, trang, v["id"] not in hien, CO_DOC if v["short"] else CO_NGANG) for i, v in enumerate(ds))
     return f'<div class="gmoi">{o}</div>' + ('<div class="center"><button class="btn ghost dark" type="button" data-them>Xem thêm video</button></div>' if len(hien) < len(ds) else "")
 
 def video_moi(trang):
@@ -813,7 +816,7 @@ def sp_media_json():
         m[sid] = d
     return json.dumps(m, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
 
-ANH_THIEU = "cA5FNYY5RhE"  # ảnh thay thế khi sản phẩm chưa có ảnh, cùng tên với DEFAULT_IMG trong shop.js
+ANH_THIEU = "chua-co-anh"  # ảnh thay thế khi sản phẩm chưa có ảnh, cùng tên với DEFAULT_IMG trong shop.js
 
 def sp_anh_trang(p):
     """Ảnh của sản phẩm, ảnh đại diện đứng đầu: khai cho Google, sitemap và ảnh hiện khi gửi link. Không có ảnh soạn sẵn thì lấy ảnh chủ web đăng."""
@@ -995,7 +998,7 @@ def build_misc():
     absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
     s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))
     s += absol(nav(0))
-    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p>Trang đã đổi địa chỉ, hoặc sản phẩm này nông trại đã ngừng bán.</p><p><a class="btn" href="/dat-hang.html">Xem cửa hàng</a> <a class="btn glass" href="/">Về trang chủ</a></p></div></section>'
+    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p>Trang đã đổi địa chỉ, hoặc sản phẩm này nông trại đã ngừng bán.</p><p style="margin-top:1.4rem"><a class="btn" href="/dat-hang.html">Xem cửa hàng</a> <a class="btn ghost dark" href="/">Về trang chủ</a></p></div></section>'
     s += absol(footer(0))
     open(OUT + "/404.html", "w").write(s)
 

@@ -25,7 +25,8 @@ except ImportError:
 
 TI_LE = {True: 720 / 998, False: 16 / 9}      # ngang : dọc của ảnh bìa Shorts và video ngang trên web
 RONG = {True: 720, False: 1280}               # số điểm ảnh ngang lớn nhất khi lưu
-NHO_NHAT = {True: .56, False: .6}             # ô cắt không nhỏ hơn chừng này so với ô lớn nhất, để ảnh còn nét
+NHO_NHAT = {True: (.56, .4), False: (.6,)}    # ô cắt không nhỏ hơn chừng này so với ô lớn nhất, để ảnh còn nét. Video dọc mà ô nào cũng dính chữ
+                                              # thì tìm lại tới ô nhỏ hơn: vẫn đủ nét cho ô video, và sạch chữ (video ghép nhiều ảnh, chữ ở giữa)
 _doc_chu = _tim_mat = None
 
 
@@ -160,13 +161,23 @@ def net(im):
 def chon(khung, doc, da_co=(), doc_san=None):
     """(ảnh đã cắt, điểm, có dính chữ không, khung số mấy). da_co: vân tay ảnh bìa và khung hình của các video khác, để không có
     hai ô giống nhau: nhiều video của nông trại dùng chung một đoạn vẫy chào."""
+    doc_san = doc_san or [doc_khung(im) for im in khung]
+    for k, nho_nhat in enumerate(NHO_NHAT[doc]):
+        d, i, chu, a = max(_ung_vien(khung, doc, da_co, doc_san, nho_nhat, k > 0), key=lambda u: u[0])
+        if not chu: break
+    if a.width > RONG[doc]: a = a.resize((RONG[doc], round(RONG[doc] / TI_LE[doc])), Image.LANCZOS)
+    return a, float(d), bool(chu), i + 1
+
+
+def _ung_vien(khung, doc, da_co, doc_san, nho_nhat, ghep):
+    """[(điểm, khung số mấy, có dính chữ không, ảnh đã cắt)]. ghep: đang tìm trong video ghép nhiều ảnh, phải tránh cả khe trắng giữa các ảnh."""
     ung_vien = []
     do_net = [net(im) for im in khung]
     for i, im in enumerate(khung):
         W, H = im.size
-        chen, logo, nho, mat = phan_loai(doc_san[i] if doc_san else doc_khung(im), W, H, doc)
+        chen, logo, nho, mat = phan_loai(doc_san[i], W, H, doc)
         dau = [vung_dau(m, W, H) for m in mat]
-        x, y, w, h = _luoi(W, H, TI_LE[doc], NHO_NHAT[doc])
+        x, y, w, h = _luoi(W, H, TI_LE[doc], nho_nhat)
         to = w / w.max()
         diem = .55 * to + .15 * do_net[i] / max(do_net) - (.08 if i == 2 else 0)   # khung thứ 3 hay rơi vào đoạn vẫy chào cuối video
         if giong(van_tay(im), da_co): diem = diem - .6
@@ -186,16 +197,14 @@ def chon(khung, doc, da_co=(), doc_san=None):
             gx, gy = ((m[0] + m[2]) / 2 - x) / w, ((m[1] + m[3]) / 2 - y) / h
             co_mat = np.maximum(co_mat, np.where(tron, .25 - .3 * np.abs(gx - .5) - .3 * np.maximum(0, gy - .55), 0))
         diem += co_mat
-        diem -= 2 * _trang(im, x, y, w, h)
+        diem -= 2 * _trang(im, x, y, w, h) if not ghep else 6 * _trang(im, x, y, w, h, 232)
         for k in np.argsort(-diem)[:40]:
             o = tuple(int(round(v)) for v in (x[k], y[k], x[k] + w[k], y[k] + h[k]))
             a = im.crop(o)
             d = diem[k]
             if giong(van_tay(a), da_co): d -= .6
             ung_vien.append((d, i, dinh[k] > 0, a))
-    d, i, chu, a = max(ung_vien, key=lambda u: u[0])
-    if a.width > RONG[doc]: a = a.resize((RONG[doc], round(RONG[doc] / TI_LE[doc])), Image.LANCZOS)
-    return a, float(d), bool(chu), i + 1
+    return ung_vien
 
 
 def _luoi(W, H, tl, nho):
@@ -215,10 +224,10 @@ def _phan_dinh(x, y, w, h, c):
     return np.maximum(dx, 0) * np.maximum(dy, 0) / (w * h)
 
 
-def _trang(im, x, y, w, h):
+def _trang(im, x, y, w, h, sang=244):
     """Phần ô cắt là mảng trắng phẳng: nền của chữ chèn hoặc khung giấy trống."""
     k = 8
-    t = np.asarray(im.resize((im.width // k, im.height // k), Image.BOX)).min(axis=2) > 244
+    t = np.asarray(im.resize((im.width // k, im.height // k), Image.BOX)).min(axis=2) > sang
     c = np.zeros((t.shape[0] + 1, t.shape[1] + 1))
     c[1:, 1:] = t.cumsum(0).cumsum(1)
     x0, y0 = (x / k).astype(int), (y / k).astype(int)

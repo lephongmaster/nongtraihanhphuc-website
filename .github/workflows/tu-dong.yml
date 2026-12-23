@@ -18,12 +18,14 @@ jobs:
     if: github.repository == 'lephongmaster/nongtraihanhphuc-website'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      NHANH: main # đổi sang nhánh khác là chạy thử: không gọi GitHub Pages, không báo chủ web
     # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
     steps:
       - name: Lấy mã nguồn mới nhất
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh repo clone "$GITHUB_REPOSITORY" . -- -q --depth 1
+        run: gh repo clone "$GITHUB_REPOSITORY" . -- -q --depth 1 --branch "$NHANH"
       - name: Đọc sản phẩm, bài viết, video
         id: doc
         continue-on-error: true

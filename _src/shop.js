@@ -11,7 +11,7 @@
   var API_SP = (window.SHOP_ADMIN_API || '').trim(); // danh sách sản phẩm có thêm danh mục, giá gốc, hết hàng, nhãn
   var DEMO = window.SHOP_DEMO ? window.DEMO : null;  // bản xem thử: dữ liệu trong trình duyệt, không gọi Google
   var KEY_CART = 'nthp_cart_v1', KEY_SP = 'nthp_sp_v1', SEP = '||';
-  var IMG_BASE = 'assets/img/', DEFAULT_IMG = 'cA5FNYY5RhE';
+  var IMG_BASE = 'assets/img/', DEFAULT_IMG = 'chua-co-anh'; // sản phẩm chưa có ảnh: logo nông trại, không mượn ảnh sản phẩm khác
 
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }

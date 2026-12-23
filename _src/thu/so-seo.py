@@ -127,7 +127,8 @@ def soat():
     for p in hien:
         n = len(toi[dia_chi(p)])
         if n < 2: loi.append(f"{p}: chỉ có {n} trang dẫn link tới")
-    if len(toi[WEB + "san-pham.html"]) < 17: loi.append("san-pham.html phải có link từ trang chủ, trang đặt mua và mọi bài viết")
+    for p in hien:
+        if (p == "index.html" or p.startswith("kien-thuc/") and p != "kien-thuc/index.html") and p not in toi[WEB + "san-pham.html"]: loi.append(p + ": thiếu link tới san-pham.html")
     for p in set(SP.values()) - AN_HANG:
         if "dat-hang.html" not in toi.get(dia_chi(p), ()): loi.append(p + ": trang đặt mua không có link tới")
     for l in loi: print("LỖI", l)

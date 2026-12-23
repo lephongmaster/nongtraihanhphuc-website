@@ -47,16 +47,17 @@ const LOAI={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
  fs.readFile(path.join(D,path.normalize(p)),(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':LOAI[path.extname(p)]||'application/octet-stream'});r.end(b)})});
 async function web(b,U,ten,vp){
- const c=await b.newContext({viewport:vp,isMobile:ten==='dt',hasTouch:ten==='dt',reducedMotion:'reduce'}),loi=[];await c.route(/youtube|ytimg|script\.google/,r=>r.abort());
+ const c=await b.newContext({viewport:vp,deviceScaleFactor:ten==='dt'?2.75:2,isMobile:ten==='dt',hasTouch:ten==='dt',reducedMotion:'reduce'}),loi=[];await c.route(/youtube|ytimg|script\.google/,r=>r.abort());
  const g=await c.newPage();g.on('pageerror',e=>loi.push(e.message));
  const o=(s)=>g.evaluate(s=>[...document.querySelectorAll(s+' .g-item')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.type.split(' '),o:e.dataset.short==='1'?1:2,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight})),s);
  const cot=ten==='pc'?4:2;
  const kin=(x,noi)=>{const h={};x.forEach(e=>h[e.y]=(h[e.y]||0)+e.o);const y=Object.keys(h).map(Number).sort((a,b)=>a-b);y.slice(0,-1).forEach(i=>A.equal(h[i],cot,noi+': hàng bị hở'));
   x.forEach(e=>A(x.filter(f=>f.y===e.y).every(f=>Math.abs(f.h-e.h)<=1),noi+': ô cao thấp không đều'))};
- const anh=async noi=>{ // cuộn cho ảnh tải hết, ảnh nào cũng phải có và đủ nét
+ const anh=async noi=>{ // cuộn cho ảnh tải hết, ảnh nào cũng phải có, và trình duyệt phải chọn bản đủ nét (ảnh gốc nhỏ thì phải là chính ảnh gốc)
   await g.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=500){scrollTo(0,y);await new Promise(r=>setTimeout(r,40))}});await g.waitForTimeout(300);
-  const x=await g.evaluate(()=>[...document.querySelectorAll('.gmoi .g-item:not(.hide) img')].filter(i=>i.offsetParent).map(i=>[i.currentSrc,i.complete?i.naturalWidth:0,i.offsetWidth]));
-  x.forEach(i=>A(i[1]>=Math.min(i[2],470),noi+': ảnh hỏng hoặc mờ '+i))};
+  const x=await g.evaluate(()=>Promise.all([...document.querySelectorAll('.gmoi .g-item:not(.hide) img')].filter(i=>i.offsetParent).map(async i=>{const f=new Image();f.src=i.currentSrc;await f.decode().catch(()=>0);
+   return {anh:i.currentSrc.replace(/.*img/,''),co:f.naturalWidth,goc:Number(i.getAttribute('width')),o:i.offsetWidth}})));A(x.length,noi);
+  x.forEach(i=>A(i.co>=Math.min(1.7*i.o,i.goc),noi+': ảnh hỏng hoặc mờ '+JSON.stringify(i)));if(process.env.KE)console.log(ten,noi,x.map(i=>(i.co/i.o).toFixed(1)).join(' '))};
  const tran=async noi=>{const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],noi+' tràn ngang '+w)};
  // trang Kỹ thuật
  await g.goto(U+'kien-thuc/');const coKT=await g.locator('#video').count();
