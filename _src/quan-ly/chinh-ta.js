@@ -1108,7 +1108,7 @@ măng chồi búp cây đọt cành ngọn tre mầm trái quả mụt còn rễ
 nước gió thuốc bên người tiếng qua sang dân điếu vải tre > lào | lào > cai | rao > hàng bán vặt giảng miễn | giao > bán động | riêng > hai | rữa > nát ra | dây > phút | khoản > tiền nợ thu vay chi phí đầu
 vào trong một các từng nhiều > khoản khoảng | buông > bán | mối thợ máy que mỏ > hàn hàng | đang > lát | phát > quan | cố > gắn | đất > các | suy > nghĩ | lẻ > ra | tính > hiệu | giữa > nước nhiều mặt
 sắc > lệnh | chống > lại phá | cấu > trúc | tranh > tụng | ra > mặt tay | bỏ > trốn | bán > son | buôn > xuôi | cải > soong | chăm > bẳm người | mắc > lưới | chồng > theo gần xa lấn | chữ > tình | củ > năn
-đủ > mặc | lối > lại vào ra | gạo cơm > lức | gần > lửa | sẻ > đôi | ích > nước | lần > lữa | long > tong | lồng > lộng | lỡ > mồm miệng tay | mở > màn | nên > chồng | non > nước | quảng > trị | cát > xét
+đủ > mặc | lối > lại vào ra | gạo cơm > lức | gần > lửa | sẻ > đôi | ích > nước | lần > lữa | long > tong | lồng > lộng | lỡ > mồm miệng tay | mở > màn | non > nước | quảng > trị | cát > xét
 sây > sát | sỉ > vả | sĩ > số | thanh > sắc | trẻ > măng lạc | trốn > nắng | trống > gió | trương > mục | xuất > vốn | xúc > xắc | xuýt > nữa | một hai > trục
 giành > lấy thế được giật thắng quyền phần điểm lợi chỗ | căng bọt bọc > ra | dải > ngân | chín > thức | các > móng sông biển vàng khoản trị kiện | vẽ > mặt | một > châu nan | đồng > đại đều | đỗ > nên
 nhà > trẻ | nổi > nửa | mặt > lạ | dạng > đông | trở > người mình chứng | hơi > lâu | khán thính > giả | tạo làm xây dựng gây tác > nên | giờ > chưa | lên > lương | chở > các | bắt > rễ | trị > số | giang > hồ
@@ -1151,7 +1151,7 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
    'vũng tàu|bà rịa|phù hợp|đặc biệt|nổi bật|dễ dàng|đơn giản|nhanh chóng|lâu dài,lâu đài|ổn định|bình thường|trung bình|bắt đầu|kết quả|chia sẻ|trải nghiệm|sẵn sàng|hỗ trợ,họ trở|sửa chữa,+sữa chua,sữa chúa|sản xuất|xuất khẩu|dành cho|đầy đủ,dây dù|' +
    'thoải mái|tỷ lệ,tỉ lệ|chất bảo|tuổi thọ,+tuổi thơ|đất đai';
   // Ba chữ liền nhau viết đúng, trong đó có hai chữ trông như cụm viết sai: "tăng vẻ sinh động" không phải "vệ sinh"
-  var BA_CHU = 'vẻ sinh động|về sinh hoạt|về sinh sống|về sinh lý|dải phân cách|chất bao quát|công tắc điện|công tắc đèn|sự dùng dằng|gió heo may|từ nhiên liệu|rất ích kỷ|mạnh tổng hợp|mạnh tổng lực|màu sặc sỡ|đặt quyền lợi|sống trung thực|sống trung thành|tế bào đảm|hai lòng đỏ|hai lòng trắng|hai lòng bàn|bàn trải một|bàn trải khăn|bàn trải tấm|bàn trải chiếu|chúng thực sự|chúng thực ra|chúng thực chất|cung cấp tốt|nâng cấp tốt|dải nhiệt độ|dễ sâu bệnh|dễ sâu răng|dễ phụ thuộc|giá đổ buôn|giá đổ sỉ|giá đổ đống|hàng củ quả|hàng củ cải|thường chú ý|thường chú trọng|thường chú tâm|để giành chiến|để giành giải|để giành lấy|để giành lại|để giành được|cây che bóng|cây che nắng|cây che phủ|con mắc bệnh|rễ chịu úng|rễ chịu ngập|rễ chịu hạn|dao cho sắc|dao cho bén|dao trong người';
+  var BA_CHU = 'vợ nên chồng|vẻ sinh động|về sinh hoạt|về sinh sống|về sinh lý|dải phân cách|chất bao quát|công tắc điện|công tắc đèn|sự dùng dằng|gió heo may|từ nhiên liệu|rất ích kỷ|mạnh tổng hợp|mạnh tổng lực|màu sặc sỡ|đặt quyền lợi|sống trung thực|sống trung thành|tế bào đảm|hai lòng đỏ|hai lòng trắng|hai lòng bàn|bàn trải một|bàn trải khăn|bàn trải tấm|bàn trải chiếu|chúng thực sự|chúng thực ra|chúng thực chất|cung cấp tốt|nâng cấp tốt|dải nhiệt độ|dễ sâu bệnh|dễ sâu răng|dễ phụ thuộc|giá đổ buôn|giá đổ sỉ|giá đổ đống|hàng củ quả|hàng củ cải|thường chú ý|thường chú trọng|thường chú tâm|để giành chiến|để giành giải|để giành lấy|để giành lại|để giành được|cây che bóng|cây che nắng|cây che phủ|con mắc bệnh|rễ chịu úng|rễ chịu ngập|rễ chịu hạn|dao cho sắc|dao cho bén|dao trong người';
   // Sai cả vần, các cách trên không bắt được
   var SAI_CUM = { 'giăm cành': 'giâm cành', 'giam cành': 'giâm cành', 'thăm quan': 'tham quan', 'chuẩn đoán': 'chẩn đoán', 'đọc giả': 'độc giả', 'như dậy': 'như vậy', 'vì dậy': 'vì vậy' };
 
@@ -1216,7 +1216,7 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
     var s = nfc(text), ra = [], bo = Object.create(null);
     (boQua || []).forEach(function (x) { bo[nfc(x).toLowerCase()] = 1; });
     var che = s.replace(/https?:\/\/\S+|www\.\S+|\S+@\S+|#[^\s#]+|(?:\d{2,}[.\s]?){3,}/g, function (m) { return m.replace(/[^\n]/g, '\u0001'); }); // bỏ qua link, email, hashtag, số điện thoại
-    function them(tu, den, dung, ly) { var sai = s.slice(tu, den); if (!bo[sai.toLowerCase()]) ra.push({ sai: sai, dung: dung, tu: tu, den: den, ly: ly }); }
+    function them(tu, den, dung, ly) { var sai = s.slice(tu, den), bao = !bo[sai.toLowerCase()]; if (bao) ra.push({ sai: sai, dung: dung, tu: tu, den: den, ly: ly }); return bao; }
     var tu = [], m, re = /[\p{L}\p{M}]+/gu;
     while ((m = re.exec(che))) tu.push({ w: m[0], l: m[0].toLowerCase(), tu: m.index, den: m.index + m[0].length, so: /\d/.test(che[m.index - 1] || '') || /\d/.test(che[m.index + m[0].length] || '') });
     function lien(a, b) { return a && b && /^[ \u00a0]+$/.test(che.slice(a.den, b.tu)); }
@@ -1233,10 +1233,20 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
       var dau = che.lastIndexOf('\n', tu[i].tu) + 1, cuoi = che.indexOf('\n', tu[i].tu), dong = (che.slice(dau, cuoi < 0 ? che.length : cuoi).match(/[\p{L}\p{M}]+/gu) || []);
       return dong.filter(function (w) { return w[0] !== w[0].toLowerCase(); }).length < dong.length * 0.6;
     }
+    var nghi = Object.create(null); // chữ bị báo trong cụm -> { dung: chữ đúng của nó, lan: mấy lần }. Có hơn một cách sửa thì dung = ''
+    function ghiNghi(w, cum, cho) {
+      var d = cum[0].split(' ')[cho], n; if (d === w) return;
+      n = nghi[w] = nghi[w] || { dung: d, lan: 0 }; n.lan++;
+      if (n.dung !== d || cum.some(function (c) { return c.split(' ')[cho] !== d; })) n.dung = '';
+    }
     tu.forEach(function (x, i) {
       if (x.xong) return;
       var y = lien(x, tu[i + 1]) ? tu[i + 1] : null, truoc = lien(tu[i - 1], x) ? tu[i - 1].l : '', z = y ? y.l : '', cum = y && xetCum(truoc, x.l, z, lien(y, tu[i + 2]) ? tu[i + 2].l : /^[ \u00a0]*[,.;:!?\n]/.test(che.slice(y.den, y.den + 3)) ? '$' : '');
-      if (cum) { y.xong = 1; them(x.tu, y.den, cum.map(function (d) { d = d.split(' '); return hoaTheo(x.w, d[0]) + ' ' + hoaTheo(y.w, d[1]); }), 'sai cụm'); return; }
+      if (cum) {
+        y.xong = 1;
+        if (them(x.tu, y.den, cum.map(function (d) { d = d.split(' '); return hoaTheo(x.w, d[0]) + ' ' + hoaTheo(y.w, d[1]); }), 'sai cụm')) { ghiNghi(x.l, cum, 0); ghiNghi(y.l, cum, 1); } else x.nhan = y.nhan = 1; // nhan: chủ web đã nhận là đúng
+        return;
+      }
       if (x.so) return;
       if (x.l === 'khoản' && KHOANG.test(che.slice(x.den, x.den + 24)) && !/^(tài|điều|chuyển)$/.test(truoc)) { them(x.tu, x.den, [hoaTheo(x.w, 'khoảng')], 'sai chữ'); return; }
       var coDau = /[^\x00-\x7f]/, ten = tenRieng(i);
@@ -1249,6 +1259,17 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
       var gy = goiY(x.l), dinh = gy.length ? '' : tachDoi(x.l);
       if (!gy.length && x.w[0] !== x.l[0]) return; // tên riêng nước ngoài
       them(x.tu, x.den, dinh ? [dinh] : gy.map(function (g) { return hoaTheo(x.w, g); }), dinh ? 'viết dính nhau' : 'không đúng chính tả');
+    });
+    // Ai gõ lẫn thường lẫn cùng một chữ suốt bài: chữ bị báo ở hai cụm trở lên, mà cả bài hầu như không có chỗ nào viết đúng, thì báo luôn các chỗ còn lại
+    Object.keys(nghi).forEach(function (w) {
+      var n = nghi[w], k = khoa(w), h = HIEM[w] ? HIEM[w].tru : {}, con = [], dung = 0;
+      if (!n.dung || n.lan < 2) return;
+      tu.forEach(function (x, i) {
+        if (x.l !== w || tenRieng(i) || ra.some(function (l) { return l.tu < x.den && l.den > x.tu; })) return;
+        var a = khoa(ke(i, -1)), b = khoa(ke(i, 1)), a2 = tu[i - 2] ? khoa(tu[i - 2].l) : '', b2 = tu[i + 2] ? khoa(tu[i + 2].l) : '';
+        if (x.nhan || DUNG[a + ' ' + k] || DUNG[k + ' ' + b] || h['<' + a] || h['>' + b] || BA[a2 + ' ' + a + ' ' + k] || BA[a + ' ' + k + ' ' + b] || BA[k + ' ' + b + ' ' + b2]) dung++; else con.push(x);
+      });
+      if (dung * 4 <= n.lan) con.forEach(function (x) { them(x.tu, x.den, [hoaTheo(x.w, n.dung)], 'lặp lại trong bài'); });
     });
     function quet(r, dung, ly) { var k; while ((k = r.exec(che))) them(k.index, k.index + k[0].length, [dung(k)], ly); }
     quet(new RegExp('(\\d[\\d.,]*)(' + DON_VI_CHU + ')(?![\\p{L}\\p{M}])', 'giu'), function (k) { return k[1] + ' ' + k[2]; }, 'dính chữ');

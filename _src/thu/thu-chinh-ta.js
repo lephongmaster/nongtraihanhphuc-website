@@ -20,7 +20,12 @@ xâu 50cm > sâu|cách nhao > nhau|nứa tre > lứa|nứa măng > lứa|chướ
 bàn dao cho khách > giao|cửa hang bán lẻ > hàng|Trời bắt đầu nóng nên. > lên|Hạt đã nên mầm. > lên|nguyên niệu > liệu|vệ xinh vườn > sinh|hướng dẩn trồng > dẫn|bão quản nơi khô > bảo|sửa chua > sữa|dinh dưởng > dưỡng|rể con > rễ|fơi nắng > phơi`.split(/[|\n]/).map(x=>x.split(' > '));
 const sot=SAI.filter(([s,d])=>!C.chinhTa(s).some(l=>l.dung.some(x=>x.toLowerCase().includes(d))));A.deepEqual(sot,[]);
 
-// 3. Cố ý gõ lẫn từng chữ một trong các bài đúng ở trên, chữ nào thành một chữ khác có nghĩa cũng tính: xem bắt được bao nhiêu phần trăm
+// 3. Lẫn cùng một chữ suốt bài thì chỗ nào cũng báo; bài có dùng chữ đó đúng nghĩa, hoặc chủ web đã bấm "Bỏ qua", thì chỉ báo các cụm chắc sai
+const LAP='Kỹ thuật chồng tre Tứ Quý. Muốn có măng sớm thì phải chồng đúng cách. Bà con nhận cây thì chồng trong hai ngày.',lap=(t,bo)=>C.chinhTa(t,bo).map(l=>l.sai);
+A.deepEqual(lap(LAP),['thuật chồng','phải chồng','chồng']);A.equal(C.suaChinhTa(LAP,C.chinhTa(LAP)),LAP.replace(/chồng/g,'trồng'));
+A.deepEqual(lap(LAP+' Vợ chồng tôi làm vậy.'),['thuật chồng','phải chồng']);A.deepEqual(lap(LAP,['phải chồng']),['thuật chồng']);A.deepEqual(lap(LAP,['chồng']),['thuật chồng','phải chồng']);
+
+// 4. Cố ý gõ lẫn từng chữ một trong các bài đúng ở trên, chữ nào thành một chữ khác có nghĩa cũng tính: xem bắt được bao nhiêu phần trăm
 const doi=(a,b)=>w=>w.replace(a,b),dau=(a,b)=>w=>w.normalize('NFD').replace(a,b).normalize('NFC'),NG='[aăâeêoôơuư]',goc=w=>w.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC');
 const KIEU={'s thành x':doi(/^s/,'x'),'x thành s':doi(/^x/,'s'),'tr thành ch':doi(/^tr/,'ch'),'ch thành tr':doi(/^ch/,'tr'),'l thành n':doi(/^l/,'n'),'n thành l':doi(/^n(?![gh])/,'l'),'r thành d':doi(/^r/,'d'),'d thành r':doi(/^d/,'r'),
  'gi thành d':w=>new RegExp('^gi'+NG).test(goc(w))?w.replace(/^gi/,'d'):w,'d thành gi':w=>new RegExp('^d'+NG).test(goc(w))?w.replace(/^d/,'gi'):w,'ng thành n':doi(/ng$/,'n'),'n thành ng':w=>/[^iêy]n$/.test(goc(w))?w+'g':w,

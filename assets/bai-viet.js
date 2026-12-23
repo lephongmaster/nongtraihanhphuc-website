@@ -5,11 +5,11 @@
   'use strict';
   var K_NHAP = 'nthp_ql_nhap_bai', K_CUM = 'nthp_ql_cum', WEB = 'https://nongtraihanhphuc.com/', HTML_DAI = 45000; // một ô Google Sheets chứa tối đa 50.000 ký tự
   var NHOM = ['Chọn giống', 'Kỹ thuật trồng', 'Chăm sóc', 'Thu hoạch', 'Đặt giống', 'Chế biến măng'];
-  // BAI_TU_LEN: chủ web có cho máy tự đưa bài lên theo lịch không (BAI_VIET_TU_LEN trong _src/content.py)
-  var TU_LEN = window.BAI_TU_LEN, WEB_DOI = TU_LEN ? 'Web sẽ đổi theo, thường mất 10–30 phút.' : 'Nhắn Claude “Đưa bài viết mới lên web” thì web mới đổi.';
 
   window.BAI_VIET = function (q) {
     var S = q.S, app = q.app, $ = q.$, esc = q.esc;
+    // BAI_TU_LEN: chủ web có cho máy tự đưa bài lên web theo lịch không (BAI_VIET_TU_LEN trong _src/content.py)
+    var tuLen = q.DEMO || window.BAI_TU_LEN, WEB_DOI = q.DEMO ? 'Đây là bản xem thử, web thật không đổi.' : tuLen ? 'Web sẽ đổi theo, thường mất 10–30 phút.' : 'Nhắn Claude “Đưa bài viết mới lên web” thì web mới đổi.';
     var E = null, soan = null, bang = null, co = {}, web = [], loc = 'all', tu = '', dangTai = false; // E: bài đang soạn; web: các bài đang có trên web; co: cỡ thật của ảnh bìa
 
     function taiWeb() { return fetch('assets/bai-viet.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (a) { web = a; }).catch(function () {}); }
@@ -40,7 +40,7 @@
       $('.rows').addEventListener('change', function (e) {
         if (e.target.type !== 'checkbox') return;
         var b = tim(e.target.closest('.row').dataset.id), v = e.target.checked;
-        hien(b, v, (!v ? 'Đã ẩn. ' : TU_LEN ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
+        hien(b, v, (!v ? 'Đã ẩn. ' : tuLen ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
       });
       hang();
       taiWeb().then(hang);
@@ -50,7 +50,7 @@
       var chu = q.plain(tu).split(/\s+/).filter(Boolean), song = S.posts.filter(function (b) { return !b.deleted; }), cu = web.filter(function (w) { return !w.id; }), cho = S.posts.filter(lech).length;
       function khop(b) { var t = q.plain(b.tieuDe + ' ' + b.nhom); return chu.every(function (w) { return t.indexOf(w) >= 0; }); }
       document.getElementById('sum').textContent = song.filter(function (b) { return b.show; }).length + ' bài đã đăng ở đây, ' + cu.length + ' bài có sẵn trên web';
-      document.getElementById('cho').innerHTML = cho && web.length && !TU_LEN ? '<p class="note">' + cho + ' bài đang chờ. ' + WEB_DOI + '</p>' : '';
+      document.getElementById('cho').innerHTML = cho && web.length && !tuLen ? '<p class="note">' + cho + ' bài đang chờ. ' + WEB_DOI + '</p>' : '';
       $('.cats').innerHTML = LOC.map(function (l) {
         var n = l[0] === 'all' ? song.length : S.posts.filter(function (b) { return tinhTrang(b)[0] === l[0]; }).length;
         return l[0] !== 'all' && !n && loc !== l[0] ? '' : '<button type="button" data-f="' + l[0] + '" aria-pressed="' + (loc === l[0]) + '">' + l[1] + '<span>' + n + '</span></button>';
@@ -98,7 +98,7 @@
     }
     function chia(b) {
       taiWeb().then(function () {
-        if (!q.DEMO && !tren(b)) return q.toast('Bài chưa lên web. ' + WEB_DOI + ' Lên rồi hãy gửi link, kẻo khách mở ra trang trống.');
+        if (!tren(b)) return q.toast('Bài chưa lên web. ' + WEB_DOI + (q.DEMO ? '' : ' Lên rồi hãy gửi link, kẻo khách mở ra trang trống.'));
         q.guiLink(b.tieuDe, b.tieuDe, linkOf(b.diaChi));
       });
     }
@@ -279,7 +279,7 @@
         var truoc = tim(toi.id), cum = q.get(K_CUM) || {}; if (truoc) Object.assign(truoc, r.post); else S.posts.unshift(r.post);
         cum[toi.id] = toi.cum || undefined; q.set(K_CUM, cum);
         clearTimeout(hen); localStorage.removeItem(K_NHAP); if (E === toi) { E = null; loc = 'all'; tu = ''; location.hash = 'bai-viet'; }
-        q.toast(!dang ? 'Đã lưu, chưa hiện trên web.' : (TU_LEN && !toi.dang ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
+        q.toast(!dang ? 'Đã lưu, chưa hiện trên web.' : (tuLen && !toi.dang ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
       }).catch(function (x) { q.fail(x); tat.forEach(function (b) { b.disabled = false; }); nut.textContent = chu; });
     }
     return { ds: ds, mo: mo };
