@@ -1,4 +1,4 @@
-/* Trang quản lý: sản phẩm và đơn hàng ở đây, bài viết ở bai-viet.js. Máy chủ: _src/quan-ly/QuanLy.gs. Bản xem thử (SHOP_DEMO) lưu trong trình duyệt qua demo.js. */
+/* Trang quản lý: sản phẩm và đơn hàng ở đây, bài viết ở bai-viet.js, video ở video.js. Máy chủ: _src/quan-ly/QuanLy.gs. Bản xem thử (SHOP_DEMO) lưu trong trình duyệt qua demo.js. */
 (function () {
   'use strict';
   var API = (window.SHOP_ADMIN_API || '').trim(), DEMO = window.SHOP_DEMO ? window.DEMO : null, MEDIA = window.SP_MEDIA || {};
@@ -115,6 +115,10 @@
         if (b.show && !b.dang) b.dang = Date.now();
         r = { post: copy(b) }; if (a !== 'docBai') delete r.post.html;
       }
+      else if (a === 'video') {
+        r = { video: { id: d.id, ten: d.ten, co: d.co, nhom: d.nhom, luc: d.co === null ? 0 : Date.now() } };
+        db.videos = db.videos.filter(function (x) { return x.id !== d.id; }).concat(r.video);
+      }
       try {
         if (a === 'anh') r = { url: DEMO.saveImg('data:' + d.type + ';base64,' + d.data) };
         else DEMO.write(db);
@@ -123,7 +127,7 @@
     });
   }
   function load() {
-    return api('ds').then(function (r) { S.products = r.products; S.orders = r.orders; S.posts = r.posts; S.ready = true; badge(); });
+    return api('ds').then(function (r) { S.products = r.products; S.orders = r.orders; S.posts = r.posts; S.videos = r.videos; S.ready = true; badge(); });
   }
   function badge() {
     var n = S.orders.filter(function (o) { return o.status === 'Mới'; }).length, b = document.getElementById('ql-new');
@@ -161,7 +165,7 @@
 
   function viewList() {
     var draft = get(K_DRAFT);
-    app.innerHTML = '<div class="ql-head"><div><h1>Sản phẩm</h1><p id="sum"></p></div><a class="btn" href="#moi">Đăng sản phẩm mới</a></div>' +
+    app.innerHTML = '<section id="hoi"></section><div class="ql-head"><div><h1>Sản phẩm</h1><p id="sum"></p></div><a class="btn" href="#moi">Đăng sản phẩm mới</a></div>' +
       (draft ? '<p class="note">Có bản đang soạn dở' + (draft.name ? ': <b>' + esc(draft.name) + '</b>' : '') + '. <a href="#' + (draft.isNew ? 'moi' : 'sua=' + encodeURIComponent(draft.id)) + '">Soạn tiếp</a> <button type="button" class="linkbtn" id="drop">Bỏ</button></p>' : '') +
       '<div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tên, mã, danh mục" aria-label="Tìm sản phẩm" value="' + esc(S.q) + '"></label>' +
       '<div class="cats" role="group" aria-label="Lọc sản phẩm"></div></div><ul class="rows"></ul>';
@@ -545,19 +549,22 @@
   /* ---------- điều hướng ---------- */
   var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, toast: toast, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, taiAnh: taiAnh, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
     trangCua: function (id) { return TRANG[id]; } });
+  var vid = VIDEO({ S: S, app: app, $: $, esc: esc, plain: plain, api: api, toast: toast, fail: fail, ytImg: ytImg, closeMenu: closeMenu, DEMO: DEMO });
   function route() {
     if (!S.ready) return;
     closeMenu();
-    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h);
-    var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; // máy chủ bản cũ chưa có phần bài viết
-    [!od && !bv, bv, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
+    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h), vd = !!S.videos && h === 'video';
+    var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; nav.children[2].hidden = !S.videos; // máy chủ bản cũ chưa có phần bài viết, phần video
+    [!od && !bv && !vd, bv, vd, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
     if (h === 'moi') viewEdit(null);
     else if (h.indexOf('sua=') === 0) viewEdit(decodeURIComponent(h.slice(4)));
     else {
       E = null;
       if (bv) { if (h === 'bai-viet') bai.ds(); else bai.mo(h === 'viet-bai' ? null : decodeURIComponent(h.slice(8))); }
-      else if (od) { viewOrders(); load().then(function () { if (location.hash === '#don-hang') viewOrders(); }).catch(fail); } else viewList();
+      else if (vd) vid.ds();
+      else if (od) { viewOrders(); load().then(function () { if (location.hash === '#don-hang') viewOrders(); }).catch(fail); } else { viewList(); vid.ve(); }
     }
+    vid.tai(); // có video mới đang chờ trả lời thì hỏi
     scrollTo({ top: 0, behavior: 'instant' });
   }
   function start() {

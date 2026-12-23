@@ -432,20 +432,19 @@ def card_article(a, depth=0, h="h3", dau=False):
 </a>"""
 
 TYPE_LABEL = nhom_video.TEN
-def _video_moi():
-    """Video tự lấy từ kênh YouTube, mới nhất đứng đầu (nguon/video.py ghi vào video.json)."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "video.json")
-    return json.load(open(f, encoding="utf-8"))["video"] if os.path.exists(f) else []
-VIDEO = _video_moi()
+# Do nguon/video.py ghi: video trên web (mới nhất đứng đầu), video đang chờ chủ web trả lời, video mới mà máy không hỏi vì không hợp, lý do video đã đồng ý mà chưa lên được
+KHO_VIDEO = {"video": [], "cho": [], "bo_qua": [], "vuong": {}, **doc_json("video.json", {})}
+VIDEO = KHO_VIDEO["video"]
 _NHOM = {v["id"]: v["nhom"] for v in VIDEO}
-# Nối kênh rồi thì video.json có cả video của thư viện soạn tay. Thiếu video nào là Ngài đã cho vào "Không lên web", hoặc khách không xem được nữa
+# Nối kênh rồi thì video.json có cả video của thư viện soạn tay. Thiếu video nào là chủ web không muốn hiện, hoặc khách không xem được nữa
 if any(g["id"] in _NHOM for g in GALLERY): GALLERY = [g for g in GALLERY if g["id"] in _NHOM]
 _SOAN_TAY = {g["id"]: {"t": g["t"], "short": g["short"]} for g in GALLERY}
 
 def nhom_cua(g, trang=None):
-    """Nhóm của một video: theo video.json (máy tự nhận ra hoặc theo danh sách phát Ngài chọn), chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
-    ds = [n for n in _NHOM.get(g["id"], []) if trang is None or n in nhom_video.cua_trang(trang)]
-    return ds or [g["type"]] if "type" in g else ds
+    """Nhóm của một video: theo video.json (chủ web chọn trong trang quản lý hoặc trên YouTube), chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
+    ds = _NHOM.get(g["id"]) or ([g["type"]] if "type" in g else [])
+    return [n for n in ds if trang is None or n in nhom_video.cua_trang(trang)]
+THU_VIEN = [g for g in GALLERY if nhom_cua(g, "thu-vien")]  # chủ web có thể chuyển một video của thư viện sang nhóm ở trang Kỹ thuật
 
 def ten_chinh(t):
     """Ô video chỉ ghi phần tên trước dấu "|" cho gọn. Tên đầy đủ có trong mô tả ảnh và khi mở video."""
@@ -458,7 +457,7 @@ CO_DOC, CO_NGANG = "(max-width: 700px) 40vw, 290px", "(max-width: 700px) 58vw, 6
 
 def gitem(g, dau=False, trang="thu-vien", an=False, co="(max-width: 700px) 40vw, 320px"):
     cls = "g-item" + ("" if dau else " reveal") + (" tall" if g["short"] else "") + (" hide" if an else "")
-    nhom = nhom_cua(g, trang)
+    nhom = nhom_cua(g, trang) or nhom_cua(g)
     return f"""<figure class="{cls}" data-type="{' '.join(nhom)}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
  <img {ANH_NGAY if dau else ANH_SAU} {img_attrs(g['id'], co)} alt="{E(g['t'])}">
  <span class="play">▶</span>
@@ -519,7 +518,7 @@ def khung_video_moi():
 def build_index():
     DEPTH[0]=0
     featured = (BAI_MOI[:2] + [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)])[:6]
-    gal = [g for g in GALLERY if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
+    gal = [g for g in THU_VIEN if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
     site_ld = {"@type": "WebSite", "@id": SITE_URL + "#website", "name": SITE_NAME,
                "alternateName": ["Nông Trại Hạnh Phúc – Măng Tre Tứ Quý", "nongtraihanhphuc.com"],
                "url": SITE_URL, "inLanguage": "vi", "publisher": {"@id": ORG_ID}}
@@ -593,7 +592,7 @@ def build_index():
   <div class="sec-head reveal"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
   {gallery_filters()}
   <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
-  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY) + len(video_moi("thu-vien"))} video) →</a></div>
+  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(THU_VIEN) + len(video_moi("thu-vien"))} video) →</a></div>
  </div>
 </section>
 
@@ -776,7 +775,7 @@ def build_gallery():
     s += nav(0, "tv")
     vd = video_moi("thu-vien")
     s += f"""<section class="page-hero"><div class="wrap"><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
-<section class="sec"><div class="wrap">{gallery_filters()}{luoi_video(vd, "thu-vien", 2)}<div class="gallery">{''.join(gitem(g, not vd and i < 2) for i, g in enumerate(GALLERY))}</div></div></section>"""
+<section class="sec"><div class="wrap">{gallery_filters()}{luoi_video(vd, "thu-vien", 2)}<div class="gallery">{''.join(gitem(g, not vd and i < 2) for i, g in enumerate(THU_VIEN))}</div></div></section>"""
     s += footer(0)
     open(OUT + "/thu-vien.html", "w").write(s)
 
@@ -1050,7 +1049,7 @@ def khung_san_pham(ten, p, s):
 def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for p in SNAPSHOT if TRANG.get(p["id"]) == u for i in sp_anh_trang(p))
 
-TEP_QL = ("quan-ly.js", "quan-ly.css", "chinh-ta.js", "seo.js", "seo-bang.js", "soan.js", "bai-viet.js")  # nằm trong _src/quan-ly
+TEP_QL = ("quan-ly.js", "quan-ly.css", "chinh-ta.js", "seo.js", "seo-bang.js", "soan.js", "bai-viet.js", "video.js")  # nằm trong _src/quan-ly
 TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "seo-chung.js") + TEP_QL
 
 def build_misc():
@@ -1067,6 +1066,10 @@ def build_misc():
     open(OUT + "/assets/sp-trang.json", "w").write(nhung(TRANG) + "\n")
     # các bài đang có trên web, để trang quản lý biết bài nào đã lên (id, luc: bản lưu lần nào) và không đặt trùng tiêu đề, địa chỉ
     open(OUT + "/assets/bai-viet.json", "w").write("[" + ",\n".join(nhung({"diaChi": a["slug"], "tieuDe": a["title"], "tomTat": a["summary"], "nhom": a["cat"], "anh": anh_bai(a), **{k: a[k] for k in ("id", "luc") if k in a}}) for a in BAI) + "]\n")
+    # cho mục Video của trang quản lý: video nào đang có trên web, video nào đang chờ hỏi (máy chủ quản lý cũng đọc phần này để nhắn chủ web)
+    web = [{**{k: v[k] for k in ("id", "t", "d", "nhom")}, **{"t": s["t"] for s in [_SOAN_TAY.get(v["id"])] if s}} for v in VIDEO] or [{"id": g["id"], "t": g["t"], "d": "", "nhom": nhom_cua(g)} for g in GALLERY]
+    dong = lambda ds: "[" + ",\n".join(map(nhung, ds)) + "]"
+    open(OUT + "/assets/video.json", "w").write(f'{{"web":{dong(web)},\n"cho":{dong(KHO_VIDEO["cho"])},\n"bo_qua":{dong(KHO_VIDEO["bo_qua"])},\n"vuong":{nhung(KHO_VIDEO["vuong"])}}}\n')
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
@@ -1080,7 +1083,7 @@ def build_misc():
 def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
-    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};").replace("<!--PHONG-->\n", phong_links()))
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};window.VIDEO_NHOM={nhung([n[:3] for n in nhom_video.NHOM])};").replace("<!--PHONG-->\n", phong_links()))
 
 def ve_san():
     """Chụp lại phần sản phẩm do shop.js vẽ và đặt vào HTML của san-pham.html, dat-hang.html: Google và khách thấy ngay tên, giá, ảnh,

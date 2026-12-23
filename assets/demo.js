@@ -26,12 +26,18 @@
     var d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!d || !d.products) d = seed();
     if (!d.posts) d.posts = baiMau();
+    if (!d.videos) d.videos = [];
     return d;
+  }
+  // Mượn ba video đang có trên web làm video mới, để thử phần hỏi có đưa lên web không. k: assets/video.json
+  function videoMau(k) {
+    var lay = function (id, them) { return k.web.filter(function (v) { return v.id === id; }).map(function (v) { return Object.assign({}, v, { t: v.t + ' (video mẫu)' }, them); }); };
+    return { web: k.web.filter(function (v) { return !/^(?:rY_yhNt1w0I|wiHeYPH8TF0|rIlSxRzvY7k)$/.test(v.id); }), cho: lay('rY_yhNt1w0I').concat(lay('wiHeYPH8TF0', { nhom: [] })), bo_qua: lay('rIlSxRzvY7k', { ly_do: 'nói chuyện khác' }), vuong: {} };
   }
   function write(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
   function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
   window.DEMO = {
-    read: read, write: write,
+    read: read, write: write, video: videoMau,
     reset: function () { Object.keys(localStorage).forEach(function (k) { if (k === KEY || k.indexOf(IMG) === 0) localStorage.removeItem(k); }); },
     img: function (t) { return localStorage.getItem(IMG + t.slice(5)) || ''; },
     saveImg: function (dataUrl) { var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(IMG + id, dataUrl); return 'demo:' + id; },

@@ -1,17 +1,19 @@
 /**
- * TRANG QUẢN LÝ SẢN PHẨM VÀ BÀI VIẾT – NÔNG TRẠI HẠNH PHÚC
+ * TRANG QUẢN LÝ SẢN PHẨM, BÀI VIẾT VÀ VIDEO – NÔNG TRẠI HẠNH PHÚC
  *
  * Đây là một dự án Apps Script RIÊNG, tách khỏi dự án "cửa hàng" đang nhận đơn (apps-script/Code.gs).
  * Nó mở cùng một file Google Sheets, nên cài thêm hay gỡ bỏ đều không đụng tới phần nhận đơn.
  *
  *   GET  <link /exec>         -> danh sách sản phẩm đang hiện (công khai, cho website)
  *   GET  <link /exec>?bai=1   -> các bài viết đang hiện, kèm nội dung (công khai, cho máy dựng trang bài viết)
+ *   GET  <link /exec>?video=1 -> video nào chủ web cho lên web, video nào không (công khai, cho máy dựng trang; chỉ có mã và nhóm)
+ *   GET  <link /exec>?nhac=1  -> có video mới đang chờ trả lời thì nhắn chủ web, mỗi video một lần (xem nhacVideo_)
  *   POST <link /exec>         -> các thao tác quản lý, phải đăng nhập bằng mã gửi qua Telegram / email
  *
  * Cài đặt: xem HUONG-DAN-CAI-DAT.md. Thuộc tính tập lệnh cần có: SHEET_ID. Quyền cần xin nằm trong appsscript.json.
  *
  * Trang SanPham: giữ nguyên cột A–G (dự án cửa hàng đọc 7 cột này), thông tin mới ghi từ cột H trở đi.
- * Trang BaiViet: tự tạo khi lưu bài viết đầu tiên, dự án cửa hàng không đọc tới.
+ * Trang BaiViet, DuyetVideo: tự tạo khi cần tới lần đầu, dự án cửa hàng không đọc tới.
  */
 
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -24,6 +26,9 @@ var NGAY_NHO = 30;           // nhớ đăng nhập 30 ngày
 var ANH_TOI_DA = 4 * 1024 * 1024;
 var BV_COT = ['Mã', 'Tiêu đề', 'Nhóm', 'Tóm tắt', 'Địa chỉ trang', 'Nội dung', 'Ảnh bìa', 'Video', 'Hiện trên web', 'Đăng lúc', 'Cập nhật lúc', 'Đã xóa'];
 var BAI_TOI_DA = 45000;      // một ô của Google Sheets chứa được 50.000 ký tự
+var WEB = 'https://nongtraihanhphuc.com/';
+var VD_COT = ['Mã video', 'Tên video', 'Đưa lên web', 'Nhóm', 'Trả lời lúc', 'Đã nhắn lúc'];
+var MA_VIDEO = /^[\w-]{11}$/, NHOM_VIDEO = /^[a-z]+(-[a-z]+)*(,[a-z]+(-[a-z]+)*){0,7}$/;
 
 /** Chạy 1 lần khi cài: thêm tiêu đề cột mới (nếu chưa có) và xin đủ quyền. Không sửa dữ liệu có sẵn. */
 function caiDatQuanLy() {
@@ -35,10 +40,11 @@ function caiDatQuanLy() {
 
 /* ---------------- Web app ---------------- */
 function doGet(e) {
-  var bai = !!(e && e.parameter && e.parameter.bai), k = bai ? 'bai' : 'sp', cache = CacheService.getScriptCache(), s = cache.get(k);
+  var q = (e && e.parameter) || {}, k = q.nhac ? 'nhac' : q.video ? 'video' : q.bai ? 'bai' : 'sp', cache = CacheService.getScriptCache(), s = cache.get(k);
   if (!s) {
-    s = JSON.stringify(bai ? baiCongKhai_() : { ok: true, products: docTatCa_().filter(function (p) { return p.show && !p.deleted; }).map(congKhai_) });
-    try { cache.put(k, s, 60); } catch (x) {} // mỗi mục nhớ tạm tối đa 100KB, dài hơn thì lần nào cũng đọc bảng
+    if (k === 'nhac') cache.put(k, '{"ok":true,"nhan":0}', 300); // giữ chỗ trước khi làm: trong 5 phút người gọi sau chỉ nhận câu này
+    s = JSON.stringify({ nhac: nhacVideo_, video: videoCongKhai_, bai: baiCongKhai_, sp: spCongKhai_ }[k]());
+    try { if (k !== 'nhac') cache.put(k, s, 60); } catch (x) {} // mỗi mục nhớ tạm tối đa 100KB, dài hơn thì lần nào cũng đọc bảng
   }
   return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
 }
@@ -50,7 +56,7 @@ function doPost(e) {
     if (d.action === 'dangNhap') return json_(dangNhap_(d));
     if (!phienHopLe_(d.token)) return json_({ ok: false, auth: true, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
     var viec = {
-      ds: function () { return { products: docTatCa_(), orders: docDon_(), posts: docBai_() }; },
+      ds: function () { return { products: docTatCa_(), orders: docDon_(), posts: docBai_(), videos: docVideo_() }; },
       luu: function () { return { product: luu_(d.product, d.isNew === true) }; },
       hien: function () { datCo_(d.id, 7, d.value === true); return {}; },
       hetHang: function () { datCo_(d.id, 10, d.value === true); return {}; },
@@ -62,11 +68,12 @@ function doPost(e) {
       luuBai: function () { return { post: luuBai_(d.post) }; },
       hienBai: function () { return { post: hienBai_(d.id, d.value === true) }; },
       xoaBai: function () { return { post: xoaBai_(d.id, d.value === true) }; },
+      video: function () { return { video: luuVideo_(d) }; },
       dangXuat: function () { props_().deleteProperty('phien_' + bam_(d.token)); return {}; }
     }[d.action];
     if (!viec) return json_({ ok: false, error: 'Thao tác không hợp lệ.' });
     var chiDoc = d.action === 'ds' || d.action === 'docBai', r = chiDoc ? viec() : khoa_(viec);
-    if (!chiDoc) CacheService.getScriptCache().removeAll(['sp', 'bai']);
+    if (!chiDoc) CacheService.getScriptCache().removeAll(['sp', 'bai', 'video']);
     r.ok = true;
     return json_(r);
   } catch (err) {
@@ -117,9 +124,13 @@ function phienHopLe_(t) {
 }
 
 function guiMa_(ma) {
+  return nhanTin_('Mã vào trang quản lý sản phẩm', '🔐 Mã vào trang quản lý sản phẩm: ' + ma + '\nMã dùng được trong 10 phút. Không đưa mã này cho ai. Nếu không phải bạn xin mã, hãy bỏ qua tin này.');
+}
+
+/** Nhắn chủ web qua Telegram và email ghi trong trang CaiDat. Trả tên những kênh đã gửi được. */
+function nhanTin_(tieuDe, tin) {
   var c = {}, ok = [];
   sheet_('CaiDat').getDataRange().getValues().forEach(function (r) { c[String(r[0]).trim()] = String(r[1]).trim(); });
-  var tin = '🔐 Mã vào trang quản lý sản phẩm: ' + ma + '\nMã dùng được trong 10 phút. Không đưa mã này cho ai. Nếu không phải bạn xin mã, hãy bỏ qua tin này.';
   if (c['Telegram Bot Token'] && c['Telegram Chat ID']) {
     try {
       var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + c['Telegram Bot Token'] + '/sendMessage',
@@ -128,7 +139,7 @@ function guiMa_(ma) {
     } catch (e) { console.error(e); }
   }
   if (c['Email nhận thông báo']) {
-    try { MailApp.sendEmail(c['Email nhận thông báo'], 'Mã vào trang quản lý sản phẩm', tin); ok.push('email'); } catch (e) { console.error(e); }
+    try { MailApp.sendEmail(c['Email nhận thông báo'], tieuDe, tin); ok.push('email'); } catch (e) { console.error(e); }
   }
   return ok;
 }
@@ -140,6 +151,10 @@ function chuanBiCot_(sh) {
   if (co[0] === COT_MOI[0]) return;
   if (co.join('') !== '') bao_('Trang SanPham đã có dữ liệu khác từ cột H. Cần kiểm tra trước khi cài.');
   r.setValues([COT_MOI]).setFontWeight('bold').setBackground('#d9ead3');
+}
+
+function spCongKhai_() {
+  return { ok: true, products: docTatCa_().filter(function (p) { return p.show && !p.deleted; }).map(congKhai_) };
 }
 
 function docTatCa_() {
@@ -263,18 +278,26 @@ function ghiBangGia_(id, moi) {
   if (ra.length) sh.getRange(2, 1, ra.length, BG_COT).setValues(ra);
 }
 
-/* ---------------- Bài viết ---------------- */
-/** Trang tính BaiViet. tao = true: chưa có thì tạo, nằm sau các trang tính đang có. */
-function trangBai_(tao) {
+/** Trang tính do phần này tự thêm. tao = true: chưa có thì tạo, nằm sau các trang tính đang có. */
+function trangThem_(ten, cot, tao) {
   sheet_('SanPham'); // mở bảng tính
-  var s = SS_.getSheetByName('BaiViet');
+  var s = SS_.getSheetByName(ten);
   if (!s && tao) {
-    s = SS_.insertSheet('BaiViet', SS_.getNumSheets());
-    s.getRange(1, 1, 1, BV_COT.length).setValues([BV_COT]).setFontWeight('bold').setBackground('#d9ead3');
+    s = SS_.insertSheet(ten, SS_.getNumSheets());
+    s.getRange(1, 1, 1, cot.length).setValues([cot]).setFontWeight('bold').setBackground('#d9ead3');
     s.setFrozenRows(1);
   }
   return s;
 }
+/** Dòng trống đầu tiên, sau đó còn đủ chỗ cho "so" dòng. */
+function dongMoi_(sh, so) {
+  var d = sh.getLastRow() + 1, thieu = d + (so || 1) - 1 - sh.getMaxRows();
+  if (thieu > 0) sh.insertRowsAfter(sh.getMaxRows(), thieu + 20);
+  return d;
+}
+
+/* ---------------- Bài viết ---------------- */
+function trangBai_(tao) { return trangThem_('BaiViet', BV_COT, tao); }
 
 /** Mọi bài, kể cả ẩn và đã xóa. day = true: kèm nội dung (cột F, có thể rất dài). */
 function docBai_(day) {
@@ -333,9 +356,7 @@ function luuBai_(p) {
   if (cu && cu.dang && cu.diaChi) b.diaChi = cu.diaChi; // bài từng lên web thì giữ địa chỉ: Google và khách đã lưu link đó
   if (b.show) duBai_(b);
   khongTrung_(b, ds);
-  var dong = cu ? dongBai_(sh, id) : sh.getLastRow() + 1;
-  if (dong > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 20);
-  sh.getRange(dong, 1, 1, BV_COT.length).setValues([[an_(id), an_(b.tieuDe), an_(b.nhom), an_(b.tomTat), an_(b.diaChi), an_(b.html), an_(b.bia), an_(b.video),
+  sh.getRange(cu ? dongBai_(sh, id) : dongMoi_(sh), 1, 1, BV_COT.length).setValues([[an_(id), an_(b.tieuDe), an_(b.nhom), an_(b.tomTat), an_(b.diaChi), an_(b.html), an_(b.bia), an_(b.video),
     b.show, cu && cu.dang ? new Date(cu.dang) : b.show ? nay : '', nay, false]]);
   SpreadsheetApp.flush();
   return baiSo_(id);
@@ -356,6 +377,67 @@ function xoaBai_(id, v) {
   sh.getRange(d, 12).setValue(v);
   SpreadsheetApp.flush();
   return baiSo_(id);
+}
+
+/* ---------------- Video ----------------
+ * Máy trên GitHub (_src/nguon/video.py) đọc kênh YouTube, ghi danh sách video đang chờ hỏi vào assets/video.json của web. Trang quản lý hỏi chủ web,
+ * câu trả lời lưu ở trang tính DuyetVideo, lượt sau máy đọc lại rồi làm theo. Chưa có câu "Có" thì video không lên web. */
+function trangVideo_(tao) { return trangThem_('DuyetVideo', VD_COT, tao); }
+
+/** Các video đã hỏi. co: true là cho lên web, false là không, null là chưa trả lời. Trùng mã thì dòng trên được tính. */
+function docVideo_() {
+  var sh = trangVideo_(), n = sh ? sh.getLastRow() - 1 : 0, co = Object.create(null);
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, VD_COT.length).getValues().map(function (r, i) {
+    return { dong: i + 2, id: chu_(r[0]), ten: chu_(r[1]), co: chu_(r[2]) === '' ? null : co_(r[2]), nhom: chu_(r[3]), luc: r[4] instanceof Date ? r[4].getTime() : 0 };
+  }).filter(function (v) { return MA_VIDEO.test(v.id) && !co[v.id] && (co[v.id] = true); });
+}
+
+/** Chỉ mã, có hay không, và nhóm. Tên video và video chưa trả lời thì không đưa ra. */
+function videoCongKhai_() {
+  return { ok: true, video: docVideo_().filter(function (v) { return v.co !== null; }).map(function (v) { return { id: v.id, co: v.co, nhom: NHOM_VIDEO.test(v.nhom) ? v.nhom : '' }; }) };
+}
+
+/** d.co: true là có, false là không, null là rút lại câu trả lời để hỏi lại. */
+function luuVideo_(d) {
+  var id = String(d.id || ''), nhom = String(d.nhom || '');
+  if (!MA_VIDEO.test(id)) bao_('Mã video không hợp lệ. Vui lòng tải lại trang.');
+  if (d.co !== true && d.co !== false && d.co !== null) bao_('Câu trả lời không hợp lệ. Vui lòng tải lại trang.');
+  if (nhom && !NHOM_VIDEO.test(nhom)) bao_('Nhóm không hợp lệ. Vui lòng tải lại trang.');
+  if (d.co === true && !nhom) bao_('Chọn nhóm cho video này trước khi đưa lên web.');
+  var sh = trangVideo_(true), cu = docVideo_().filter(function (v) { return v.id === id; })[0];
+  // dấu ' ở đầu: mã video luôn là chữ, kể cả mã trông giống con số
+  sh.getRange(cu ? cu.dong : dongMoi_(sh), 1, 1, 5).setValues([["'" + id, an_(sach_(d.ten, 150)), d.co === null ? '' : d.co ? 'Có' : 'Không', nhom, d.co === null ? '' : new Date()]]);
+  SpreadsheetApp.flush();
+  return docVideo_().filter(function (v) { return v.id === id; })[0];
+}
+
+/** Có video mới đang chờ trả lời mà chưa nhắn thì nhắn chủ web, gộp vào một tin, mỗi video đúng một lần. Máy trên GitHub gọi sau mỗi lượt cập nhật.
+ *  Danh sách lấy ở đúng web của mình, không dùng gì của người gọi, và 5 phút mới làm một lần (doGet): người lạ gọi liên tục cũng không làm gửi thêm tin nào. */
+function nhacVideo_() {
+  try {
+    var r = UrlFetchApp.fetch(WEB + 'assets/video.json?' + Date.now(), { muteHttpExceptions: true }), cho = r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).cho : null;
+    if (!Array.isArray(cho)) return { ok: false, error: 'Chưa đọc được danh sách video trên web.' };
+    cho = cho.filter(function (v) { return v && MA_VIDEO.test(v.id); });
+    var chuaNhan = function () { var da = docVideo_(); return cho.filter(function (v) { return !da.some(function (x) { return x.id === v.id; }); }); };
+    if (!chuaNhan().length) return { ok: true, nhan: 0 };
+    // Ghi dấu đã nhắn trước, gửi tin sau: lúc gửi (có khi lâu) không giữ khóa, chủ web đang lưu gì cũng không phải chờ
+    var moi = khoa_(function () {
+      var ds = chuaNhan(), nay = new Date(), sh = trangVideo_(true);
+      if (ds.length) sh.getRange(dongMoi_(sh, ds.length), 1, ds.length, VD_COT.length).setValues(ds.map(function (v) { return ["'" + v.id, an_(sach_(v.t, 150)), '', '', '', nay]; }));
+      SpreadsheetApp.flush();
+      return ds;
+    }), n = moi.length, ten = moi.slice(0, 5).map(function (v) { return '• ' + sach_(v.t, 150).replace(/\s+/g, ' '); });
+    if (!n) return { ok: true, nhan: 0 };
+    if (n > 5) ten.push('và ' + (n - 5) + ' video nữa');
+    if (nhanTin_('Có video mới, đưa lên web không?', '🎬 Thưa Ngài, kênh YouTube có ' + (n > 1 ? n + ' ' : '') + 'video mới hợp với web:\n' + ten.join('\n') +
+      '\n\nĐưa lên web không? Ngài mở trang quản lý rồi bấm Có hoặc Không:\n' + WEB + 'quan-ly.html#video\n\nChưa bấm Có thì video chưa hiện trên web.').length) return { ok: true, nhan: n };
+    khoa_(function () { // không gửi được bằng cách nào: bỏ dấu để lượt sau nhắn lại, trừ video vừa được trả lời
+      var sh = trangVideo_();
+      docVideo_().reverse().forEach(function (x) { if (x.co === null && moi.some(function (v) { return v.id === x.id; })) sh.deleteRow(x.dong); });
+    });
+    return { ok: false, error: 'Chưa gửi được tin.' };
+  } catch (e) { console.error(e); return { ok: false, error: 'Chưa nhắn được.' }; }
 }
 
 /* ---------------- Ảnh: lưu vào Google Drive. Chỉ xin quyền với tệp do chính phần này tạo (drive.file) ---------------- */
