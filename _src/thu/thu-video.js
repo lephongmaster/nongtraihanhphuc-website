@@ -1,9 +1,9 @@
 // Thử hai phần của video YouTube tự cập nhật, không gọi Google thật:
 //  1. nguon/youtube/DocKenh.gs với một YouTube giả lập, kết quả đưa cho nguon/video.py kiểm tra dạng
 //  2. ô video trên trang chủ, trang Kỹ thuật, trang Vườn bà con bằng trình duyệt thật (máy tính và điện thoại), trên bản web đang ở thư mục gốc
-// Chạy: node _src/thu/thu-video.js  (đạt thì in "KENH OK", "O VIDEO pc OK", "O VIDEO dt OK")
+// Chạy: node _src/thu/thu-video.js [kenh | web]  (đạt thì in "KENH OK", "O VIDEO pc OK", "O VIDEO dt OK")
 const A=require('assert'),fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http'),{spawnSync}=require('child_process');
-const S=path.resolve(__dirname,'..'),D=path.resolve(S,'..')+'/';
+const chon=process.argv[2],S=path.resolve(__dirname,'..'),D=path.resolve(S,'..')+'/';
 
 // ---------- 1. DocKenh.gs ----------
 const K='UC8WLS9vGTtBq3DSKpabc6RA',UU='UU'+K.slice(2),MO='UUMO'+K.slice(2),ma=i=>'thu'+String(i).padStart(8,'0');
@@ -21,7 +21,7 @@ function may(){
  vm.createContext(c);vm.runInContext(fs.readFileSync(S+'/nguon/youtube/DocKenh.gs','utf8'),c);
  m.get=()=>JSON.parse(vm.runInContext('doGet()',c));m.thu=()=>vm.runInContext('thu()',c);return m}
 const v=(ten,k={})=>({snippet:{title:ten,publishedAt:'2027-01-10T07:00:00Z',channelId:K,liveBroadcastContent:'none'},status:{privacyStatus:'public',uploadStatus:'processed',embeddable:true,...k},contentDetails:{duration:'PT1M'},player:{embedWidth:'405',embedHeight:'720'}});
-{
+if(chon!=='web'){
  const m=may(),tat=Array.from({length:120},(_,i)=>ma(i));tat.forEach(i=>m.video[i]=v('Video '+i));
  m.video[ma(200)]=v('Tên video hẹn giờ',{privacyStatus:'private'});m.video[ma(201)]=v('Tên video có link mới xem được',{privacyStatus:'unlisted'});m.video[ma(202)]=v('Video hội viên');
  m.ds=[['PLde','Nuôi dê'],['PLchon','Tre Tứ Quý:  Chọn giống'],['PLcham','TRE TỨ QUÝ: Chăm sóc'.normalize('NFD')]];
@@ -81,5 +81,5 @@ async function web(b,U,ten,vp){
  A((await g.textContent('#lbt')).startsWith(la));A.equal(await g.locator('#lbt img').count(),0);A((await g.getAttribute('#lbf iframe','src')).includes('/embed/'+await t.getAttribute('data-vid')));
  A.equal(await g.getAttribute('#lbt a','href'),'https://www.youtube.com/watch?v='+await t.getAttribute('data-vid'));await g.keyboard.press('Escape');A(!await g.isVisible('#lb'));
  A.deepEqual(loi,[]);console.log('O VIDEO',ten,'OK'+(coKT?'':' (chưa có video mới nào)'));await c.close()}
-srv.listen(0,'127.0.0.1',async()=>{let b;try{b=await require('playwright').chromium.launch();const U='http://127.0.0.1:'+srv.address().port+'/';
+if(chon!=='kenh')srv.listen(0,'127.0.0.1',async()=>{let b;try{b=await require('playwright').chromium.launch();const U='http://127.0.0.1:'+srv.address().port+'/';
  await web(b,U,'pc',{width:1280,height:800});await web(b,U,'dt',{width:390,height:844})}catch(e){console.error(e);process.exitCode=1}finally{if(b)await b.close();srv.close()}});

@@ -1,54 +1,52 @@
 # -*- coding: utf-8 -*-
-"""Tự làm ảnh bìa cho một video YouTube mới, cùng kiểu với các ảnh bìa đã cắt tay trong assets/img.
+"""Chọn ảnh bìa cho một video YouTube mới, cùng kiểu với các ảnh bìa đã cắt tay trong assets/img. anh.bia_video() gọi tệp này.
 
 YouTube tự chụp sẵn 3 khung hình ở 1/4, 1/2 và 3/4 video. Khung hình của Shorts là ảnh dọc 1080x1920 (oar1..3.jpg), video ngang là
 1280x720 (maxres1..3.jpg). Máy tìm chữ và khuôn mặt trong từng khung, rồi chọn ô cắt lớn nhất không dính phụ đề, không dính logo góc
-trên, không cắt ngang mặt người, và không giống ảnh bìa của video khác.
+trên, không cắt ngang mặt người, và không giống ảnh bìa của video khác. Mọi thứ chạy tại chỗ, không gửi ảnh đi đâu.
 
-Dùng riêng: python3 _src/nguon/anh_bia.py <mã video> [thư mục lưu]
-Cần cài trước: pip install --no-deps -r _src/nguon/requirements.txt (Python 3.12). Mọi thứ chạy tại chỗ, không gửi ảnh đi đâu."""
-import io, os, sys, time, urllib.error, urllib.request
-
-import numpy as np
+Làm lại ảnh bìa cho một video: xóa assets/img/<mã>.webp và các bản nhỏ rồi chạy python3 _src/nguon/anh_bia.py <mã video>"""
+import importlib, io, os, subprocess, sys, urllib.error
 from PIL import Image
+from chung import doc_json, tai
+import anh
 
-ANH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "img")
+GOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "requirements-anh.txt")
+def _goi():
+    global np, cv2, RapidOCR
+    import cv2, numpy as np
+    from rapidocr_onnxruntime import RapidOCR
+try: _goi()
+except ImportError:
+    if sys.prefix == sys.base_prefix: raise                             # chỉ tự cài trong môi trường ảo của máy tự cập nhật
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--only-binary=:all:", "-r", GOI], capture_output=True, text=True)
+    if r.returncode: raise ImportError("pip: " + r.stderr.strip()[-300:])
+    importlib.invalidate_caches(); _goi()
+
 TI_LE = {True: 720 / 998, False: 16 / 9}      # ngang : dọc của ảnh bìa Shorts và video ngang trên web
 RONG = {True: 720, False: 1280}               # số điểm ảnh ngang lớn nhất khi lưu
 NHO_NHAT = {True: .56, False: .6}             # ô cắt không nhỏ hơn chừng này so với ô lớn nhất, để ảnh còn nét
 _doc_chu = _tim_mat = None
 
 
-class LoiTai(Exception):
-    """Mạng lỗi, không tải được ảnh từ YouTube."""
-
-
-def tai(url, lan=4):
-    """Tải một ảnh. Không có ảnh (404) thì trả về None; mạng lỗi thì thử lại rồi báo lỗi."""
-    for i in range(lan):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
-                im = Image.open(io.BytesIO(r.read()))
-                im.load()
-                return im.convert("RGB")
-        except urllib.error.HTTPError as e:
-            if e.code == 404: return None
-            loi = e
-        except (OSError, urllib.error.URLError) as e:
-            loi = e
-        time.sleep(2 ** i)
-    raise LoiTai(f"không tải được {url}: {loi}")
+def _khung(vid, ten):
+    """Một khung hình của video. YouTube không có thì trả 404, hoặc ảnh xám 120x90."""
+    try: b = tai(f"https://i.ytimg.com/vi/{vid}/{ten}.jpg")[0]
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return None
+        raise
+    im = Image.open(io.BytesIO(b)).convert("RGB")
+    return im if im.width > 120 else None
 
 
 def khung_hinh(vid, doc=None, cho=True):
     """(danh sách khung hình, có phải ảnh dọc không). doc: YouTube nói video dọc hay ngang (None: không rõ).
     YouTube chưa tạo xong khung hình thì báo LookupError để lượt sau làm lại; cho=False: không chờ nữa, dùng tạm bản đang có."""
-    g = f"https://i.ytimg.com/vi/{vid}/"
-    ds = [im for im in (tai(f"{g}oar{i}.jpg") for i in (1, 2, 3)) if im and im.height > im.width]
+    ds = [im for im in (_khung(vid, f"oar{i}") for i in (1, 2, 3)) if im and im.height > im.width]
     if ds: return ds, True
     if doc and cho: raise LookupError("YouTube chưa tạo xong khung hình dọc")
     for ten in ("maxres", "sd", "hq"):        # video cũ độ nét thấp không có bản maxres
-        ds = [im for im in (tai(f"{g}{ten}{i}.jpg") for i in (1, 2, 3)) if im and im.width > 200]
+        ds = [im for im in (_khung(vid, f"{ten}{i}") for i in (1, 2, 3)) if im]
         if ds: break
         if cho and ten == "maxres" and doc is False: raise LookupError("YouTube chưa tạo xong khung hình")
     if not ds: raise LookupError("YouTube chưa có khung hình nào")
@@ -83,8 +81,6 @@ def long_dung(ds):
 def _bo_do():
     global _doc_chu, _tim_mat
     if _doc_chu is None:
-        import cv2
-        from rapidocr_onnxruntime import RapidOCR
         _doc_chu = RapidOCR()
         _tim_mat = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_alt2.xml")
         if _tim_mat.empty(): raise RuntimeError("thiếu bộ tìm khuôn mặt của OpenCV")
@@ -93,7 +89,6 @@ def _bo_do():
 
 def doc_khung(im):
     """Chữ và khuôn mặt trong khung hình: {"chu": [[x0, y0, x1, y1]], "mat": [[x0, y0, x1, y1]]}"""
-    import cv2
     doc_chu, tim_mat = _bo_do()
     a = np.asarray(im)[:, :, ::-1]
     hop = lambda b: [min(p[0] for p in b), min(p[1] for p in b), max(p[0] for p in b), max(p[1] for p in b)]
@@ -231,38 +226,26 @@ def _trang(im, x, y, w, h):
     return (c[y1, x1] - c[y0, x1] - c[y1, x0] + c[y0, x0]) / np.maximum((x1 - x0) * (y1 - y0), 1)
 
 
-def luu(im, ten, thu_muc=ANH):
-    """Lưu ảnh bìa và các bản nhỏ (img/960, img/640, img/240) để trình duyệt chọn bản vừa đủ nét."""
-    os.makedirs(thu_muc, exist_ok=True)
-    im.save(os.path.join(thu_muc, ten + ".webp"), "WEBP", quality=82, method=6)
-    w, h = im.size
-    for d, co, cl in ((960, (960, round(960 * h / w)) if w >= 1100 else None, 80),
-                      (640, (640, round(640 * h / w)) if w >= h else (480, round(480 * h / w)), 76),
-                      (240, (240, round(240 * h / w)) if w <= h else (round(240 * w / h), 240), 66)):
-        if co:
-            os.makedirs(os.path.join(thu_muc, str(d)), exist_ok=True)
-            im.resize(co, Image.LANCZOS).save(os.path.join(thu_muc, str(d), ten + ".webp"), "WEBP", quality=cl, method=6)
-
-
-def van_tay_san_co(thu_muc=ANH, bo_qua=()):
-    """Vân tay mọi ảnh bìa đang có trên web (đọc bản nhỏ cho nhanh)."""
-    d = os.path.join(thu_muc, "240")
-    ra = []
+_vua_lam = []                                   # ảnh bìa và khung hình đã dùng trong lượt chạy này
+def van_tay_san_co(bo_qua=""):
+    """Vân tay mọi ảnh bìa đang có trên web (đọc bản nhỏ cho nhanh) và mọi khung hình đã dùng cho video trước."""
+    d = os.path.join(anh.IMG, "240")
+    ra = [so_van_tay(v["khung"]) for v in (doc_json("video.json") or {"video": []})["video"] if v.get("khung") and v["id"] != bo_qua]
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        if f.endswith(".webp") and f[:-5] not in bo_qua:
+        if f.endswith(".webp") and f[:-5] != bo_qua:
             with Image.open(os.path.join(d, f)) as im: ra.append(van_tay(im))
-    return ra
+    return ra + _vua_lam
 
 
-def lam(vid, doc=None, da_co=(), cho=True):
+def lam(vid, doc=None, cho=False):
     """(ảnh bìa, vân tay của khung hình đã dùng, có dính chữ không)"""
     khung, doc = khung_hinh(vid, doc, cho)
-    im, _diem, chu, thu = chon(khung, doc, da_co)
-    return im, chu_van_tay(van_tay(khung[thu - 1])), chu
+    im, _diem, chu, thu = chon(khung, doc, van_tay_san_co(vid))
+    vt = van_tay(khung[thu - 1])
+    _vua_lam.extend([van_tay(im), vt])
+    return im, chu_van_tay(vt), chu
 
 
 if __name__ == "__main__":
-    vid, noi = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ANH
-    im, _vt, chu = lam(vid, da_co=van_tay_san_co(bo_qua={vid}), cho=False)
-    luu(im, vid, noi)
-    print(vid, im.size, "CÒN DÍNH CHỮ" if chu else "sạch chữ")
+    r = anh.bia_video(sys.argv[1])
+    print("Đã có ảnh bìa, không làm lại" if not r else "Xong" + (", ảnh còn dính chữ" if r[1] else ""))

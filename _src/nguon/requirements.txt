@@ -1,16 +1,2 @@
-# Dùng cho anh_bia.py (tìm chữ và khuôn mặt trong khung hình). Python 3.12.
-# Cài: pip install --no-deps --only-binary=:all: -r _src/nguon/requirements.txt
-# Danh sách đã đủ mọi gói phụ nên cài với --no-deps: bản không giao diện của OpenCV không cần thư viện màn hình.
-numpy==2.3.5
-onnxruntime==1.23.2
-flatbuffers==25.9.23
-protobuf==6.33.1
-packaging==25.0
-opencv-python-headless==4.12.0.88
-pillow==12.0.0
-pyclipper==1.4.0
-PyYAML==6.0.3
-shapely==2.1.2
-six==1.17.0
-tqdm==4.67.1
-rapidocr-onnxruntime==1.4.4
+# Gói Python cho máy tự cập nhật web (tu_dong.py). Ghi đúng phiên bản để lần nào chạy cũng ra kết quả như nhau.
+Pillow==13.0.0

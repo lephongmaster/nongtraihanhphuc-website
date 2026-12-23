@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Thử phần tự lấy video YouTube (_src/nguon/video.py) bằng dữ liệu giả: không vào mạng, không ghi gì vào kho mã.
-Chạy: python3 _src/thu/thu-video.py  (đạt thì in "VIDEO OK"). Cần numpy và Pillow, xem _src/nguon/requirements.txt."""
-import copy, datetime, http.server, json, os, subprocess, sys, tempfile, threading
+"""Thử nguồn video (nguon/video.py) bằng dữ liệu giả: không vào mạng, không ghi gì vào kho mã.
+Chạy: python3 _src/thu/thu-video.py  (đạt thì in "VIDEO OK")"""
+import contextlib, copy, datetime, http.server, io, json, os, subprocess, sys, tempfile, threading
 sys.dont_write_bytecode = True
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
-import nhom_video, video as V
-from PIL import Image, ImageDraw
+import anh, nhom_video, video as V
+from PIL import Image
 
 NHOM = [(*n[:4], "PLthu" + n[0]) for n in nhom_video.NHOM]
 GIO = datetime.datetime(2027, 1, 10, 8, 0, tzinfo=datetime.timezone.utc)
@@ -28,17 +28,17 @@ def dl(video, **nhom):
 class Thu:
     """Một thư mục web giả: chạy đồng bộ rồi đọc lại video.json."""
     def __init__(self):
-        self.d = tempfile.mkdtemp(); self.tep = os.path.join(self.d, "video.json"); self.anh = os.path.join(self.d, "img"); self.hong = set(); self.da_lam = []
+        self.d = tempfile.mkdtemp(); self.tep = os.path.join(self.d, "video.json"); self.hong = set(); self.da_lam = []; self.anh = os.path.join(self.d, "img")
         os.makedirs(self.anh)
-    def lam(self, m, doc, da_co, cho):
+    def lam(self, m, doc, cho):
         if m in self.hong and cho: raise LookupError("YouTube chưa tạo xong khung hình")
-        self.da_lam.append(m)
-        im = Image.new("RGB", (720, 998) if doc else (1280, 720), "#2a5"); ImageDraw.Draw(im).rectangle((0, 0, 40 * int(m[-2:]), 500), fill="#fff")
-        return im, f"{int(m[-6:]):016x}", False
+        self.da_lam.append(m); anh.ghi(Image.new("RGB", (720, 998) if doc else (1280, 720), "#2a5"), m)
+        return f"{int(m[-6:]):016x}", False
     def chay(self, d, gio=GIO, **k):
-        doi, bao = V.dong_bo(copy.deepcopy(d), NHOM, self.tep, self.anh, self.lam, gio, **k)
+        anh.IMG = anh.anh_nho.IMG = self.anh
+        with contextlib.redirect_stdout(io.StringIO()): doi, ke = V.dong_bo(copy.deepcopy(d), NHOM, self.tep, self.lam, gio, **k)
         self.ds = {v["id"]: v for v in json.load(open(self.tep, encoding="utf-8"))["video"]} if os.path.exists(self.tep) else {}
-        return doi, "\n".join(bao)
+        return doi, "\n".join(ke)
 
 
 # 1. Video mới vào đúng nhóm, tên gọn, có ảnh bìa đủ cỡ, mới nhất đứng đầu
@@ -46,11 +46,11 @@ t = Thu()
 A = {ma(1): vid("CÁCH TRỒNG TRE TỨ QUÝ ĐÚNG KỸ THUẬT ??? #tretuquy #mangtre", dang="2027-01-09T07:00:00Z"),
      ma(2): vid("Giao 500 Cây Giống Về Gia Lai | Nông Trại Hạnh Phúc", rong=1280),
      ma(3): vid("Cách nuôi dê sinh sản")}
-doi, bao = t.chay(dl(A, ky_thuat_trong=[ma(1)], delivery=[ma(2)], dat_giong=[ma(2)]))
+doi, ke = t.chay(dl(A, ky_thuat_trong=[ma(1)], delivery=[ma(2)], dat_giong=[ma(2)]))
 assert doi and list(t.ds) == [ma(2), ma(1)], t.ds
 assert t.ds[ma(1)]["t"] == "Cách Trồng Tre Tứ Quý Đúng Kỹ Thuật?" and t.ds[ma(1)]["nhom"] == ["ky-thuat-trong"] and t.ds[ma(1)]["short"] and t.ds[ma(1)]["giay"] == 65
 assert t.ds[ma(2)]["t"] == "Giao 500 Cây Giống Về Gia Lai" and t.ds[ma(2)]["nhom"] == ["delivery", "dat-giong"] and not t.ds[ma(2)]["short"]
-assert "Chưa chọn nhóm: Cách nuôi dê sinh sản" in bao and ma(3) not in t.ds            # video không thuộc chủ đề nào của web thì không lên
+assert "* Thêm video: Giao 500 Cây Giống Về Gia Lai (Giao giống, Đặt giống)" in ke and "Chưa chọn nhóm: Cách nuôi dê sinh sản" in ke and ma(3) not in t.ds            # video không thuộc chủ đề nào của web thì không lên
 assert all(os.path.exists(os.path.join(t.anh, d, ma(i) + ".webp")) for i in (1, 2) for d in (".", "640", "240"))
 
 # 2. Không có gì mới thì không đụng tệp nào
@@ -60,13 +60,14 @@ assert not doi and os.stat(t.tep).st_mtime_ns == moc and t.da_lam == [ma(2), ma(
 
 # 3. Đổi tên, đổi nhóm trên YouTube thì web theo, ảnh bìa giữ nguyên
 A[ma(1)]["ten"] = "Trồng tre đúng cách"
-doi, _ = t.chay(dl(A, cham_soc=[ma(1)], delivery=[ma(2)]))
+doi, ke = t.chay(dl(A, cham_soc=[ma(1)], delivery=[ma(2)]))
+assert "* Đổi tên video: Trồng tre đúng cách" in ke and "* Chuyển nhóm video: Trồng tre đúng cách (Chăm sóc)" in ke
 assert doi and t.ds[ma(1)]["t"] == "Trồng tre đúng cách" and t.ds[ma(1)]["nhom"] == ["cham-soc"] and t.ds[ma(2)]["nhom"] == ["delivery"] and len(t.da_lam) == 2
 
 # 4. Video khách chưa xem được thì không lên, xem được rồi thì tự lên; đang có trên web mà chuyển thành video hội viên thì gỡ ngay
 for k in ({"hoiVien": True}, {"kenh": "UCkhac"}, {"trangThai": "unlisted"}, {"trucTiep": "upcoming"}, {"trucTiep": "live"}, {"taiLen": "uploaded"}, {"tuoi": True}, {"nhung": False}, {"congKhai": False}):
     t = Thu(); d = dl({ma(1): vid("Video một"), ma(2): vid("Video hai", **k)}, visit=[ma(1), ma(2)])
-    _, bao = t.chay(d); assert list(t.ds) == [ma(1)] and "Chưa lên web: Video hai" in bao, (k, bao)
+    _, ke = t.chay(d); assert list(t.ds) == [ma(1)] and "Chưa lên web: Video hai" in ke, (k, ke)
     d["video"][ma(2)] = vid("Video hai"); t.chay(d); assert set(t.ds) == {ma(1), ma(2)}, k
     d["video"][ma(2)] = vid("Video hai", **k); t.chay(d); assert set(t.ds) == {ma(1)}, k
 
@@ -77,7 +78,7 @@ t.chay(dl(hai, visit=[ma(1)])); assert "vang" in t.ds[ma(2)]
 t.chay(dl(hai, visit=[ma(1)]), GIO + phut(10)); assert ma(2) in t.ds
 t.chay(dl(hai, visit=[ma(1), ma(2)]), GIO + phut(12)); assert "vang" not in t.ds[ma(2)]
 t.chay(dl(hai, visit=[ma(1)]), GIO + phut(20)); assert ma(2) in t.ds
-doi, bao = t.chay(dl(hai, visit=[ma(1)]), GIO + phut(36)); assert doi and list(t.ds) == [ma(1)] and "Gỡ khỏi web: Hai" in bao
+doi, ke = t.chay(dl(hai, visit=[ma(1)]), GIO + phut(36)); assert doi and list(t.ds) == [ma(1)] and "* Gỡ video: Hai" in ke
 
 # 6. Nhiều video cùng biến mất: chờ một ngày, trong lúc đó video mới vẫn lên. Ngài cố ý bỏ thì có lệnh gỡ ngay
 t = Thu(); muoi = {ma(i): vid(f"Video {i}") for i in range(1, 11)}
@@ -91,15 +92,19 @@ open(t.tep, "wb").write(chep); t.chay(dl(it, visit=[ma(1), ma(11)]), GIO + phut(
 
 # 7. YouTube chưa tạo xong khung hình: video đó chờ lượt sau, video khác vẫn lên. Quá một ngày thì dùng tạm khung đang có
 t = Thu(); t.hong = {ma(2)}
-_, bao = t.chay(dl(hai, visit=[ma(1), ma(2)])); assert list(t.ds) == [ma(1)] and "Chờ ảnh: Hai" in bao
+_, ke = t.chay(dl(hai, visit=[ma(1), ma(2)])); assert list(t.ds) == [ma(1)] and "Chờ ảnh: Hai" in ke and "* Thêm video: Hai" not in ke
 t.chay(dl(hai, visit=[ma(1), ma(2)]), GIO + phut(60 * 24)); assert set(t.ds) == {ma(1), ma(2)}
 
-# 8. Tên video: giữ lời Ngài đặt, chỉ bỏ hashtag, số điện thoại, tên kênh
+# 8. Ngài xếp cả trăm video cũ cùng lúc: mỗi lượt làm một phần, lượt nào cũng xong, cuối cùng đủ hết
+t = Thu(); nhieu = {ma(i): vid(f"Video {i}") for i in range(1, 41)}
+for con in (15, 30, 40, 40): t.chay(dl(nhieu, visit=list(nhieu))); assert len(t.ds) == con, len(t.ds)
+
+# 9. Tên video: giữ lời Ngài đặt, chỉ bỏ hashtag, số điện thoại, tên kênh
 for goc, gon in (("Cách Ủ Phân | Nông Trại Hạnh Phúc", "Cách Ủ Phân"), ("BÁN MĂNG KHÔ | 0979.978.394", "Bán Măng Khô"), ("Khi nào lên măng?#tretuquy", "Khi nào lên măng?"),
                  ("  Giao   200 cây !!!  #a #b", "Giao 200 cây!"), ("#tretuquy #mangtre", "#tretuquy #mangtre"), ("Trồng 6-8 tháng có măng 🎋", "Trồng 6-8 tháng có măng 🎋")):
     assert V.ten_gon(goc) == gon, (goc, V.ten_gon(goc))
 
-# 9. Nguồn hỏng kiểu gì cũng không được đụng tới web, và phải báo lỗi (mã thoát 1)
+# 10. Nguồn hỏng kiểu gì cũng không được đụng tới web, và phải báo lỗi (mã thoát 1)
 t = Thu(); tot = dl(hai, visit=[ma(1), ma(2)]); t.chay(tot); moc = open(t.tep, "rb").read()
 def sua(f): d = copy.deepcopy(tot); f(d); return json.dumps(d).encode()
 HONG = {"mất mạng": None, "trang lỗi của Google": b"<html>Sorry, unable to open the file</html>", "rỗng": b"", "đứt giữa chừng": json.dumps(tot).encode()[:200],
@@ -112,18 +117,18 @@ class May(http.server.BaseHTTPRequestHandler):
         self.send_response(500 if May.tra is None else 200); self.end_headers(); self.wfile.write(May.tra or b"")
     def log_message(self, *a): pass
 may = http.server.HTTPServer(("127.0.0.1", 0), May); threading.Thread(target=may.serve_forever, daemon=True).start()
-CHAY = f"""import sys, time, runpy; sys.dont_write_bytecode = True; time.sleep = lambda s: None
+CHAY = f"""import sys, time; sys.dont_write_bytecode = True; time.sleep = lambda s: None
 sys.path[:0] = [{SRC!r}, {os.path.join(SRC, 'nguon')!r}]
-import nhom_video; nhom_video.NHOM = {NHOM!r}
-import video; goc = video.dong_bo; import datetime
-video.dong_bo = lambda d, nhom, **k: goc(d, nhom, {t.tep!r}, {t.anh!r}, bay_gio=datetime.datetime.fromisoformat({GIO.isoformat()!r}), **k)
-sys.argv = ['video.py']; video.chinh()"""
+import anh, nhom_video, video, datetime
+nhom_video.NHOM = {NHOM!r}; anh.IMG = {t.anh!r}; goc = video.dong_bo
+video.dong_bo = lambda d, nhom, **k: goc(d, nhom, {t.tep!r}, bay_gio=datetime.datetime.fromisoformat({GIO.isoformat()!r}), **k)
+video.main()"""
 def chay_that(tra):
     May.tra = tra
-    return subprocess.run([sys.executable, "-c", CHAY], capture_output=True, text=True, env={**os.environ, "VIDEO_NGUON": f"http://127.0.0.1:{may.server_port}/exec", "no_proxy": "*", "NO_PROXY": "*"})
+    return subprocess.run([sys.executable, "-c", CHAY], capture_output=True, text=True, env={**os.environ, "VIDEO_LINK": f"http://127.0.0.1:{may.server_port}/exec", "no_proxy": "*", "NO_PROXY": "*"})
 for ten, tra in HONG.items():
     r = chay_that(tra)
-    assert r.returncode == 1 and "web giữ nguyên" in r.stdout and open(t.tep, "rb").read() == moc, (ten, r.returncode, r.stdout, r.stderr[-800:])
-r = chay_that(json.dumps(tot).encode()); assert r.returncode == 0 and "Không có gì mới" in r.stdout, r
-r = chay_that(sua(lambda d: d["video"][ma(1)].update(ten="Tên mới"))); assert r.returncode == 0 and "Có thay đổi" in r.stdout and "Tên mới" in open(t.tep, encoding="utf-8").read(), r
+    assert r.returncode == 1 and r.stdout.startswith("LỖI ") and "Traceback" not in r.stderr and open(t.tep, "rb").read() == moc, (ten, r.returncode, r.stdout, r.stderr[-800:])
+r = chay_that(json.dumps(tot).encode()); assert r.returncode == 0 and "Video không đổi" in r.stdout, r
+r = chay_that(sua(lambda d: d["video"][ma(1)].update(ten="Tên mới"))); assert r.returncode == 0 and "* Đổi tên video: Tên mới" in r.stdout and "Tên mới" in open(t.tep, encoding="utf-8").read(), r
 print("VIDEO OK")
