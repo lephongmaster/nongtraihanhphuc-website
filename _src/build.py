@@ -741,7 +741,7 @@ def sp_media_json():
         m[sid] = d
     return json.dumps(m, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
 
-ANH_THIEU = "cA5FNYY5RhE"  # ảnh thay thế khi sản phẩm chưa có ảnh, cùng tên với DEFAULT_IMG trong shop.js
+ANH_THIEU = "chua-co-anh"  # ảnh thay thế khi sản phẩm chưa có ảnh, cùng tên với DEFAULT_IMG trong shop.js
 
 def sp_anh_trang(p):
     """Ảnh của sản phẩm, ảnh đại diện đứng đầu: khai cho Google, sitemap và ảnh hiện khi gửi link. Không có ảnh soạn sẵn thì lấy ảnh chủ web đăng."""
@@ -923,7 +923,7 @@ def build_misc():
     absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
     s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))
     s += absol(nav(0))
-    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p>Trang đã đổi địa chỉ, hoặc sản phẩm này nông trại đã ngừng bán.</p><p><a class="btn" href="/dat-hang.html">Xem cửa hàng</a> <a class="btn glass" href="/">Về trang chủ</a></p></div></section>'
+    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p>Trang đã đổi địa chỉ, hoặc sản phẩm này nông trại đã ngừng bán.</p><p style="margin-top:1.4rem"><a class="btn" href="/dat-hang.html">Xem cửa hàng</a> <a class="btn ghost dark" href="/">Về trang chủ</a></p></div></section>'
     s += absol(footer(0))
     open(OUT + "/404.html", "w").write(s)
 
