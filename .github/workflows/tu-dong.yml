@@ -3,9 +3,8 @@
 # Đây là lịch duy nhất được ghi vào main. Nguồn mới thì thêm vào NGUON trong _src/nguon/tu_dong.py, đừng thêm lịch thứ hai.
 name: Tự cập nhật web
 on:
-  # Lịch đang tắt: chủ web mới cho chạy thử một lượt (23/12/2026). Được phép tự chạy lâu dài thì bỏ dấu # ở hai dòng dưới
-  # schedule:
-  #   - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
   workflow_dispatch:
 permissions:
   contents: write # ghi vào main
