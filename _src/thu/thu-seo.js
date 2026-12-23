@@ -51,6 +51,10 @@ let nut=0;for(const d of[FB,{...FB,name:DAI},{...FB,name:'Măng tre (bản sao)'
 for(const d of[{tieuDe:'CÁCH NGÂM MĂNG KHÔ NHANH MỀM',tomTat:'',diaChi:'Bai Viet 1',html:'<p>Măng khô ngâm nước vo gạo qua đêm rồi luộc hai lần, mở nắp cho bay mùi hăng. #mangkho #mang</p><p>CÁCH NGÂM MĂNG KHÔ ĐÚNG là thay nước.</p>'},{tieuDe:'5 lỗi hay gặp khi ngâm măng khô',tomTat:'x',diaChi:'123',html:''}])nut+=bam(S.baiViet,d);
 A(nut>=18,'chỉ bấm được '+nut+' nút');
 
+// Chữ gõ lẫn lặp lại thì đếm chung tiêu đề, tóm tắt, bài; lỗi nào cũng chỉ đúng chỗ trong ô của nó
+{const b={tieuDe:'Kỹ thuật chồng tre Tứ Quý',tomTat:'Cách làm của nông trại,từng bước một cho bà con mới bắt đầu làm vườn.',diaChi:'x',html:'<p>Muốn có măng sớm thì phải chồng đúng cách.</p><p>Nhận cây thì chồng trong hai ngày.</p>'},chu={...b,html:S.docBai(b.html).chu},l=muc(S.baiViet(b),'chinh-ta').chu;
+ A.deepEqual(l.map(x=>[x.o,x.sai]),[['tieuDe','thuật chồng'],['tomTat','trại,'],['html','phải chồng'],['html','chồng']]);for(const x of l)A.equal(chu[x.o].slice(x.tu,x.den),x.sai)}
+
 // 5. Hàng tốt thì phải đạt đủ, không bắt bẻ thêm
 r=S.sanPham({name:'Măng khô Tứ Quý phơi nắng, túi 500g',cat:'Măng',unit:'túi',gia:175000,anh:[{w:1200,h:1200}],khac:FB.khac,
  desc:'Măng khô làm từ búp măng tre Tứ Quý non của nông trại, phơi nắng tự nhiên, đóng túi 500g, giao toàn quốc.\n- Xuất xứ: trồng tại vườn\n- Cách dùng: ngâm nước rồi luộc nhiều lần, mở nắp, thay nước\n- Bảo quản: nơi khô ráo, dùng trong 12 tháng'});A.deepEqual(chua(r),[]);

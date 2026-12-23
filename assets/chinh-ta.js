@@ -1210,12 +1210,13 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
   }
 
   /** Lỗi chính tả, dấu câu trong một đoạn chữ. boQua: các chữ chủ web đã xác nhận là đúng.
-   *  Trả về [{ sai, dung: [...], tu, den, ly }]: sai là đúng đoạn chữ từ tu tới den trong chuỗi NFC, dung là các cách thay. */
+   *  Trả về [{ sai, dung: [...], tu, den, ly }]: sai là đúng đoạn chữ từ tu tới den trong chuỗi NFC, dung là các cách thay.
+   *  Thiếu dấu cách thì có thêm sau: chữ đứng liền sau, để hiện "gốc,tưới → gốc, tưới" cho dễ thấy. */
   function chinhTa(text, boQua) {
     if (!HIEM) lapBang();
     var s = nfc(text), ra = [], bo = Object.create(null);
     (boQua || []).forEach(function (x) { bo[nfc(x).toLowerCase()] = 1; });
-    var che = s.replace(/https?:\/\/\S+|www\.\S+|\S+@\S+|#[^\s#]+|(?:\d{2,}[.\s]?){3,}/g, function (m) { return m.replace(/[^\n]/g, '\u0001'); }); // bỏ qua link, email, hashtag, số điện thoại
+    var che = s.replace(/https?:\/\/\S+|www\.\S+|\S+@\S+|#[^\s#]+|(?:\d{2,}[.\s]?){3,}/g, function (m) { return m.replace(/[^\n]/g, '\u0001'); }) + '\n'; // bỏ qua link, email, hashtag, số điện thoại
     function them(tu, den, dung, ly) { var sai = s.slice(tu, den), bao = !bo[sai.toLowerCase()]; if (bao) ra.push({ sai: sai, dung: dung, tu: tu, den: den, ly: ly }); return bao; }
     var tu = [], m, re = /[\p{L}\p{M}]+/gu;
     while ((m = re.exec(che))) tu.push({ w: m[0], l: m[0].toLowerCase(), tu: m.index, den: m.index + m[0].length, so: /\d/.test(che[m.index - 1] || '') || /\d/.test(che[m.index + m[0].length] || '') });
@@ -1271,11 +1272,11 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
       });
       if (dung * 4 <= n.lan) con.forEach(function (x) { them(x.tu, x.den, [hoaTheo(x.w, n.dung)], 'lặp lại trong bài'); });
     });
-    function quet(r, dung, ly) { var k; while ((k = r.exec(che))) them(k.index, k.index + k[0].length, [dung(k)], ly); }
+    function quet(r, dung, ly) { var k; while ((k = r.exec(che))) if (them(k.index, k.index + k[0].length, [dung(k)], ly) && k.groups) ra[ra.length - 1].sau = k.groups.sau; }
     quet(new RegExp('(\\d[\\d.,]*)(' + DON_VI_CHU + ')(?![\\p{L}\\p{M}])', 'giu'), function (k) { return k[1] + ' ' + k[2]; }, 'dính chữ');
     quet(/[\p{L}\p{M}\d)]+[ \u00a0]+[,;:!?.](?=[\s]|$)/gu, function (k) { return k[0].replace(/[ \u00a0]+/, ''); }, 'thừa dấu cách');
     quet(/[\p{L}\p{M}\d)]+[ \u00a0]+[,;:!?](?=\p{L})/gu, function (k) { return k[0].replace(/[ \u00a0]+/, '') + ' '; }, 'sai dấu cách');
-    quet(/\p{L}*\p{Ll}[,;!?](?=\p{L})|\p{L}{2,}\p{Ll}[.:](?=\p{Lu})/gu, function (k) { return k[0] + ' '; }, 'thiếu dấu cách');
+    quet(/(?:\p{L}*\p{Ll}[,;!?]|\p{L}{2,}\p{Ll}[.:](?=\p{Lu}))(?=(?<sau>[\p{L}\p{M}]+))/gu, function (k) { return k[0] + ' '; }, 'thiếu dấu cách');
     quet(/[!?]{2,}/g, function (k) { return k[0].indexOf('?') >= 0 ? '?' : '!'; }, 'thừa dấu câu');
     return ra.sort(theoCho);
   }

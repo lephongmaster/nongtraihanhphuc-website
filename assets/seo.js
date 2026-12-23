@@ -203,7 +203,14 @@
       { sua: kd ? 'Viết có dấu để khách và Google hiểu đúng nghĩa.' : la.length ? 'Đổi về chữ thường.' : hoa.length ? 'Viết thường như câu bình thường, chỉ viết hoa đầu câu và tên riêng.' : 'Ngắt thành đoạn ngắn hoặc gạch đầu dòng.', nut: !kd && (la.length || hoa.length) ? [k.haHoa] : [], o: chinh.o }));
 
     function tungO(soi) { return cac.reduce(function (ra, x) { return ra.concat(soi(x.chu, bo).map(function (l) { l.o = x.o; return l; })); }, []); }
-    var ct = tungO(chinhTa), nq = tungO(noiQua), tr = tungO(conTrong);
+    function soiChinhTa() { // soi các ô một lượt: chữ gõ lẫn ở tiêu đề thì trong bài cũng đáng nghi
+      var chu = cac.map(function (x) { return nfc(x.chu); }), het = 0, dau = chu.map(function (c) { het += c.length + 1; return het - c.length - 1; });
+      return chinhTa(chu.join('\n'), bo).map(function (l) {
+        var i = dau.length - 1; while (dau[i] > l.tu) i--;
+        l.o = cac[i].o; l.tu -= dau[i]; l.den -= dau[i]; return l;
+      });
+    }
+    var ct = soiChinhTa(), nq = tungO(noiQua), tr = tungO(conTrong);
     m.push(muc('chinh-ta', 'Đúng chính tả, dấu câu', 'google', NGUON.noiDung, ct.length ? 'Có ' + ct.length + ' chỗ cần xem lại chính tả.' : '', { sua: 'Bấm chữ đúng để sửa, bấm chữ đỏ để tới chỗ đó. Máy báo nhầm thì bấm “Bỏ qua”.', chu: ct }));
     m.push(muc('noi-qua', 'Không có câu dễ phạm luật quảng cáo', 'luat', NGUON.luat, nq.length ? 'Có ' + nq.length + ' chỗ dễ phạm Luật Quảng cáo.' : '',
       { sua: (nq.some(function (x) { return x.loai < 2; }) ? 'Chữ “nhất”, “số một” và lời so sánh với hàng người khác phải có giấy tờ chứng minh. Chưa có thì thay bằng điều cụ thể như “giòn, ngọt, phơi nắng tự nhiên”. ' : '') +

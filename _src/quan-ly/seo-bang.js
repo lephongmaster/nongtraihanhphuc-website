@@ -48,10 +48,11 @@
       return '<li><b>' + esc(m.loi) + '</b><p>' + esc(m.sua) + ' ' + canCu(m) + '</p>' + (m.chu ? tungChu(m) : '<div class="seo-n">' +
         (m.nut || []).map(function (n, j) { return nut(n.nhan, 'plus', { ma: m.ma, nut: j }); }).join('') + nut('Tới ô ' + TEN_O[m.o], 'linkbtn', { toi: m.o }) + '</div>') + '</li>';
     }
+    function hien(chu, l) { return l.sau ? chu + l.sau : chu.trim(); }
     function tungChu(m) { // từng chữ sai: bấm chữ đỏ để tới chỗ đó, bấm chữ đúng để sửa, hoặc bỏ qua
       var chac = m.chu.filter(function (l) { return l.dung.length === 1; }).length;
       return '<ul class="seo-c">' + m.chu.slice(0, 8).map(function (l, i) {
-        return '<li>' + nut(l.sai.trim(), 'linkbtn sai', { ma: m.ma, chu: i }) + l.dung.map(function (d, j) { return nut(d.trim(), 'plus', { ma: m.ma, chu: i, dung: j }); }).join('') + (m.khongBo ? '' : nut('Bỏ qua', 'linkbtn', { bo: l.sai })) + '</li>';
+        return '<li>' + nut(hien(l.sai, l), 'linkbtn sai', { ma: m.ma, chu: i }) + l.dung.map(function (d, j) { return nut(hien(d, l), 'plus', { ma: m.ma, chu: i, dung: j }); }).join('') + (m.khongBo ? '' : nut('Bỏ qua', 'linkbtn', { bo: l.sai })) + '</li>';
       }).join('') + '</ul>' + (m.chu.length > 8 ? '<p>và ' + (m.chu.length - 8) + ' chỗ nữa.</p>' : '') + (chac > 1 ? '<div class="seo-n">' + nut('Sửa hết ' + chac + ' chỗ', 'plus', { het: m.ma }) + '</div>' : '');
     }
     function veNoi(noi, tra) { ve(); $('h2').focus({ preventScroll: true }); o.bao(noi, 'Hoàn tác', function () { tra(); ve(); }); } // nút vừa bấm biến mất nên đưa bàn phím về đầu bảng
@@ -64,7 +65,7 @@
         var n = m.nut[s.nut]; o.dat(n.o, n.gia); veNoi('Đã sửa ô ' + TEN_O[n.o] + '.', tra);
         var trong = typeof n.gia === 'string' && SEO.conTrong(n.gia)[0]; if (trong) o.toi(n.o, trong); // mẫu câu: đưa tới chỗ cần điền luôn
       }
-      else if (s.dung) { o.sua(l.o, [Object.assign({}, l, { dung: [l.dung[s.dung]] })]); veNoi('Đã sửa thành “' + l.dung[s.dung].trim() + '”.', tra); }
+      else if (s.dung) { o.sua(l.o, [Object.assign({}, l, { dung: [l.dung[s.dung]] })]); veNoi('Đã sửa thành “' + hien(l.dung[s.dung], l) + '”.', tra); }
       else if (l) o.toi(l.o, l);
       else if (s.toi) o.toi(s.toi);
       else if (s.bo) { var cu = docBo(); ghiBo(cu.concat(s.bo.toLowerCase())); veNoi('Đã bỏ qua “' + s.bo.trim() + '”.', function () { ghiBo(cu); }); }
