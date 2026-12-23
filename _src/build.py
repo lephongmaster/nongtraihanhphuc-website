@@ -146,7 +146,8 @@ def anh_chia_se(vid, ben=()):
         os.makedirs(os.path.dirname(f), exist_ok=True)
         anh = [Image.open(x).convert("RGB") for x in goc]
         if len(anh) == 1:
-            o = anh[0]; o.thumbnail((1200, 1200), Image.LANCZOS)
+            o = anh[0].copy(); o.thumbnail((1200, 1200), Image.LANCZOS)
+            if w < 1.4 * h or o.width < 600 or o.height < 315: o = ImageOps.pad(anh[0], (1200, 630), Image.LANCZOS, "#fff")  # chỉ có một ảnh vuông, dọc hoặc quá nhỏ: đặt trọn giữa nền trắng
         else:
             o = Image.new("RGB", (1200, 630), "#fff")
             for im, (trai, rong) in zip(anh, ((285, 630), (0, 279), (921, 279)) if len(anh) == 3 else ((0, 597), (603, 597))):

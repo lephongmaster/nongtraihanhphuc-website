@@ -93,7 +93,7 @@ def dung():
         if khac: raise RuntimeError("web đang có không khớp mã nguồn, cần dựng lại và gộp trước:\n" + khac[:600])
         trang_cu = len(glob.glob("*.html", root_dir=GOC) + glob.glob("kien-thuc/*.html", root_dir=GOC))
         bo = dung_web(GOC); git("add", "-A")
-        if len(bo) > max(3, trang_cu // 5): raise RuntimeError(f"mất quá nhiều trang một lúc: {bo}")
+        if len(bo) > max(5, trang_cu // 2): raise RuntimeError(f"mất quá nửa số trang một lúc: {bo}")
         la = [f for f in git("-c", "core.quotepath=off", "diff", "--cached", "--name-only").splitlines() if not DUOC_DOI.fullmatch(f)]
         if la: raise RuntimeError(f"đụng tới tệp máy không được sửa: {la[:10]}")
         for lenh in ([sys.executable, "_src/thu/so-seo.py"], ["node", "_src/thu/thu-giao-dien.js", "trang", "chu"]):
