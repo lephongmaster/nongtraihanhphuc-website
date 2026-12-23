@@ -3,7 +3,9 @@
 - _src/video.json: tên, nhóm, ngày đăng của từng video trên web,
 - assets/img: ảnh bìa (anh.bia_video).
 
-Nhóm của video là danh sách phát Ngài đã chọn khi đăng (bảng nối ở _src/nhom_video.py). Máy không đoán.
+Video đăng sau TU_NGAY: máy tự nhận ra từ tên video có hợp với web không, thuộc nhóm nào (chu_de.py). Không hợp hoặc không chắc thì không
+đưa lên. Ngài cho video vào danh sách phát của một nhóm thì theo danh sách đó; cho vào "Không lên web" thì gỡ ngay (bảng nối ở _src/nhom_video.py).
+Video cũ hơn chỉ lên web khi nằm trong danh sách phát của nhóm.
 
 Chỉ đưa lên web video mà khách xem được ngay: của đúng kênh mình, công khai, cho nhúng, không giới hạn tuổi, không phải buổi phát
 trực tiếp, không phải video đang dành cho hội viên. Video cho hội viên xem trước sẽ tự lên web khi Ngài mở công khai.
@@ -14,16 +16,18 @@ import datetime, json, os, re, sys, unicodedata
 from PIL import Image
 from chung import SRC, loi_nguon, tai
 sys.path.insert(0, SRC)
-import anh, nhom_video
+import anh, chu_de, nhom_video
 
 # Link /exec của dự án Apps Script "Đọc kênh YouTube" (nguon/youtube). Link này chỉ trả về thông tin công khai của kênh.
 LINK = ""
 TEP = os.path.join(SRC, "video.json")
+TU_NGAY = "2026-12-21T11:00:31Z"             # video mới nhất đã xếp nhóm bằng tay. Đăng sau lúc này thì máy tự xếp
 MOI_LUOT = 15                                # số ảnh bìa làm mỗi lượt, để lượt nào cũng xong trong vài phút
 CHO_BO = datetime.timedelta(minutes=15)      # video không còn thấy trong danh sách phải vắng ít nhất chừng này mới gỡ khỏi web,
 CHO_BO_NHIEU = datetime.timedelta(days=1)    # còn nhiều video cùng vắng một lúc thì chờ một ngày, phòng khi YouTube trả thiếu
 GHI_CHU = "Tệp do _src/nguon/video.py tự ghi từ kênh YouTube, đừng sửa tay. Đổi tên, đổi nhóm, gỡ video: làm trên YouTube."
 MA = re.compile(r"[\w-]{11}\Z", re.A)
+DANG = re.compile(r"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z\Z")
 
 
 class LoiNguon(Exception):
@@ -37,8 +41,9 @@ def doc(link):
     return d
 
 
-def soat(d, nhom):
-    """Dữ liệu phải đủ và đúng dạng. Thiếu một danh sách phát cũng coi là lỗi, vì gỡ nhầm cả một nhóm video là chuyện lớn."""
+def soat(d, nhom, bo):
+    """Dữ liệu phải đủ và đúng dạng. Thiếu một danh sách phát cũng coi là lỗi, vì gỡ nhầm cả một nhóm video là chuyện lớn.
+    Trả {mã danh sách phát: các video trong đó}. bo: mã danh sách "Không lên web", rỗng nếu chưa có."""
     if d.get("kenh") != nhom_video.KENH: raise LoiNguon(f"dữ liệu của kênh khác: {d.get('kenh')}")
     if not isinstance(d.get("tong"), int) or d["tong"] < 1: raise LoiNguon("không thấy video nào trên kênh")
     if not isinstance(d.get("nhom"), list) or not isinstance(d.get("video"), dict): raise LoiNguon("thiếu danh sách nhóm hoặc danh sách video")
@@ -47,11 +52,11 @@ def soat(d, nhom):
         if not isinstance(n, dict) or not isinstance(n.get("video"), list) or not all(isinstance(v, str) and MA.match(v) for v in n["video"]):
             raise LoiNguon("danh sách phát sai dạng")
         co[n.get("id")] = n["video"]
-    thieu = [n[3] for n in nhom if n[4] not in co]
+    thieu = [n[3] for n in nhom if n[4] not in co] + [nhom_video.KHONG_LEN_WEB[0]] * (bool(bo) and bo not in co)
     if thieu: raise LoiNguon("YouTube không trả về danh sách phát: " + ", ".join(thieu))
     for k, v in d["video"].items():
         if not MA.match(k) or not isinstance(v, dict) or not all(isinstance(v.get(x), t) for x, t in
-                (("ten", str), ("dang", str), ("kenh", str), ("trangThai", str), ("nhung", bool), ("congKhai", bool), ("hoiVien", bool))):
+                (("ten", str), ("dang", str), ("kenh", str), ("trangThai", str), ("nhung", bool), ("congKhai", bool), ("hoiVien", bool))) or not DANG.match(v["dang"]):
             raise LoiNguon(f"thông tin video {k} sai dạng")
     return co
 
@@ -94,16 +99,26 @@ def giay(s):
     return sum(int(x or 0) * k for x, k in zip(m.groups(), (86400, 3600, 60, 1))) if m else 0
 
 
+def ngay(s):
+    return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
 def ten_nhom(v):
     return ", ".join(nhom_video.TEN.get(n, n) for n in v["nhom"])
 
 
-def tinh(d, nhom, cu, bay_gio, cho_xoa=False):
+def tinh(d, nhom, cu, bay_gio, cho_xoa=False, bo=""):
     """(danh sách video mới, việc cần kể). cu: danh sách đang có trong video.json. Dòng có "* " ở đầu là thay đổi khách nhìn thấy trên web."""
-    co, ke = soat(d, nhom), []
-    thuoc = {}
+    co, ke = soat(d, nhom, bo), []
+    bo_qua, thuoc = set(co.get(bo, [])), {}
     for n in nhom:
         for v in co[n[4]]: thuoc.setdefault(v, []).append(n[0])
+    for ma, v in d["video"].items():
+        if ma in thuoc or ma in bo_qua or v["dang"] <= TU_NGAY: continue
+        n, ly_do = chu_de.nhan(v["ten"])
+        if n: thuoc[ma] = [n]
+        elif bay_gio - ngay(v["dang"]) < datetime.timedelta(days=30): ke.append(f"Không lên web: {ten_gon(v['ten'])} ({ly_do})")
+    for ma in bo_qua: thuoc.pop(ma, None)
     cu = {v["id"]: v for v in cu}
     moi = {}
     for ma, ds in thuoc.items():
@@ -121,19 +136,16 @@ def tinh(d, nhom, cu, bay_gio, cho_xoa=False):
         if v.get("cao") and v.get("rong"): o["doc"] = v["cao"] > v["rong"]
         moi[ma] = o
     vang = [m for m in cu if m not in moi]
-    nhieu = len(vang) > max(3, .3 * len(cu))
+    nhieu = len([m for m in vang if m not in bo_qua]) > max(3, .3 * len(cu))
     for m in vang:
         noi_ro = m in d["video"] and m in thuoc     # YouTube nói rõ khách không xem được nữa: gỡ ngay
         tu = cu[m].get("vang")
-        if cho_xoa or (noi_ro and not nhieu) or (tu and bay_gio - datetime.datetime.fromisoformat(tu) >= (CHO_BO_NHIEU if nhieu else CHO_BO)):
+        if cho_xoa or m in bo_qua or (noi_ro and not nhieu) or (tu and bay_gio - datetime.datetime.fromisoformat(tu) >= (CHO_BO_NHIEU if nhieu else CHO_BO)):
             ke.append(f"* Gỡ video: {cu[m]['t']}")
         else:
             moi[m] = dict(cu[m], vang=tu or bay_gio.isoformat(timespec="seconds"))
-            ke.append(f"Không còn thấy trên kênh, chờ {'một ngày' if nhieu else 'ít phút'} cho chắc rồi mới gỡ: {cu[m]['t']}")
-    ke += [f"Danh sách phát chưa nối với nhóm nào trên web: {n.get('ten')}" for n in d["nhom"] if n.get("id") not in {x[4] for x in nhom}]
-    for m in d.get("moi", []):
-        v = d["video"].get(m)
-        if v and m not in thuoc and vi_sao_chua(v) is None: ke.append(f"Chưa chọn nhóm: {ten_gon(v['ten'])}")
+            ke.append(f"Không còn {'thuộc nhóm nào' if m in d['video'] else 'thấy trên kênh'}, chờ {'một ngày' if nhieu else 'ít phút'} cho chắc rồi mới gỡ: {cu[m]['t']}")
+    ke += [f"Danh sách phát chưa nối với nhóm nào trên web: {n.get('ten')}" for n in d["nhom"] if n.get("id") not in {bo, *(x[4] for x in nhom)}]
     return sorted(moi.values(), key=lambda v: (v["d"], v["id"]), reverse=True), ke
 
 
@@ -145,7 +157,7 @@ def them_anh(ds, bay_gio, lam):
         doc_ = v.pop("doc", None)
         if not anh.co_san(v["id"]):
             if da_lam >= MOI_LUOT: ke.append(f"Chờ ảnh: {v['t']} (lượt sau làm tiếp)"); continue
-            moi = bay_gio - datetime.datetime.fromisoformat(v["d"].replace("Z", "+00:00")) < datetime.timedelta(days=1)
+            moi = bay_gio - ngay(v["d"]) < datetime.timedelta(days=1)
             da_lam += 1
             try: v["khung"], chu = lam(v["id"], doc_, moi)
             except (LookupError, OSError, ValueError) as e: ke.append(f"Chờ ảnh: {v['t']} ({e})"); continue
@@ -156,11 +168,11 @@ def them_anh(ds, bay_gio, lam):
     return ra, ke
 
 
-def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False):
+def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False, bo=""):
     """Trả (có đổi gì không, việc cần kể)."""
     bay_gio = bay_gio or datetime.datetime.now(datetime.timezone.utc)
     cu = json.load(open(tep, encoding="utf-8"))["video"] if os.path.exists(tep) else []
-    moi, ke = tinh(d, nhom, cu, bay_gio, cho_xoa)
+    moi, ke = tinh(d, nhom, cu, bay_gio, cho_xoa, bo)
     moi, them = them_anh(moi, bay_gio, lam or anh.bia_video)
     co = {v["id"] for v in cu}
     ke = [f"* Thêm video: {v['t']} ({ten_nhom(v)})" for v in moi if v["id"] not in co] + ke + them
@@ -174,7 +186,7 @@ def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False):
 def main():
     nhom, link = [n for n in nhom_video.NHOM if n[4]], os.environ.get("VIDEO_LINK", LINK)
     if not link or not nhom: return print("Chưa nối kênh YouTube, xem nguon/youtube/HUONG-DAN.md")
-    try: doi, ke = dong_bo(doc(link), nhom, cho_xoa="--cho-xoa" in sys.argv)
+    try: doi, ke = dong_bo(doc(link), nhom, cho_xoa="--cho-xoa" in sys.argv, bo=nhom_video.KHONG_LEN_WEB[1])
     except LoiNguon as e: loi_nguon(e)
     print("\n".join(ke + ([] if doi else ["Video không đổi"])))
 

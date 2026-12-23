@@ -5,10 +5,10 @@ import contextlib, copy, datetime, http.server, io, json, os, subprocess, sys, t
 sys.dont_write_bytecode = True
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
-import anh, nhom_video, video as V
+import anh, chu_de, nhom_video, video as V
 from PIL import Image
 
-NHOM = [(*n[:4], "PLthu" + n[0]) for n in nhom_video.NHOM]
+NHOM, BO = [(*n[:4], "PLthu" + n[0]) for n in nhom_video.NHOM], "PLthu-khong-len-web"
 GIO = datetime.datetime(2027, 1, 10, 8, 0, tzinfo=datetime.timezone.utc)
 phut = lambda n: datetime.timedelta(minutes=n)
 ma = lambda i: f"video{i:06d}"
@@ -20,9 +20,9 @@ def vid(ten, **k):
 
 
 def dl(video, **nhom):
-    """Đúng dạng link /exec trả về."""
-    return {"ok": True, "luc": "", "kenh": nhom_video.KENH, "tong": len(video) or 1, "hoiVien": 0, "kin": 0, "video": video, "moi": list(video)[:15],
-            "nhom": [{"id": n[4], "ten": n[3], "video": nhom.get(n[0].replace("-", "_"), [])} for n in NHOM]}
+    """Đúng dạng link /exec trả về. bo: các video trong danh sách phát "Không lên web"."""
+    return {"ok": True, "luc": "", "kenh": nhom_video.KENH, "tong": len(video) or 1, "hoiVien": 0, "kin": 0, "video": video,
+            "nhom": [{"id": n[4], "ten": n[3], "video": nhom.get(n[0].replace("-", "_"), [])} for n in NHOM] + [{"id": BO, "ten": nhom_video.KHONG_LEN_WEB[0], "video": nhom.get("bo", [])}]}
 
 
 class Thu:
@@ -36,7 +36,7 @@ class Thu:
         return f"{int(m[-6:]):016x}", False
     def chay(self, d, gio=GIO, **k):
         anh.IMG = anh.anh_nho.IMG = self.anh
-        with contextlib.redirect_stdout(io.StringIO()): doi, ke = V.dong_bo(copy.deepcopy(d), NHOM, self.tep, self.lam, gio, **k)
+        with contextlib.redirect_stdout(io.StringIO()): doi, ke = V.dong_bo(copy.deepcopy(d), NHOM, self.tep, self.lam, gio, bo=BO, **k)
         self.ds = {v["id"]: v for v in json.load(open(self.tep, encoding="utf-8"))["video"]} if os.path.exists(self.tep) else {}
         return doi, "\n".join(ke)
 
@@ -50,7 +50,7 @@ doi, ke = t.chay(dl(A, ky_thuat_trong=[ma(1)], delivery=[ma(2)], dat_giong=[ma(2
 assert doi and list(t.ds) == [ma(2), ma(1)], t.ds
 assert t.ds[ma(1)]["t"] == "Cách Trồng Tre Tứ Quý Đúng Kỹ Thuật?" and t.ds[ma(1)]["nhom"] == ["ky-thuat-trong"] and t.ds[ma(1)]["short"] and t.ds[ma(1)]["giay"] == 65
 assert t.ds[ma(2)]["t"] == "Giao 500 Cây Giống Về Gia Lai" and t.ds[ma(2)]["nhom"] == ["delivery", "dat-giong"] and not t.ds[ma(2)]["short"]
-assert "* Thêm video: Giao 500 Cây Giống Về Gia Lai (Giao giống, Đặt giống)" in ke and "Chưa chọn nhóm: Cách nuôi dê sinh sản" in ke and ma(3) not in t.ds            # video không thuộc chủ đề nào của web thì không lên
+assert "* Thêm video: Giao 500 Cây Giống Về Gia Lai (Giao giống, Đặt giống)" in ke and "Không lên web: Cách nuôi dê sinh sản (không nói tới tre, măng)" in ke and ma(3) not in t.ds
 assert all(os.path.exists(os.path.join(t.anh, d, ma(i) + ".webp")) for i in (1, 2) for d in (".", "640", "240"))
 
 # 2. Không có gì mới thì không đụng tệp nào
@@ -63,6 +63,26 @@ A[ma(1)]["ten"] = "Trồng tre đúng cách"
 doi, ke = t.chay(dl(A, cham_soc=[ma(1)], delivery=[ma(2)]))
 assert "* Đổi tên video: Trồng tre đúng cách" in ke and "* Chuyển nhóm video: Trồng tre đúng cách (Chăm sóc)" in ke
 assert doi and t.ds[ma(1)]["t"] == "Trồng tre đúng cách" and t.ds[ma(1)]["nhom"] == ["cham-soc"] and t.ds[ma(2)]["nhom"] == ["delivery"] and len(t.da_lam) == 2
+
+# 3b. Ngài không chọn danh sách phát nào: máy tự nhận ra video hợp với web, xếp đúng nhóm. Không hợp, không chắc, hoặc video cũ thì không lên
+t = Thu(); hop = "Cách trồng Tre Tứ Quý trên đất phèn #tretuquy"
+B = {ma(1): vid("Giao 1200 cây giống Tre Tứ Quý về Đắk Lắk #tretuquy"), ma(2): vid("Tại sao măng Tre Tứ Quý lên quá nhỏ? #mangtre #tretuquy"),
+     ma(3): vid("Nuôi dê dưới tán Tre Tứ Quý #tretuquy"), ma(4): vid("Cách chăm sóc mai tứ quý #tretuquy"), ma(5): vid("Một ngày ở vườn Tre Tứ Quý #tretuquy"),
+     ma(6): vid(hop, dang=V.TU_NGAY), ma(7): vid(hop, hoiVien=True), ma(8): vid(hop, dang="2026-12-21T11:00:32Z")}
+nhom_cua = lambda: {int(m[-6:]): "+".join(v["nhom"]) for m, v in t.ds.items()}
+_, ke = t.chay(dl(B)); assert nhom_cua() == {1: "delivery", 2: "cham-soc", 8: "ky-thuat-trong"}, (nhom_cua(), ke)
+assert "* Thêm video: Giao 1200 cây giống Tre Tứ Quý về Đắk Lắk (Giao giống)" in ke and "Một ngày ở vườn Tre Tứ Quý (chưa rõ nhóm)" in ke and "(nói chuyện khác: nuôi)" in ke and "(đang dành cho hội viên)" in ke, ke
+# Ngài chọn thì theo Ngài: đổi nhóm, đưa thêm video máy không chắc. "Không lên web" thì gỡ ngay, dù có nằm trong nhóm nào
+_, ke = t.chay(dl(B, visit=[ma(1), ma(5)], harvest=[ma(2), ma(6)], bo=[ma(2), ma(8)])); assert nhom_cua() == {1: "visit", 5: "visit", 6: "harvest"} and ke.count("* Gỡ video") == 2, (nhom_cua(), ke)
+t.chay(dl(B)); t.chay(dl(B), GIO + phut(16)); assert nhom_cua() == {1: "delivery", 2: "cham-soc", 8: "ky-thuat-trong"}, nhom_cua()   # bỏ khỏi các danh sách thì máy lại tự xếp
+B[ma(1)]["ten"] = "Nuôi ong lấy mật"; t.chay(dl(B), GIO + phut(20)); _, ke = t.chay(dl(B), GIO + phut(36)); assert 1 not in nhom_cua() and "* Gỡ video: Giao 1200" in ke, ke   # đổi tên thành chuyện khác
+
+# 3c. Hơn 600 tên video thật (mọi video trên kênh tới 21/12/2026, và tên gặp ở kênh khác), đã ghi sẵn nhóm đúng. "khac" là không liên quan, "chung" là
+# đúng chủ đề mà không thuộc nhóm nào. Không được lọt video lạ nào, không được xếp nhầm nhóm nào, kể cả khi mọi tên đều gắn #tretuquy
+TEN = [x.split("\t") for x in open(os.path.join(SRC, "thu", "ten-video.tsv"), encoding="utf-8").read().splitlines()[1:]]
+sai = [(n, dung, x) for dung, ten in TEN for x in (ten, ten + " #tretuquy") for n in [chu_de.nhan(x)[0]] if n and n not in dung.split("/")]
+assert not sai, "\n".join(map(str, sai))
+nhan_ra = sum(bool(chu_de.nhan(ten)[0]) for _, ten in TEN); print(f"Nhận ra {nhan_ra} trên {len(TEN)} tên, không nhầm tên nào"); assert nhan_ra >= 230
 
 # 4. Video khách chưa xem được thì không lên, xem được rồi thì tự lên; đang có trên web mà chuyển thành video hội viên thì gỡ ngay
 for k in ({"hoiVien": True}, {"kenh": "UCkhac"}, {"trangThai": "unlisted"}, {"trucTiep": "upcoming"}, {"trucTiep": "live"}, {"taiLen": "uploaded"}, {"tuoi": True}, {"nhung": False}, {"congKhai": False}):
@@ -110,7 +130,8 @@ def sua(f): d = copy.deepcopy(tot); f(d); return json.dumps(d).encode()
 HONG = {"mất mạng": None, "trang lỗi của Google": b"<html>Sorry, unable to open the file</html>", "rỗng": b"", "đứt giữa chừng": json.dumps(tot).encode()[:200],
         "báo lỗi": b'{"ok": false, "loi": "quota"}', "danh sách trơn": b"[]", "kênh khác": sua(lambda d: d.update(kenh="UCkhac")), "không có video nào": sua(lambda d: d.update(tong=0)),
         "thiếu một danh sách phát": sua(lambda d: d["nhom"].pop(3)), "thiếu tên": sua(lambda d: d["video"][ma(1)].pop("ten")), "thiếu cờ hội viên": sua(lambda d: d["video"][ma(1)].pop("hoiVien")),
-        "mã lạ": sua(lambda d: d["nhom"][0]["video"].append("../../x"))}
+        "mã lạ": sua(lambda d: d["nhom"][0]["video"].append("../../x")), "ngày lạ": sua(lambda d: d["video"][ma(1)].update(dang="hôm qua")),
+        "thiếu danh sách Không lên web": sua(lambda d: d["nhom"].pop())}
 class May(http.server.BaseHTTPRequestHandler):
     tra = b""
     def do_GET(self):
@@ -120,7 +141,7 @@ may = http.server.HTTPServer(("127.0.0.1", 0), May); threading.Thread(target=may
 CHAY = f"""import sys, time; sys.dont_write_bytecode = True; time.sleep = lambda s: None
 sys.path[:0] = [{SRC!r}, {os.path.join(SRC, 'nguon')!r}]
 import anh, nhom_video, video, datetime
-nhom_video.NHOM = {NHOM!r}; anh.IMG = {t.anh!r}; goc = video.dong_bo
+nhom_video.NHOM = {NHOM!r}; nhom_video.KHONG_LEN_WEB = ("Không lên web", {BO!r}); anh.IMG = {t.anh!r}; goc = video.dong_bo
 video.dong_bo = lambda d, nhom, **k: goc(d, nhom, {t.tep!r}, bay_gio=datetime.datetime.fromisoformat({GIO.isoformat()!r}), **k)
 video.main()"""
 def chay_that(tra):

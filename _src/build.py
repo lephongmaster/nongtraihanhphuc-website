@@ -430,7 +430,7 @@ _NHOM = {v["id"]: v["nhom"] for v in VIDEO}
 _SOAN_TAY = {g["id"]: {"t": g["t"], "short": g["short"]} for g in GALLERY}
 
 def nhom_cua(g, trang=None):
-    """Nhóm của một video: theo danh sách phát Ngài chọn trên YouTube, chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
+    """Nhóm của một video: theo video.json (máy tự nhận ra hoặc theo danh sách phát Ngài chọn), chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
     ds = [n for n in _NHOM.get(g["id"], []) if trang is None or n in nhom_video.cua_trang(trang)]
     return ds or [g["type"]] if "type" in g else ds
 
