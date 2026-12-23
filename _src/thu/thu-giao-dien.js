@@ -191,7 +191,7 @@ async function bai(b){ // mục Bài viết: viết một bài từ trống tớ
 async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
  const c=await b.newContext({viewport:{width:1366,height:800}}),svg=(w,h)=>({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
  const sp=(id,image)=>({id,name:'Phân '+id,price:1000,priceMax:1000,variants:[],unit:'bao',desc:'',image,cat:'',old:0,soldOut:false,badge:''});
- const list=[...KHO(),sp('SP01','https://youtube.com/shorts/AAAAAAAAAAA spare_n6_cooked'),sp('SP02','https://youtu.be/BBBBBBBBBBB')];
+ const list=[...KHO(),sp('SP01','https://youtube.com/shorts/AAAAAAAAAAA spare_n6_cooked'),sp('SP02','https://youtu.be/BBBBBBBBBBB'),{...sp('SP03','spare_n6_cooked'),name:'Măng khô Tứ Quý phơi nắng tự nhiên',price:1250000,priceMax:1250000,variants:['Túi 500g','Hộp 1kg'].map(name=>({name,tiers:[{min:1,price:1250000}]}))}];
  let hong=false,mo;const cho=()=>new Promise(k=>mo=k);let doi=cho();
  await c.route('**/*',async r=>{const u=new URL(r.request().url());
   if(u.host==='nongtraihanhphuc.com'){const f=D+decodeURIComponent(u.pathname.slice(1));return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})}
@@ -211,6 +211,14 @@ async function khach(b){ // khách mở link sản phẩm mới đăng, Google t
  await g.evaluate(()=>localStorage.clear());await moSP('KHONGCO');await g.waitForSelector('.pd-missing');A(/Không tìm thấy/.test(await chu()));A(/noindex/.test((await dau()).r));
  await g.evaluate(()=>localStorage.clear());await moSP('SP01',true);await g.waitForSelector('.pd-missing');A(/Chưa tải được/.test(await chu()));
  hong=false;await g.goto(U+'dat-hang.html');await g.waitForFunction(()=>/BBBBBBBBBBB\/maxresdefault/.test((document.querySelector('.pcard[data-id=SP02] img')||{}).src));
+ // giỏ hàng ở điện thoại nhỏ và ở cột bên trên máy tính: tên và số tiền có đủ chỗ, không bị ngắt giữa chừng
+ for(const w of[320,360,1366]){await g.setViewportSize({width:w,height:800});await g.evaluate(()=>localStorage.removeItem('nthp_cart_v1'));await g.goto(U+'dat-hang.html');const t=g.locator('.pcard[data-id=SP03]');
+  for(const v of['Túi 500g','Hộp 1kg']){await t.locator('select').selectOption(v);await t.locator('.qty input').fill('20');await t.locator('.add').click()}
+  const o=await g.evaluate(()=>[...document.querySelectorAll('.ci')].map(x=>{const chu=x.children[1],r=document.createRange(),w=document.createTreeWalker(chu,NodeFilter.SHOW_TEXT),ngat=[];
+   for(let n;n=w.nextNode();)for(const m of n.textContent.matchAll(/[^ ]+/g)){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);if(new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1)ngat.push(m[0])}
+   return[chu.clientWidth>=170,ngat]}));
+  A.deepEqual(o,[[true,[]],[true,[]]],w+': tên hoặc giá trong giỏ hàng bị ép hẹp')}
+ await g.setViewportSize({width:1366,height:800});await g.evaluate(()=>localStorage.clear());
  // ảnh nhỏ bị che một phần ở mép dải: bấm vào phải ra đúng ảnh đó
  await g.goto(U+'sp.html?id=TQ01');await g.waitForURL(U+'san-pham.html');await g.goto(U+'san-pham.html?id=SP02');await g.waitForURL(U+'sp.html?id=SP02');await g.goto(U+'sp.html');await g.waitForURL(U+'dat-hang.html');
  A.equal(await g.getAttribute('.pcard[data-id=TQ01] h3 a','href'),'san-pham.html');A.equal(await g.getAttribute('.pcard[data-id=SP02] h3 a','href'),'sp.html?id=SP02');
