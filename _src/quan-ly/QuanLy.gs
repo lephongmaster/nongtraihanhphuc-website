@@ -21,6 +21,9 @@ var BG_COT = 4;
 var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
 var THU_MUC_ANH = 'Ảnh sản phẩm website';
 var NGAY_NHO = 30;           // nhớ đăng nhập 30 ngày
+var MAY_QUEN = 365;          // máy từng đăng nhập trong 1 năm qua là máy quen
+var MAY_TOI_DA = 50;         // nhớ bấy nhiêu lần đăng nhập gần nhất
+var MA_LA_NGAY = 10;         // mọi máy lạ cộng lại xin được bấy nhiêu mã một ngày
 var ANH_TOI_DA = 4 * 1024 * 1024;
 var BV_COT = ['Mã', 'Tiêu đề', 'Nhóm', 'Tóm tắt', 'Địa chỉ trang', 'Nội dung', 'Ảnh bìa', 'Video', 'Hiện trên web', 'Đăng lúc', 'Cập nhật lúc', 'Đã xóa'];
 var BAI_TOI_DA = 45000;      // một ô của Google Sheets chứa được 50.000 ký tự
@@ -45,8 +48,9 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (d.action === 'xinMa') return json_(xinMa_());
+    if (e && e.contentLength > 8e6) return json_({ ok: false, error: 'Dữ liệu gửi lên quá lớn.' }); // ảnh lớn nhất 4 MB, mã hóa ra chừng 5,5 MB
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {};
+    if (d.action === 'xinMa') return json_(xinMa_(d));
     if (d.action === 'dangNhap') return json_(dangNhap_(d));
     if (!phienHopLe_(d.token)) return json_({ ok: false, auth: true, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
     var viec = {
@@ -62,7 +66,7 @@ function doPost(e) {
       luuBai: function () { return { post: luuBai_(d.post) }; },
       hienBai: function () { return { post: hienBai_(d.id, d.value === true) }; },
       xoaBai: function () { return { post: xoaBai_(d.id, d.value === true) }; },
-      dangXuat: function () { props_().deleteProperty('phien_' + bam_(d.token)); return {}; }
+      dangXuat: function () { dangXuat_(d.token, d.mayKhac === true); return {}; }
     }[d.action];
     if (!viec) return json_({ ok: false, error: 'Thao tác không hợp lệ.' });
     var chiDoc = d.action === 'ds' || d.action === 'docBai', r = chiDoc ? viec() : khoa_(viec);
@@ -76,59 +80,110 @@ function doPost(e) {
 }
 
 /* ---------------- Đăng nhập bằng mã dùng 1 lần ---------------- */
-function xinMa_() {
+/*
+ * Mã gắn với đúng trình duyệt vừa xin (d.yc: số ngẫu nhiên trình duyệt tự tạo), nên người lạ không dò được mã của chủ web, cũng không làm hỏng được mã đó.
+ * Máy từng đăng nhập (d.may: mã phiên cũ của máy) được xin mã theo hạn mức riêng: người lạ xin mã liên tục thì chỉ các máy lạ bị khóa.
+ * Lời gọi của người lạ không được làm hao lượt đọc Thuộc tính tập lệnh (Google cho 50.000 lượt một ngày), hết lượt đó thì chủ web cũng không vào được.
+ */
+function xinMa_(d) {
+  var c = CacheService.getScriptCache(), nho = cacPhien_(), moi = /^[0-9a-f]{32}$/.test(d.yc), may = typeof d.may === 'string' && d.may ? bam_(d.may) : '';
+  if (!(nho[may] > Date.now() - MAY_QUEN * 864e5)) may = '';
+  if (!moi && nho.trangMoi) return { ok: false, error: 'Trang quản lý vừa có bản mới. Vui lòng tải lại trang rồi xin mã.' };
+  var ai = may || 'la', gio = 'gio_' + ai + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH'), het = { ok: false, error: 'Đã xin mã quá nhiều lần. Vui lòng thử lại sau 1 giờ.' };
+  if (c.get('cho_' + ai)) return { ok: false, error: 'Mã vừa được gửi. Vui lòng chờ 1 phút rồi xin mã mới.' };
+  if (!may && c.get('la_khoa')) return hetNgay_();
+  if (c.get(gio) >= (may ? 6 : 4)) return het;
   return khoa_(function () {
-    var c = CacheService.getScriptCache();
-    if (c.get('ma_cho')) return { ok: false, error: 'Mã vừa được gửi. Vui lòng chờ 1 phút rồi xin mã mới.' };
-    var gio = 'ma_gio_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH'), n = Number(c.get(gio) || 0);
-    if (n >= 6) return { ok: false, error: 'Đã xin mã quá nhiều lần. Vui lòng thử lại sau 1 giờ.' };
+    var n = Number(c.get(gio) || 0), ngay = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), la = [];
+    if (c.get('cho_' + ai)) return { ok: false, error: 'Mã vừa được gửi. Vui lòng chờ 1 phút rồi xin mã mới.' };
+    if (n >= (may ? 6 : 4)) return het;
+    if (!may) {
+      la = String(props_().getProperty('MA_LA') || '').split(' ');
+      la = [ngay, (la[0] === ngay ? Number(la[1]) || 0 : 0) + 1];
+      if (la[1] >= MA_LA_NGAY) c.put('la_khoa', '1', Math.min(21600, 86400 - (Math.floor(Date.now() / 1000) + 25200) % 86400)); // tới nửa đêm giờ Việt Nam
+      if (la[1] > MA_LA_NGAY) return hetNgay_();
+    }
+    c.put('cho_' + ai, '1', 60);
     // Lấy số ngẫu nhiên từ UUID (Math.random không đủ an toàn cho mã đăng nhập)
-    var ma = ('000000' + parseInt(bam_(Utilities.getUuid()).slice(0, 12), 16) % 1000000).slice(-6);
-    var kenh = guiMa_(ma);
+    var so = moi ? 8 : 6, ma = ('0000000' + parseInt(bam_(Utilities.getUuid()).slice(0, 12), 16) % Math.pow(10, so)).slice(-so);
+    var kenh = nhanTin_('Mã vào trang quản lý', '🔐 Mã vào trang quản lý: ' + ma + '\nDùng được trong 10 phút, chỉ gõ ở nongtraihanhphuc.com/quan-ly.html. Đừng đọc mã cho ai, kể cả người xưng là Google hay kỹ thuật viên. Nếu không phải bạn xin mã, hãy bỏ qua tin này.' +
+      (la[1] === MA_LA_NGAY ? '\n\n⚠️ Hôm nay máy lạ đã xin mã ' + MA_LA_NGAY + ' lần nên máy lạ bị khóa tới hết ngày. Máy bạn từng đăng nhập vẫn vào bình thường.' : ''), ma);
     if (!kenh.length) return { ok: false, error: 'Chưa gửi được mã. Kiểm tra Telegram và email trong trang tính CaiDat.' };
-    c.put('ma', JSON.stringify({ h: bam_(ma), sai: 0 }), 600);
-    c.put('ma_cho', '1', 60);
+    if (!may) props_().setProperty('MA_LA', la.join(' '));
+    c.put('ma_' + bam_(moi ? d.yc : 'cu'), JSON.stringify({ h: bam_(ma), sai: 0, het: Date.now() + 6e5 }), 600);
     c.put(gio, String(n + 1), 3600);
-    return { ok: true, via: kenh };
+    return { ok: true, via: kenh, so: so };
   });
+}
+function hetNgay_() { return { ok: false, error: 'Hôm nay có quá nhiều lượt xin mã từ máy lạ. Hãy dùng máy bạn từng đăng nhập, hoặc thử lại vào ngày mai.' }; }
+
+/** Chạy tay trong trình soạn thảo khi cần vào bằng máy mới mà máy lạ đang bị khóa. */
+function moKhoaMayLa() {
+  props_().deleteProperty('MA_LA');
+  CacheService.getScriptCache().removeAll(['la_khoa', 'cho_la', 'gio_la' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH')]);
 }
 
 function dangNhap_(d) {
+  var c = CacheService.getScriptCache(), moi = /^[0-9a-f]{32}$/.test(d.yc), k = 'ma_' + bam_(moi ? d.yc : 'cu'), het = { ok: false, error: 'Mã đã hết hạn. Bấm “Gửi lại mã” để nhận mã mới.' };
+  if (!c.get(k)) return het; // không có mã nào đang chờ thì khỏi giành khóa với việc của chủ web
   return khoa_(function () {
-    var c = CacheService.getScriptCache(), m = JSON.parse(c.get('ma') || 'null');
-    if (!m) return { ok: false, error: 'Mã đã hết hạn. Bấm “Gửi lại mã” để nhận mã mới.' };
+    var m = JSON.parse(c.get(k) || 'null'), nay = Date.now();
+    if (!m || m.het <= nay) return het;
     if (bam_(String(d.code || '').replace(/\D/g, '')) !== m.h) {
       m.sai++;
-      if (m.sai >= 5) c.remove('ma'); else c.put('ma', JSON.stringify(m), 600);
+      if (m.sai >= 5) c.remove(k); else c.put(k, JSON.stringify(m), Math.ceil((m.het - nay) / 1000));
       return { ok: false, error: m.sai >= 5 ? 'Nhập sai 5 lần. Vui lòng xin mã mới.' : 'Mã chưa đúng, còn ' + (5 - m.sai) + ' lần thử.' };
     }
-    c.remove('ma');
-    var p = props_(), tat = p.getProperties(), nay = Date.now();
-    Object.keys(tat).forEach(function (k) { if (k.indexOf('phien_') === 0 && Number(tat[k]) < nay) p.deleteProperty(k); });
+    c.remove(k);
+    var p = props_(), nho = nhoPhien_(), quen = typeof d.may === 'string' && nho[bam_(d.may)] > nay - MAY_QUEN * 864e5;
     var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    // Bỏ các lần đăng nhập quá cũ, và lần trước của chính máy này
+    Object.keys(nho).filter(function (x) { return x !== 'trangMoi'; }).sort(function (a, b) { return nho[b] - nho[a]; })
+      .forEach(function (x, i) { if (i >= MAY_TOI_DA - 1 || nho[x] < nay - MAY_QUEN * 864e5 || (quen && x === bam_(d.may))) p.deleteProperty('phien_' + x); });
     p.setProperty('phien_' + bam_(token), String(nay + NGAY_NHO * 864e5));
+    if (moi && !nho.trangMoi) p.setProperty('TRANG_MOI', '1'); // từ giờ thôi nhận trang bản cũ, vì mã của trang cũ ngắn hơn và dùng chung
+    nhoPhien_();
+    if (!quen) nhanTin_('Có máy mới vào trang quản lý', '✅ Vừa có máy mới vào trang quản lý lúc ' + Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy') + '.\nNếu không phải bạn: mở nongtraihanhphuc.com/quan-ly.html, đăng nhập rồi bấm “Đăng xuất các máy khác” ở cuối trang.');
     return { ok: true, token: token };
   });
 }
 
-function phienHopLe_(t) {
-  if (typeof t !== 'string' || t.length < 40) return false;
-  return Number(props_().getProperty('phien_' + bam_(t)) || 0) > Date.now();
+/** Máy vừa đăng xuất vẫn là máy quen, chỉ hết quyền vào. Các máy khác bị đăng xuất thì thành máy lạ. */
+function dangXuat_(token, mayKhac) {
+  var p = props_(), t = bam_(token);
+  if (mayKhac) Object.keys(nhoPhien_()).forEach(function (x) { if (x !== t && x !== 'trangMoi') p.deleteProperty('phien_' + x); });
+  else p.setProperty('phien_' + t, String(Date.now()));
+  nhoPhien_();
 }
 
-function guiMa_(ma) {
-  var c = {}, ok = [];
+function phienHopLe_(t) { return typeof t === 'string' && t.length >= 40 && cacPhien_()[bam_(t)] > Date.now(); }
+
+/** Các máy đã đăng nhập: {băm của mã phiên: vào được tới lúc nào}, nhớ tạm 10 phút. Mã phiên bịa thì so với bản nhớ tạm là đủ biết, khỏi đọc Thuộc tính. */
+function cacPhien_() {
+  var s = CacheService.getScriptCache().get('phien');
+  return s ? JSON.parse(s) : khoa_(nhoPhien_);
+}
+function nhoPhien_() { // chỉ gọi khi đang giữ khóa, để bản cũ không ghi đè lên bản mới
+  var tat = props_().getProperties(), o = {};
+  Object.keys(tat).forEach(function (k) { if (k.indexOf('phien_') === 0) o[k.slice(6)] = Number(tat[k]) || 0; });
+  if (tat.TRANG_MOI) o.trangMoi = 1;
+  CacheService.getScriptCache().put('phien', JSON.stringify(o), 600);
+  return o;
+}
+
+/** Nhắn chủ web qua Telegram và email ghi trong trang tính CaiDat, trả về các kênh đã gửi được. chep: đoạn chạm vào là chép được trong Telegram. */
+function nhanTin_(tieuDe, tin, chep) {
+  var c = {}, ok = [], html = tin.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   sheet_('CaiDat').getDataRange().getValues().forEach(function (r) { c[String(r[0]).trim()] = String(r[1]).trim(); });
-  var tin = '🔐 Mã vào trang quản lý sản phẩm: ' + ma + '\nMã dùng được trong 10 phút. Không đưa mã này cho ai. Nếu không phải bạn xin mã, hãy bỏ qua tin này.';
   if (c['Telegram Bot Token'] && c['Telegram Chat ID']) {
     try {
       var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + c['Telegram Bot Token'] + '/sendMessage',
-        { method: 'post', muteHttpExceptions: true, payload: { chat_id: c['Telegram Chat ID'], text: tin } });
+        { method: 'post', muteHttpExceptions: true, payload: { chat_id: c['Telegram Chat ID'], text: chep ? html.replace(chep, '<code>' + chep + '</code>') : html, parse_mode: 'HTML', disable_web_page_preview: 'true' } });
       if (r.getResponseCode() === 200) ok.push('Telegram');
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error('Không gọi được Telegram'); } // không ghi nguyên lỗi ra nhật ký: trong đó có link chứa mã bot
   }
   if (c['Email nhận thông báo']) {
-    try { MailApp.sendEmail(c['Email nhận thông báo'], 'Mã vào trang quản lý sản phẩm', tin); ok.push('email'); } catch (e) { console.error(e); }
+    try { MailApp.sendEmail(c['Email nhận thông báo'], tieuDe, tin); ok.push('email'); } catch (e) { console.error(e); }
   }
   return ok;
 }
@@ -258,7 +313,8 @@ function ghiBangGia_(id, moi) {
   var cuaToi = cu.filter(function (r) { return chu_(r[0]) === id; });
   var sach = function (a) { return JSON.stringify(a.map(function (r) { return [chu_(r[0]), chu_(r[1]).replace(/^'/, ''), so_(r[2]), so_(r[3])]; })); };
   if (sach(cuaToi) === sach(moi)) return;
-  var ra = cu.filter(function (r) { return chu_(r[0]) !== id; }).concat(moi);
+  // Chữ như "1-2" đọc ra rồi ghi lại thì Sheets đổi thành ngày, nên dòng của sản phẩm khác cũng phải ghi dạng chữ
+  var ra = cu.filter(function (r) { return chu_(r[0]) !== id; }).map(function (r) { return r.map(function (x) { return typeof x === 'string' ? an_(x) : x; }); }).concat(moi);
   while (ra.length < n) ra.push(['', '', '', '']);
   if (ra.length) sh.getRange(2, 1, ra.length, BG_COT).setValues(ra);
 }
@@ -425,4 +481,4 @@ function so_(x) { return typeof x === 'number' ? Math.max(0, Math.round(x)) : (N
 function co_(x) { return x === true || /^(có|co|x|yes|true)$/i.test(chu_(x)); }
 function sach_(s, max) { return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim().slice(0, max); }
 /** Ghi dạng chữ: chặn công thức, và không để Sheets tự đổi "1-2", "1/2", "05" thành ngày hoặc số. */
-function an_(s) { s = String(s); return /^[=+\-@]/.test(s) || /^[\d\s.,:\/%-]+$/.test(s) || /^(true|false)$/i.test(s) ? "'" + s : s; }
+function an_(s) { s = String(s); return /^[=+\-@＝＋－＠]/.test(s) || /^[\d\s.,:\/%-]+$/.test(s) || /^(true|false)$/i.test(s) ? "'" + s : s; }

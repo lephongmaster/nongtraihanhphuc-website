@@ -1,6 +1,6 @@
 // Thử giao diện bằng trình duyệt thật (Playwright + Chromium): bản xem thử trên máy tính, điện thoại,
 // và tên miền thật với Google giả lập. Không gọi Google thật, không gửi đơn thật.
-// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "bai OK", "khach OK", "trang OK", "seo OK", "chu OK")
+// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "bai OK", "khach OK", "trang OK", "seo OK", "chu OK", "khoa OK")
 // Chỉ chạy vài bài: thêm tên, ví dụ  node _src/thu/thu-giao-dien.js trang chu.
 const {chromium}=require('playwright'),A=require('assert'),fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const D=path.resolve(__dirname,'../..')+'/',O=path.join(os.tmpdir(),'thu-giao-dien')+'/';fs.mkdirSync(O,{recursive:true});
@@ -12,7 +12,7 @@ const CH=fs.readFileSync(D+'assets/shop-config.js','utf8'),ADMIN=(CH.match(/SHOP
 // Sản phẩm trong bản chụp và trang riêng của chúng: số lượng, tên, giá đổi theo cửa hàng nên bài thử không viết cứng
 const KHO=()=>JSON.parse(fs.readFileSync(D+'_src/sp_snapshot.json','utf8')).products,TRANG=JSON.parse(fs.readFileSync(D+'assets/sp-trang.json','utf8'));
 let U0;
-const errs=[];
+const errs=[],maVao=m=>m.sent.at(-1).replace(/<\/?code>/g,'').match(/quản lý: (\d+)/)[1];
 async function demo(b,n,vp){
  const c=await b.newContext({viewport:vp,hasTouch:n==='dt',isMobile:n==='dt'});let google=0;
  await c.route(/script\.google|youtube|ytimg/,r=>{if(/script\.google/.test(r.request().url()))google++;r.abort()});
@@ -81,7 +81,7 @@ async function prod(b){ // tên miền thật + máy chủ giả lập
  useNew=false;await g.goto(U+'quan-ly.html');A(/chưa được bật/.test(await g.textContent('#app')));
  await g.goto(U+'dat-hang.html');await g.waitForSelector('.pcard');await g.waitForTimeout(200);A.deepEqual(calls,['cu']);A(await g.isHidden('#sp-tools'));A.equal(await g.locator('.demo-note').count(),0);
  useNew=true;await g.goto(U+'quan-ly.html');await g.click('.login .btn');await g.waitForSelector('.code');await g.screenshot({path:O+'pc-login.jpg',type:'jpeg'});
- await g.fill('.code',m.sent.at(-1).match(/\d{6}/)[0]);await g.waitForSelector('.row');
+ await g.fill('.code',maVao(m));await g.waitForSelector('.row');
  await g.click('a[href="#moi"]');await g.setInputFiles('.add-im input',D+'assets/img/spare_n6_cooked.webp');await g.waitForFunction(()=>document.querySelectorAll('.im:not(.up)').length===1);
  await g.fill('[name=name]','Măng luộc');await g.fill('[name=basePrice]','45000');await g.click('[data-save="1"]');await g.waitForSelector('.seo .note:visible');await g.click('[data-save="1"]');await g.waitForFunction(()=>document.querySelectorAll('.row').length===2);
  A.equal(m.files.length,1);A.equal(m.old.get().products.length,2);
@@ -177,7 +177,7 @@ async function bai(b){ // mục Bài viết: viết một bài từ trống tớ
   if(f.endsWith('bai-viet.json'))return r.fulfill({json:web});if(f.endsWith('shop-config.js'))return r.fulfill({contentType:'text/javascript',body:CH.replace(/SHOP_ADMIN_API = "[^"]*"/,'SHOP_ADMIN_API = "'+ADMIN+'"')});
   return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})});
  await c.addInitScript(tuLen,false);const g=await c.newPage();g.on('pageerror',e=>errs.push('bai that: '+e.message));const muc=g.locator('#ql-nav a[href="#bai-viet"]'),tt=()=>g.textContent('.rows .row-t span');
- await g.goto(U+'quan-ly.html');await g.click('.login .btn');await g.waitForSelector('.code');await g.fill('.code',m.sent.at(-1).match(/\d{6}/)[0]);await g.waitForSelector('.row');A(await muc.isHidden(),'máy chủ bản cũ chưa có phần bài viết thì không hiện mục này');
+ await g.goto(U+'quan-ly.html');await g.click('.login .btn');await g.waitForSelector('.code');await g.fill('.code',maVao(m));await g.waitForSelector('.row');A(await muc.isHidden(),'máy chủ bản cũ chưa có phần bài viết thì không hiện mục này');
  cu=false;await g.reload();await g.waitForSelector('.row');await muc.click();await g.click('a.btn[href="#viet-bai"]');await soan(g);await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang chờ lên web');A(/^1 bài đang chờ\. Nhắn Claude/.test(await g.textContent('#cho')));A(/^Đã lưu\. Nhắn Claude/.test(await g.textContent('#toast')));
  const d=m.ql.get({bai:'1'}).posts[0];A.equal(m.files.length,2);A(d.html.includes(d.bia.slice(0,-1).replace(/\d+(&|$).*/,''))&&!/demo:/.test(d.html+d.bia),d.html);
  // máy dựng trang đọc lại đúng từng chữ cái khung soạn đã lưu (chỉ đổi link ảnh thành tên ảnh trên web)
@@ -307,7 +307,49 @@ async function chu(b){ // khoảng số ("6–8 tháng") nằm trong thẻ .nb �
   n+=r.length;A.deepEqual(r.filter(Boolean),[],p+': khoảng số khác kiểu chữ quanh nó')}
  A(n>200);console.log('chu OK');await c.close();
 }
+async function khoa(b){ // đăng nhập, đăng xuất, chữ độc trong mọi ô, trang bị nhúng vào khung, và luật "chỉ chạy mã của web" ở mọi trang
+ const m=require('./gas-gia-lap.js').make(),U='https://nongtraihanhphuc.com/',LA='https://trang-la.example/',H={'access-control-allow-origin':'*'},ra=[];
+ m.ql.run('MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()');
+ const may=async()=>{const c=await b.newContext({viewport:{width:1280,height:900}});await c.route('**/*',r=>{const q=r.request(),u=new URL(q.url()),f=D+(u.pathname.endsWith('/')?decodeURIComponent(u.pathname.slice(1))+'index.html':decodeURIComponent(u.pathname.slice(1)));
+   if(u.origin+'/'===U)return f.endsWith('shop-config.js')?r.fulfill({contentType:'text/javascript',body:CH.replace(/SHOP_ADMIN_API = "[^"]*"/,'SHOP_ADMIN_API = "'+ADMIN+'"')}):fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});
+   if(u.host==='script.google.com'){const s=u.href.startsWith(ADMIN)?m.ql:m.old;return r.fulfill({headers:H,json:q.method()==='POST'?s.post(JSON.parse(q.postData())):s.get(Object.fromEntries(u.searchParams))})}
+   if(u.origin+'/'===LA)return r.fulfill({contentType:'text/html',body:'<iframe src="'+U+'quan-ly.html" width="900" height="700"></iframe>'});
+   ra.push(u.href);return /ytimg|googleusercontent|drive\.google/.test(u.host)?r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200"/>'}):r.fulfill({contentType:'text/html',body:''})});
+  const g=await c.newPage();g.on('pageerror',e=>errs.push('khoa: '+e.message));g.on('console',x=>{if(/Content Security Policy/i.test(x.text())&&!g.thu)errs.push('khoa '+g.url()+': '+x.text().slice(0,200))});return g};
+ const xin=async g=>{await g.click('.login .btn');await g.waitForSelector('.code')},vao=async g=>{await g.goto(U+'quan-ly.html');await xin(g);await g.fill('.code',maVao(m));await g.waitForSelector('.row')};
+ // gõ sai thì báo, dán cả tin nhắn thì tự nhận ra mã; đăng xuất rồi vào lại vẫn là máy quen
+ const g=await may();await g.goto(U+'quan-ly.html');A(await g.isHidden('#ql-out'));await xin(g);A(/Nhập mã 8 số/.test(await g.textContent('.login h1')));await g.screenshot({path:O+'pc-login.jpg',type:'jpeg'});
+ await g.fill('.code','1234');await g.click('.login .btn');A(/Mã có 8 chữ số/.test(await g.textContent('.err')));await g.fill('.code',maVao(m)==='11111111'?'22222222':'1111 1111');await g.waitForFunction(()=>/còn 4 lần/.test(document.querySelector('.err').textContent));
+ await g.fill('.code',m.mail.at(-1).body);await g.waitForSelector('.row');A(/máy mới/.test(m.sent.at(-1)));
+ await g.locator('#ql-out').scrollIntoViewIfNeeded();await g.screenshot({path:O+'pc-dang-xuat.jpg',type:'jpeg'});await g.click('#ql-out button >> nth=0');await g.waitForSelector('.login');A.equal(await g.evaluate(()=>localStorage.getItem('nthp_ql_phien')),null);A(await g.isHidden('#ql-nav'));
+ m.tua(61e3);const n=m.sent.length;await xin(g);await g.fill('.code',maVao(m));await g.waitForSelector('.row');A.equal(m.sent.length,n+1,'máy quen vào lại thì không báo có máy mới');
+ // đăng xuất các máy khác
+ m.tua(61e3);const g2=await may();await vao(g2);await g.click('#ql-out [data-a=khac]');await g.waitForSelector('#toast:has-text("Đã đăng xuất các máy khác")');await g2.reload();await g2.waitForSelector('.login');await g.reload();await g.waitForSelector('.row');
+ // chữ độc trong đơn hàng, sản phẩm, bài viết: chỉ hiện thành chữ
+ const DOC='"><img src=x onerror=window.__hack=1><svg onload=window.__hack=1>\'';
+ for(const [i,x] of [DOC,"<script>window.__hack=1</script>",'javascript:window.__hack=1'].entries())A(m.old.post({name:x,phone:'091234567'+i,address:x+' địa chỉ',note:x,items:[{id:'TQ01',variant:'Cây giống',qty:5}]}).ok);
+ const S=m.sheets,k=await g.evaluate(()=>JSON.parse(localStorage.getItem('nthp_ql_phien'))),p=(a,o)=>m.ql.post({action:a,token:k,...o});
+ A(p('luu',{isNew:true,product:{id:'DOC1',name:DOC,unit:DOC,desc:DOC+'\n- '+DOC,cat:DOC,badge:DOC,show:true,images:['https://x.example/a.jpg?"onerror=1'],variants:[{name:DOC,tiers:[{min:1,price:1000}]}]}}).ok);A(p('luuBai',{post:{id:'BV1',tieuDe:DOC,nhom:DOC,tomTat:DOC,html:DOC,diaChi:DOC,video:'https://youtu.be/'+DOC}}).ok);
+ S.SanPham.d[2][5]='"><img src=x onerror=window.__hack=1>';S.DonHang.d[1][8]=DOC;m.tua(61e3);
+ const sach=async(t,o=g)=>{A.equal(await o.evaluate(()=>window.__hack),undefined,'mã độc chạy được ở '+t);A.equal(await o.locator('img[src="x"],svg[onload]').count(),0,'chữ độc thành thẻ ở '+t)};
+ await g.goto(U+'quan-ly.html');await g.reload();await g.waitForSelector('.row >> nth=1');await sach('danh sách');A(/onerror/.test(await g.textContent('.rows')));await g.click('.row:has-text("onerror") .more-b');await sach('menu');await g.keyboard.press('Escape');
+ await g.click('.row:has-text("onerror") .row-t');await g.waitForSelector('form.ed');await g.waitForTimeout(400);await sach('sửa sản phẩm');await g.goto(U+'quan-ly.html#don-hang');await g.waitForSelector('.od');await g.waitForTimeout(300);await sach('đơn hàng');A(/onerror/.test(await g.textContent('#app')));
+ await g.goto(U+'quan-ly.html#bai-viet');await g.waitForSelector('.row');await sach('danh sách bài');await g.goto(U+'quan-ly.html#sua-bai=BV1');await g.waitForTimeout(700);await sach('sửa bài');
+ const kh=await may();await kh.goto(U+'dat-hang.html');await kh.waitForFunction(()=>/onerror/.test(document.querySelector('#sp-grid').textContent));await sach('đặt mua',kh);await kh.goto(U+'sp.html?id=DOC1');await kh.waitForSelector('.pd-info h1');await kh.waitForTimeout(400);await sach('trang sản phẩm',kh);
+ // mọi trang: mở được, xem được video, và mã lạ chen vào trang thì không chạy, không gửi được gì ra ngoài
+ for(const x of[...fs.readdirSync(D),...fs.readdirSync(D+'kien-thuc').map(x=>'kien-thuc/'+x)].filter(x=>x.endsWith('.html')&&!/^google/.test(x))){
+  await kh.goto(U+x);await kh.waitForTimeout(60);const o=kh.locator('.g-item:visible').first();
+  if(await o.count()){await o.click();await kh.waitForSelector('#lb.on iframe');A(ra.some(u=>/youtube-nocookie/.test(u)));await kh.click('.lb-x');A.equal(await kh.locator('#lb.on').count(),0);await o.click();await kh.mouse.click(5,5);A.equal(await kh.locator('#lb.on,#lbf iframe').count(),0,'bấm ra ngoài thì đóng video')}
+  kh.thu=true;const r=await kh.evaluate(async()=>{document.body.insertAdjacentHTML('beforeend','<img src="x" onerror="window.__hack=1"><a id="jl" href="javascript:window.__hack=1">x</a>');document.getElementById('jl').click();
+   for(const [k,v] of [['textContent','window.__hack=1'],['src','https://ke-xau.example/a.js']]){const s=document.createElement('script');s[k]=v;document.body.append(s)}
+   let gui=0;await fetch('https://ke-xau.example/gui?x=1').then(()=>{gui=1},()=>{});await new Promise(k=>setTimeout(k,120));return[window.__hack,gui]});
+  A.deepEqual(r,[undefined,0],x+' chưa chặn mã lạ');await kh.goto('about:blank');kh.thu=false}
+ A(!ra.some(u=>/ke-xau/.test(u)));
+ // trang quản lý bị trang khác nhúng vào khung: không hiện gì để bấm nhầm
+ const kx=await may();await kx.goto(LA);const f=kx.frameLocator('iframe');await f.locator('h2').waitFor();A(/cửa sổ riêng/.test(await f.locator('#app').textContent()));A.equal(await f.locator('.login,.row').count(),0);
+ console.log('khoa OK');for(const x of[g,g2,kh,kx])await x.context().close();
+}
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();
- const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),bai:()=>bai(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b)},chon=process.argv.slice(2);
+ const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),bai:()=>bai(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b),khoa:()=>khoa(b)},chon=process.argv.slice(2);
  const r=await Promise.allSettled((chon.length?chon:Object.keys(BAI)).map(x=>BAI[x]()));
  r.forEach(x=>x.reason&&console.log(x.reason.stack.slice(0,900)));console.log('Lỗi trên trang:',[...new Set(errs)]);await b.close();srv.close();process.exitCode=errs.length||r.some(x=>x.reason)?1:0})();

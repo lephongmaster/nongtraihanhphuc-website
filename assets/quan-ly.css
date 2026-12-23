@@ -39,6 +39,8 @@ textarea.in{line-height:1.55;resize:vertical;field-sizing:content;min-height:150
 .sw small{font-weight:400;color:var(--muted);display:block;font-size:.9rem}
 
 /* đăng nhập */
+.ql-out{text-align:center;margin:0;padding:0 16px 1.5rem}
+.ql-out .linkbtn{font-weight:500;color:var(--muted);margin:0 .7rem}
 .login{max-width:420px;margin:7vh auto 0;background:#fff;border-radius:28px;padding:2rem}
 .login p{color:var(--muted)}
 .login .btn{width:100%;margin-top:.4rem}

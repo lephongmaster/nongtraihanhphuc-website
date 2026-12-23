@@ -25,6 +25,11 @@ var DH_HEADERS = ['Thời gian', 'Mã đơn', 'Họ tên', 'Số điện thoại
 var BG_HEADERS = ['Mã SP', 'Phân loại', 'Mua từ (số lượng)', 'Đơn giá (đồng)'];
 var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
 
+// Chống kẻ phá gửi đơn giả liên tục (đổi số điện thoại để né mức 30 giây). Tính trên mọi đơn trong 1 giờ gần nhất:
+var NHAN_TOI_DA = 30;  // quá số đơn này thì vẫn ghi vào bảng nhưng thôi nhắn từng đơn, để Telegram và email không bị ngập
+var GHI_TOI_DA = 200;  // quá số đơn này thì thôi ghi, mời khách gọi điện
+var MAIL_DE_DANH = 20; // Google cho gửi 100 email một ngày, để lại bấy nhiêu cho mã đăng nhập trang quản lý
+
 /* ------------------------------------------------------------------ */
 /* Menu trong Google Sheets                                            */
 /* ------------------------------------------------------------------ */
@@ -118,14 +123,15 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (e && e.contentLength > 1e5) return loi_('Dữ liệu gửi lên quá lớn.');
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {};
 
     // Bẫy chống spam: ô ẩn mà người thật không bao giờ điền
     if (d.website) return json_({ ok: true, orderId: 'OK' });
 
-    var ten = sach_(d.name, 80);
+    var ten = motDong_(sach_(d.name, 80));
     var sdt = String(d.phone || '').replace(/[^\d+]/g, '');
-    var diaChi = sach_(d.address, 400);
+    var diaChi = motDong_(sach_(d.address, 400));
     var ghiChu = sach_(d.note, 500);
     if (ten.length < 2) return loi_('Vui lòng nhập họ tên.');
     if (!/^(\+?84|0)\d{8,10}$/.test(sdt)) return loi_('Số điện thoại chưa đúng.');
@@ -161,9 +167,11 @@ function doPost(e) {
 
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
-    var maDon, gio;
+    var maDon, gio, gan;
     try {
       var dh = SpreadsheetApp.getActive().getSheetByName(SHEET_DH);
+      gan = donGanDay_(dh);
+      if (gan >= GHI_TOI_DA) return loi_('Cửa hàng đang nhận quá nhiều đơn cùng lúc. Vui lòng gọi điện hoặc nhắn Zalo cho nông trại để đặt hàng.');
       maDon = 'DH' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + '-' + ('000' + dh.getLastRow()).slice(-4);
       gio = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
       dh.appendRow([new Date(), maDon, an_(ten), "'" + sdt, an_(diaChi), an_(dong.join('\n')),
@@ -173,17 +181,24 @@ function doPost(e) {
     }
     cache.put('sdt_' + sdt, '1', 30);
 
+    if (gan >= NHAN_TOI_DA) {
+      if (gan === NHAN_TOI_DA) guiThongBao_('Nhiều đơn bất thường', '⚠️ Hơn ' + NHAN_TOI_DA + ' đơn trong 1 giờ qua, có thể có người phá.\n' +
+        'Đơn mới vẫn ghi đủ vào bảng, nhưng tạm thời không nhắn từng đơn nữa. Xem đơn ở trang quản lý, mục Đơn hàng: nongtraihanhphuc.com/quan-ly.html');
+      return json_({ ok: true, orderId: maDon });
+    }
+
     var tongChu = tienVN_(tong) + (coGiaLienHe ? ' (+ sản phẩm giá liên hệ)' : '');
     var noiDung =
       '🛒 ĐƠN HÀNG MỚI ' + maDon + '\n' +
       '⏰ ' + gio + '\n\n' +
-      '👤 ' + ten + '\n' +
+      '👤 ' + boLink_(ten) + '\n' +
       '📞 ' + sdt + '\n' +
-      '📍 ' + diaChi + '\n\n' +
+      '📍 ' + boLink_(diaChi) + '\n\n' +
       dong.join('\n') + '\n' +
       '💰 Tạm tính: ' + tongChu +
-      (ghiChu ? '\n📝 Ghi chú: ' + ghiChu : '');
-    guiThongBao_('Đơn hàng mới ' + maDon + ' – ' + ten + ' – ' + sdt, noiDung);
+      (ghiChu ? '\n📝 Ghi chú: ' + boLink_(motDong_(ghiChu)) : '') +
+      ([ten, diaChi, ghiChu].some(function (s) { return boLink_(s) !== s; }) ? '\n\n⚠️ Đơn này có kèm link lạ. Đừng mở link, hãy gọi hỏi khách trước.' : '');
+    guiThongBao_('Đơn hàng mới ' + maDon + ' – ' + boLink_(ten) + ' – ' + sdt, noiDung);
 
     return json_({ ok: true, orderId: maDon });
   } catch (err) {
@@ -208,7 +223,7 @@ function caiDatGiaTri_() {
 function guiThongBao_(tieuDe, noiDung) {
   var c = caiDatGiaTri_();
   var ketQua = [];
-  if (c['Email nhận thông báo']) {
+  if (c['Email nhận thông báo'] && MailApp.getRemainingDailyQuota() > MAIL_DE_DANH) {
     try {
       MailApp.sendEmail({
         to: c['Email nhận thông báo'],
@@ -225,7 +240,7 @@ function guiThongBao_(tieuDe, noiDung) {
         payload: { chat_id: c['Telegram Chat ID'], text: noiDung, disable_web_page_preview: 'true' }
       });
       ketQua.push('Telegram: ' + (r.getResponseCode() === 200 ? 'đã gửi' : 'LỖI ' + r.getContentText()));
-    } catch (e) { ketQua.push('Telegram: LỖI ' + e.message); console.error(e); }
+    } catch (e) { ketQua.push('Telegram: LỖI không gọi được'); console.error('Không gọi được Telegram'); } // không ghi nguyên lỗi: trong đó có link chứa mã bot
   }
   return ketQua;
 }
@@ -319,7 +334,22 @@ function json_(o) {
 }
 function loi_(msg) { return json_({ ok: false, error: msg }); }
 function sach_(s, max) { return String(s || '').replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim().slice(0, max); }
+/** Chữ khách gõ thành một dòng, để không ai giả thêm được dòng như "Đã chuyển khoản" vào tin báo đơn. */
+function motDong_(s) { return s.replace(/\s+/g, ' ').trim(); }
+/** Link lạ, @tên trong chữ khách gõ thì tách ra cho khỏi bấm nhầm. Giữ nguyên email, và link bản đồ Google khách gửi để chỉ đường. */
+var LINK_LA = /:\/\/|^\W*@\w{3}|\S\.(?:com|net|org|info|biz|vn|me|co|cc|io|ly|gl|gg|to|tk|ml|ga|cf|gq|cn|ru|pw|ws|app|dev|web|page|link|click|site|online|store|shop|top|xyz|icu|vip|win|bet|live|club|pro|fun|asia|mobi|blog|space|website|help|support|today|world|cloud|life|one|work|plus)(?![\wÀ-ỹ])|[\w-]{3,}\.[a-z]{3,}\//i;
+var KHONG_LA = /^https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.com\/|(?:www\.)?google\.com(?:\.vn)?\/maps\b)|^[\w.+-]+@[\w-]+(?:\.[\w-]+)+[.,;)]?$/;
+function boLink_(s) {
+  return s.split(' ').map(function (x) {
+    return !LINK_LA.test(x) || KHONG_LA.test(x) ? x : x.replace(/:\/\//g, ': // ').replace(/\.(?=\w)/g, '. ').replace(/@(?=\w)/g, '@ ');
+  }).join(' ');
+}
+/** Số đơn đã ghi trong 1 giờ gần nhất (đếm tới GHI_TOI_DA). Đếm ngay trong bảng: chắc hơn bộ nhớ tạm, và xóa đơn rác thì mức cũng trở lại. */
+function donGanDay_(dh) {
+  var cuoi = dh.getLastRow(), n = Math.min(GHI_TOI_DA, cuoi - 1), truoc = Date.now() - 36e5;
+  return n < 1 ? 0 : dh.getRange(cuoi - n + 1, 1, n, 1).getValues().filter(function (r) { return r[0] instanceof Date && r[0].getTime() > truoc; }).length;
+}
 /** Chặn công thức độc hại khi ghi vào Sheets (=, +, -, @ ở đầu ô). */
-function an_(s) { s = String(s); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function an_(s) { s = String(s); return /^[=+\-@＝＋－＠]/.test(s) ? "'" + s : s; }
 function tienVN_(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
 function toast_(m) { try { SpreadsheetApp.getActive().toast(m, 'Cửa hàng', 8); } catch (e) {} }

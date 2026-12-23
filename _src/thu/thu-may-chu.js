@@ -30,7 +30,7 @@ A(p('xoa',{id:'SP01',value:true}).ok);A.equal(old.get().products.length,1);A(p('
 A(p('anh',{type:'image/jpeg',data:Buffer.concat([Buffer.from('ffd8ffe0','hex'),Buffer.alloc(200)]).toString('base64')}).url.includes('thumbnail'));
 A(!p('anh',{type:'image/jpeg',data:Buffer.alloc(300,65).toString('base64')}).ok);A(!p('anh',{type:'text/html',data:'aaaa'}).ok);
 A.equal(m.folders.length,1);A.equal(m.perms.length,1);A.equal(m.files[0].parents[0],'F1');m.trash.F1=true;p('anh',{type:'image/jpeg',data:Buffer.concat([Buffer.from('ffd8ffe0','hex'),Buffer.alloc(200)]).toString('base64')});A.equal(m.files[1].parents[0],'F2','thư mục mới khi thư mục cũ ở thùng rác');A(p('dangXuat').ok);A(p('ds').auth);
-delete m.cache.ma_cho;ql.post({action:'xinMa'});const c2=m.sent.at(-1).match(/\d{6}/)[0];for(let i=0;i<5;i++)ql.post({action:'dangNhap',code:'999'});A(!ql.post({action:'dangNhap',code:c2}).ok,'khóa sau 5 lần');
+m.tua(61e3);ql.post({action:'xinMa'});const c2=m.sent.at(-1).match(/\d{6}/)[0];for(let i=0;i<5;i++)ql.post({action:'dangNhap',code:'999'});A(!ql.post({action:'dangNhap',code:c2}).ok,'khóa sau 5 lần');
 {const m2=require('./gas-gia-lap.js').make(),S=m2.sheets.SanPham;S.d.length=2;S.m=2;m2.ql.run("MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()");const r2=m2.ql.run("luu_({id:'AB1',name:'Hàng cuối',show:true},true)");A.equal(r2.id,'AB1');A.equal(S.d[2][0],'AB1');A.equal(S.m,3)}
 {// bài viết: trang tính tự tạo khi cần, ghi đè theo mã, giữ địa chỉ và ngày đăng, chỉ bài đủ mới lên web, không đụng sản phẩm và đơn hàng
  const w=require('./gas-gia-lap.js').make(),S=w.sheets,loi=console.error;console.error=()=>{};w.ql.run("MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()");

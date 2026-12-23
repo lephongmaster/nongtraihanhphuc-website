@@ -1,7 +1,9 @@
 // Giả lập Google Apps Script + Google Sheets để thử máy chủ mà không đụng dữ liệu thật.
 // Trang SanPham giống bảng thật: cột G có ô tích (FALSE) tới tận dòng 1000.
+// Có đồng hồ tua được (tua), bộ nhớ tạm hết hạn đúng giờ, giới hạn email mỗi ngày, và đếm lượt đọc Thuộc tính tập lệnh (dem) để thử chống phá.
 const vm=require('vm'),fs=require('fs'),crypto=require('crypto');
 const R=require('path').resolve(__dirname,'..')+'/';
+const gioVN=(d,f)=>{const t=new Date(+d+7*36e5).toISOString(),m={yyyy:t.slice(0,4),yy:t.slice(2,4),MM:t.slice(5,7),dd:t.slice(8,10),HH:t.slice(11,13),mm:t.slice(14,16),ss:t.slice(17,19)};return f.replace(/yyyy|yy|MM|dd|HH|mm|ss/g,x=>m[x])};
 class Sheet{constructor(n,rows,cols=26,max=1000){this.n=n;this.d=rows;this.c=cols;this.m=max}
  getName(){return this.n}getLastRow(){let n=this.d.length;while(n&&this.d[n-1].every(x=>x===''||x===undefined))n--;return n}
  getMaxColumns(){return this.c}getMaxRows(){return this.m}insertRowsAfter(a,k){this.m+=k}insertColumnsAfter(a,k){this.c+=k}
@@ -20,16 +22,17 @@ exports.make=()=>{
   BangGia:new Sheet('BangGia',[['Mã SP','Phân loại','Mua từ','Đơn giá'],['VIDU','x',1,5],...snap.variants[0].tiers.map(t=>['TQ01','Cây giống',t.min,t.price])]),
   DonHang:new Sheet('DonHang',[Array(9).fill('h'),[new Date(),'DH1','A','0912345678','đc','• x',1000,'','Mới']]),
   CaiDat:new Sheet('CaiDat',[['Cài đặt','Giá trị'],['Email nhận thông báo','a@b.c'],['Telegram Bot Token','T'],['Telegram Chat ID','1'],['Tên cửa hàng','x']])};
- const cache={},props={SHEET_ID:'X'},sent=[],files=[],folders=[],perms=[],trash={};
+ const cache={},props={SHEET_ID:'X'},sent=[],mail=[],files=[],folders=[],perms=[],trash={},dem={doc:0};let lech=0,khoa=0;
+ class Gio extends Date{constructor(...a){a.length?super(...a):super(Date.now()+lech)}static now(){return Date.now()+lech}static[Symbol.hasInstance](x){return Object.prototype.toString.call(x)==='[object Date]'}}
  const ss={getSheetByName:n=>sheets[n]||null,getUrl:()=>'u',getNumSheets:()=>Object.keys(sheets).length,insertSheet:(n,i)=>{if(sheets[n])throw Error('trùng tên trang tính');if(i!==Object.keys(sheets).length)throw Error('phải nằm sau cùng');return sheets[n]=new Sheet(n,[])}};
- const g={console,SpreadsheetApp:{openById:()=>ss,getActive:()=>ss,flush(){}},
-  CacheService:{getScriptCache:()=>({get:k=>k in cache?cache[k]:null,put:(k,v)=>{if(Buffer.byteLength(v)>102400)throw Error('Argument too large: value');cache[k]=v},remove:k=>{delete cache[k]},removeAll:a=>a.forEach(k=>delete cache[k])})},
-  PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in props?props[k]:null,setProperty:(k,v)=>{props[k]=v},deleteProperty:k=>{delete props[k]},getProperties:()=>({...props})})},
-  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+ const g={console,Date:Gio,SpreadsheetApp:{openById:()=>ss,getActive:()=>ss,flush(){}},
+  CacheService:{getScriptCache:()=>({get:k=>k in cache&&cache[k].het>Gio.now()?cache[k].v:null,put:(k,v,s=600)=>{if(Buffer.byteLength(v)>102400||k.length>250)throw Error('Argument too large');if(!(s>=1&&s<=21600))throw Error('hạn nhớ '+s);cache[k]={v:String(v),het:Gio.now()+s*1000}},remove:k=>{delete cache[k]},removeAll:a=>a.forEach(k=>delete cache[k])})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>{dem.doc++;return k in props?props[k]:null},setProperty:(k,v)=>{props[k]=String(v)},deleteProperty:k=>{delete props[k]},getProperties:()=>{dem.doc++;return{...props}}})},
+  LockService:{getScriptLock:()=>({waitLock(){if(khoa)throw Error('khóa lồng nhau');khoa=1},releaseLock(){khoa=0}})},
   ContentService:{MimeType:{JSON:1},createTextOutput:t=>({t,setMimeType(){return this}})},
   Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
-   formatDate:()=>'20261221',base64Decode:s=>[...Buffer.from(s,'base64')].map(b=>b>127?b-256:b),newBlob:(b,t,n)=>({b,t,n})},
+   formatDate:(d,z,f)=>gioVN(d,f),base64Decode:s=>[...Buffer.from(s,'base64')].map(b=>b>127?b-256:b),newBlob:(b,t,n)=>({b,t,n})},
   UrlFetchApp:{fetch:(u,o)=>{sent.push(o.payload.text);return{getResponseCode:()=>200,getContentText:()=>''}}},
-  MailApp:{sendEmail:()=>{}},Drive:{Files:{create:(r,b,o)=>{if(!o||!o.fields)throw Error('thiếu fields');if(/folder/.test(r.mimeType||'')){folders.push(r);return{id:'F'+folders.length}}if(!/^F\d+$/.test(r.parents[0]))throw Error('thư mục');files.push({...r,b});return{id:'FILEID0123456789012345'+files.length}},get:id=>({trashed:!!trash[id]})},Permissions:{create:(r,id)=>{if(r.type!=='anyone'||r.role!=='reader'||!id)throw Error('quyền');perms.push(id);return{}}}}};
- const load=f=>{const c=vm.createContext({...g});vm.runInContext(fs.readFileSync(R+f,'utf8'),c);return{post:o=>JSON.parse(vm.runInContext('doPost',c)({postData:{contents:JSON.stringify(o)}}).t),get:x=>JSON.parse(vm.runInContext('doGet',c)(x?{parameter:x}:{}).t),run:x=>vm.runInContext(x,c)}};
- return{ql:load('quan-ly/QuanLy.gs'),old:load('apps-script/Code.gs'),sheets,cache,props,sent,files,folders,perms,trash}};
+  MailApp:{getRemainingDailyQuota:()=>100-mail.length,sendEmail:(a,b,c)=>{const e=a.to?a:{to:a,subject:b,body:c};if(/[\r\n]/.test(e.subject))throw Error('Invalid argument: subject');if(mail.length>=100)throw Error('Service invoked too many times for one day: email.');mail.push(e)}},Drive:{Files:{create:(r,b,o)=>{if(!o||!o.fields)throw Error('thiếu fields');if(/folder/.test(r.mimeType||'')){folders.push(r);return{id:'F'+folders.length}}if(!/^F\d+$/.test(r.parents[0]))throw Error('thư mục');files.push({...r,b});return{id:'FILEID0123456789012345'+files.length}},get:id=>({trashed:!!trash[id]})},Permissions:{create:(r,id)=>{if(r.type!=='anyone'||r.role!=='reader'||!id)throw Error('quyền');perms.push(id);return{}}}}};
+ const load=f=>{const c=vm.createContext({...g});vm.runInContext(fs.readFileSync(R+f,'utf8'),c);return{post:o=>{const s=JSON.stringify(o);return JSON.parse(vm.runInContext('doPost',c)({contentLength:Buffer.byteLength(s),postData:{contents:s}}).t)},get:x=>JSON.parse(vm.runInContext('doGet',c)(x?{parameter:x}:{}).t),run:x=>vm.runInContext(x,c)}};
+ return{ql:load('quan-ly/QuanLy.gs'),old:load('apps-script/Code.gs'),sheets,cache,props,sent,mail,files,folders,perms,trash,dem,tua:ms=>{lech+=ms},gio:()=>Gio.now()}};

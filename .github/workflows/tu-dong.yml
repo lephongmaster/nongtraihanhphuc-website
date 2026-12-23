@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 40
     env:
       NHANH: main # đổi sang nhánh khác là chạy thử: không gọi GitHub Pages, không báo chủ web
-    # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
+    # Không dùng action của bên thứ ba; gói phần mềm tải về phải đúng dấu niêm phong (hash) ghi sẵn trong _src/nguon, khác là không cài. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
     steps:
       - name: Lấy mã nguồn mới nhất
         env:
@@ -38,15 +38,15 @@ jobs:
           DUA_BAI_VIET: ${{ inputs.bai_viet }} # chạy theo lịch thì trống, khi đó theo BAI_VIET_TU_LEN trong _src/content.py
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q --only-binary :all: -r _src/nguon/requirements.txt
+          "$RUNNER_TEMP/py/bin/pip" install -q --require-hashes --only-binary :all: -r _src/nguon/requirements.txt
           "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py doc
       - name: Có gì mới thì dựng web và kiểm tra
         if: steps.doc.outputs.doi == 'true'
         continue-on-error: true
         run: |
-          mkdir "$RUNNER_TEMP/nut" && cd "$RUNNER_TEMP/nut"
-          npm install --no-audit --no-fund --ignore-scripts --silent playwright@1.63.0
-          npx playwright install --only-shell chromium
+          cp -r _src/nguon/nut "$RUNNER_TEMP/nut" && cd "$RUNNER_TEMP/nut"
+          npm ci --no-audit --no-fund --ignore-scripts --silent
+          node_modules/.bin/playwright install --only-shell chromium
           cd "$GITHUB_WORKSPACE"
           NODE_PATH="$RUNNER_TEMP/nut/node_modules" "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py dung
       - name: Đưa lên web thật

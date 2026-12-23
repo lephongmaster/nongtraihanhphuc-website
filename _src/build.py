@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, html, shutil, datetime, subprocess, hashlib, urllib.parse
+import os, re, sys, json, html, base64, shutil, secrets, datetime, subprocess, hashlib, urllib.parse
 SRC = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
 from content import *
@@ -184,6 +184,8 @@ def nhung(obj):
     """Ghi dữ liệu thành JSON để đặt trong thẻ <script>. "</" và "<!--" trong chữ chủ web gõ có thể làm trình duyệt đọc sai chỗ kết thúc thẻ."""
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--")
 
+KY = f' data-ky="{secrets.token_hex(8)}"'  # dấu của lần dựng này trên các đoạn mã do chính tệp này viết ra, để chan_ma_la() nhận mặt. Trang làm xong thì gỡ dấu
+
 def jsonld(obj):
     return '<script type="application/ld+json">' + nhung(obj) + "</script>\n"
 
@@ -240,7 +242,7 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, noind
 <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
 {pre}{phong_links(p)}<link rel="stylesheet" href="{p}assets/style.css">
 {lds}
-<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
+<script type="speculationrules"{KY}>{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
 </head>
 <body>
 """
@@ -411,7 +413,7 @@ def footer(depth=0):
  <a class="fab fab-zalo" href="{ZALO}" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
  <a class="fab fab-tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện {PHONE}">{ic("phone", "fab-ic")}<span class="fab-lbl">Gọi {PHONE}</span></a>
 </div>
-<div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
+<div class="lightbox" id="lb"><div class="lb-in"><button class="lb-x" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
 <script src="{p}assets/app.js"></script>
 </body></html>
 """
@@ -821,7 +823,7 @@ def build_shop():
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>{du_lieu_shop()}</script>
+<script{KY}>{du_lieu_shop()}</script>
 <script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
@@ -928,7 +930,7 @@ def build_san_pham():
     trong HTML, shop.js tự ghi tiêu đề, mô tả, canonical và dữ liệu có cấu trúc của đúng sản phẩm đang xem."""
     DEPTH[0]=0
     # Link dạng ?id=<mã>: có trang riêng thì chuyển tới đó, trước khi trang kịp vẽ
-    chuyen = lambda dk, den: f'<script>(function(){{var i=new URLSearchParams(location.search).get("id"),t={nhung(TRANG)};if({dk})location.replace(({den})+location.hash)}})()</script>\n'
+    chuyen = lambda dk, den: f'<script{KY}>(function(){{var i=new URLSearchParams(location.search).get("id"),t={nhung(TRANG)};if({dk})location.replace(({den})+location.hash)}})()</script>\n'
     for p in SNAPSHOT:
         if p["id"] not in TRANG: continue
         seo, ten = SEO[p["id"]], TRANG[p["id"]]
@@ -1038,7 +1040,7 @@ def khung_san_pham(ten, p, s):
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>{du_lieu_shop(sid)}</script>
+<script{KY}>{du_lieu_shop(sid)}</script>
 <script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
@@ -1077,7 +1079,7 @@ def build_misc():
 
 def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
-    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read().replace("<script>", f"<script{KY}>")
     open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};").replace("<!--PHONG-->\n", phong_links()))
 
 def ve_san():
@@ -1130,6 +1132,25 @@ def giu_so():
             manh = re.split(r"(<(?:script|style|svg|textarea|select)\b.*?</(?:script|style|svg|textarea|select)>|<[^>]+>)", t[k:], flags=re.S)
             manh[::2] = [KHOANG_SO.sub(r'<span class="nb">\g<0></span>', x) for x in manh[::2]]  # chỉ sửa chữ, không đụng tới thẻ
             open(fp, "w", encoding="utf-8").write(t[:k] + "".join(manh))
-cache_bust(); bo_link_ngung_ban(); giu_so(); ve_san(); build_sitemap(); don_anh_chia_se()
+
+def chan_ma_la():
+    """Dặn trình duyệt chỉ chạy mã của chính web (assets/*.js và các đoạn mã ngắn do tệp này viết, nhận theo mã băm): Content-Security-Policy.
+    Chữ khách và chủ web gõ đã được lọc, đây là lớp khóa thứ hai: nhỡ mã lạ lọt được vào trang thì cũng không chạy, không lấy được phiên đăng nhập trang quản lý.
+    GitHub Pages không cho đặt header nên đặt bằng thẻ meta. Web dùng thêm dịch vụ ngoài thì thêm địa chỉ vào đây; mã viết thẳng trong thẻ (onclick="...") sẽ không chạy."""
+    for root, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            fp = os.path.join(root, fn); t = open(fp, encoding="utf-8").read(); dau = '<meta charset="utf-8">\n'
+            if dau not in t: continue  # tệp xác minh của Google không phải trang web
+            ma = {x: KY in the for the, x in re.findall(r"<script\b([^>]*)>(.*?)</script>", t, flags=re.S | re.I) if " src=" not in the and "ld+json" not in the}
+            if not all(ma.values()): raise SystemExit(f"{fn} có đoạn mã không phải của web, dừng: {[x[:200] for x in ma if not ma[x]]}")
+            t = t.replace(KY, "")
+            bam = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()}'" for x in ma)
+            goi = " https://api.github.com" if fn == "quan-ly.html" else ""  # dòng báo tình trạng máy tự cập nhật
+            luat = (f"default-src 'self'; script-src 'self'{bam}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
+                    f"connect-src 'self' https://script.google.com https://script.googleusercontent.com{goi}; "
+                    "frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'")
+            open(fp, "w", encoding="utf-8").write(t.replace(dau, f'{dau}<meta http-equiv="Content-Security-Policy" content="{luat}">\n', 1))
+cache_bust(); bo_link_ngung_ban(); giu_so(); ve_san(); chan_ma_la(); build_sitemap(); don_anh_chia_se()
 if GIAO_DIEN == "2026": ngay.luu()  # dựng thử giao diện khác thì không ghi ngày
 print("built", OUT, len(BAI), "articles", len(GALLERY), "gallery")

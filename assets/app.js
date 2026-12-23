@@ -27,8 +27,9 @@
     lbt.insertAdjacentHTML('beforeend','<a style="color:#9be15d" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v+'">Mở trên YouTube</a>');
     lb.classList.add('on'); document.body.style.overflow='hidden';
   }
-  window.closeLb=function(e,force){ if(force || e.target===lb){ lb.classList.remove('on'); lbf.innerHTML=''; document.body.style.overflow=''; } };
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && lb.classList.contains('on')) window.closeLb(e,1); });
+  function dong(){ lb.classList.remove('on'); lbf.innerHTML=''; document.body.style.overflow=''; }
+  lb.addEventListener('click',function(e){ if(e.target===lb || e.target.closest('.lb-x')) dong(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && lb.classList.contains('on')) dong(); });
   document.querySelectorAll('.g-item').forEach(function(el){
     el.addEventListener('click',function(){open(el)});
     el.addEventListener('keydown',function(e){ if(e.key==='Enter') open(el); });
