@@ -20,7 +20,7 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 | Bài viết mới | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
-| Video mới | Chỉ cần đăng lên YouTube. `_src/nguon/video.py` tự lấy về, `_src/nguon/chu_de.py` đọc tên video để biết có hợp với web không và thuộc nhóm nào, không chắc thì không đưa lên. Muốn tự chọn nhóm: cho video vào danh sách phát "Tre Tứ Quý: ..." (`_src/nhom_video.py`). Cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
+| Video mới | Đăng lên YouTube, rồi trang `quan-ly.html` hỏi "Đưa video này lên web không?" (có nhắn Telegram, email). Chủ web bấm Có thì lượt sau máy mới đưa lên, chưa bấm hoặc bấm Không thì không lên. Video không hợp với web thì không hỏi. Gỡ, đổi nhóm: cũng ở mục Video. Cách chạy và cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 
@@ -33,6 +33,7 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`, bài viết: `bai_viet.py`, video YouTube: `video.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
 2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py`, `thu-giao-dien.js trang chu` và `thu-video.js web`. Không đạt thì thử lại từng sản phẩm, từng bài vừa đổi: mục hỏng giữ nguyên bản đang có trên web, các mục khác vẫn lên. Web đang có mà cũng không đạt thì bỏ hết, web giữ nguyên.
 3. **Đưa lên**: ghi vào `main`, gọi GitHub Pages dựng lại, mở web thật xem đã đổi chưa.
+4. **Nhắn chủ web** (`nhac.py`): có video mới đang chờ trả lời thì nhờ máy chủ trang quản lý nhắn Telegram và email, mỗi video một lần.
 
 - Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow. Chạy tay từng nguồn: `python3 _src/nguon/san_pham.py`. Thử cả quy trình không cần mạng: `python3 _src/thu/thu-may.py`.
 - Cần người xem thì máy mở một issue "Máy tự cập nhật web cần xem lại" (GitHub gửi email cho chủ web), hết lỗi thì tự đóng. Báo ngay: có mục không đạt bài kiểm tra (ghi rõ mục nào, vì sao, sửa thế nào), web không khớp mã nguồn, hoặc hơn 6 phút không mở được web thật. Google hay GitHub bận nhất thời thì lượt sau tự thử lại, chỉ báo nếu tới khoảng 7 giờ sáng vẫn chưa được.
@@ -44,6 +45,14 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 - Khung soạn bài (`_src/quan-ly/soan.js`) và `bai_viet.py` cùng nhận một danh sách kiểu chữ, thứ khác thì bỏ, giữ lại chữ. Thêm kiểu mới (bảng, trích dẫn...) thì sửa cả hai, `thu-giao-dien.js bai` so hai bên với nhau.
 - Thêm nguồn mới: viết `_src/nguon/<tên>.py` theo quy ước ở đầu `chung.py`, thêm tên vào `NGUON` trong `tu_dong.py`. Không thêm lịch chạy thứ hai.
 - GitHub tắt lịch chạy khi kho mã 60 ngày không có thay đổi nào, nên sau 45 ngày yên ắng máy ghi một dòng vào `_src/nhat-ky-may.json`.
+
+## Chống phá
+
+- Kho mã này ai cũng đọc được. Không ghi vào đây mật khẩu, mã bot, Chat ID, dữ liệu khách. Tìm ra chỗ yếu thì vá cho web và máy chủ thật xong rồi mới ghi vào đây.
+- Trình duyệt chỉ chạy mã của chính web: `chan_ma_la()` trong `build.py` ghi luật đó (Content-Security-Policy) vào từng trang. Đoạn mã viết thẳng trong trang phải mang dấu `KY`, không có dấu thì `build.py` dừng. Đừng viết `onclick="..."`, trình duyệt sẽ không chạy. Dùng thêm dịch vụ ngoài (đo lượt xem, khung chat, bản đồ...) thì phải thêm địa chỉ vào luật.
+- Chữ khách và chủ web gõ không bao giờ được thành mã: vào trang thì qua `E()`, `nhung()` (`build.py`), `esc()` (các tệp `.js`), bài viết qua bộ lọc của `bai_viet.py`, vào Google Sheets thì qua `an_()`.
+- Gói phần mềm mà máy tự cập nhật cài đều có dấu niêm phong (hash) trong `_src/nguon/requirements*.txt` và `_src/nguon/nut/package-lock.json`, tệp tải về khác là không cài. Đổi phiên bản thì đổi cả dấu.
+- Sửa máy chủ, trang quản lý hay cách dựng trang thì chạy thêm `thu-an-ninh.js`, `thu-ma-doc.js`, `thu-chu-doc.py` và `thu-giao-dien.js khoa`.
 
 ## SEO
 

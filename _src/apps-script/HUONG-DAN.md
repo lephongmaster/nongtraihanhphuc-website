@@ -108,8 +108,10 @@ Video luôn đứng đầu, dù dán ở vị trí nào. Không dán video thì 
 
 - **Không xóa / đổi tên** 4 trang tính (SanPham, DonHang, CaiDat, BangGia), không đổi thứ tự các cột.
 - Nếu sau này sửa mã trong Apps Script: **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. Giữ nguyên link, không cần báo lại.
-- Giới hạn miễn phí của Google cho tài khoản Gmail thường: **100 email/ngày**, **20.000 lần gửi Telegram/ngày** (UrlFetch). Thừa sức cho một cửa hàng nhỏ. Nếu một ngày quá 100 đơn, email sẽ dừng nhưng đơn vẫn được ghi và Telegram vẫn báo.
+- Giới hạn miễn phí của Google cho tài khoản Gmail thường: **100 email/ngày**, **20.000 lần gửi Telegram/ngày** (UrlFetch). Thừa sức cho một cửa hàng nhỏ. Khi trong ngày chỉ còn gửi được 20 email thì email báo đơn dừng, để dành cho mã đăng nhập trang quản lý; đơn vẫn được ghi và Telegram vẫn báo.
 - Khách chỉ gửi được 1 đơn / 30 giây với cùng số điện thoại (chống bấm trùng). Có sẵn bẫy chống robot spam.
+- Chống người phá: trong 1 giờ có hơn 30 đơn thì đơn vẫn ghi đủ nhưng thôi nhắn từng đơn, hơn 200 đơn thì thôi ghi và mời khách gọi điện. Có lúc bán chạy hơn mức đó thì đổi `NHAN_TOI_DA`, `GHI_TOI_DA` ở đầu `Code.gs`.
+- Tin báo đơn ghi "có kèm link lạ" thì đừng mở link, gọi hỏi khách trước. Link trong tin đã bị tách ra cho khỏi bấm nhầm.
 
 ## Cập nhật lên bản có giá theo phân loại / số lượng (tháng 12/2026)
 

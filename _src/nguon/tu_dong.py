@@ -185,7 +185,7 @@ def khop(ds):
 def len_song(moi_day, trang_moi):
     """Commit do máy đẩy thì GitHub Pages không tự dựng lại, phải gọi (docs.github.com, "Configuring a publishing source"), rồi chờ tới khi web thật đổi.
     Lượt nào cũng xem web thật có khớp kho mã không. Trả câu báo lỗi, hoặc "" nếu ổn."""
-    ds = trang_moi + ["sitemap.xml"]  # sitemap ghi ngày của từng trang, nội dung đổi là tệp này đổi
+    ds = trang_moi + ["sitemap.xml", "assets/video.json"]  # sitemap ghi ngày của từng trang, nội dung đổi là tệp này đổi; video.json là các câu trang quản lý đang hỏi
     if not moi_day and (khop(ds) or time.time() - int(git("log", "-1", "--format=%ct")) < 900): return ""  # vừa có người gộp thì GitHub đang tự dựng
     try: api("POST", "pages/builds")
     except urllib.error.HTTPError as e:

@@ -43,7 +43,7 @@ async function demo(b,n,vp){
  await g.click('.row .sw input');await g.click('#toast button:text("Hoàn tác")');await g.waitForTimeout(300);A(await g.isChecked('.row .sw input'));
  // sắp xếp bằng phím + kéo
  await g.focus('.grip');await g.keyboard.press('ArrowDown');await g.waitForTimeout(250);A(!/Măng khô thử/.test(await g.textContent('.row')));
- const h=await g.locator('.grip').nth(1).boundingBox(),t=await g.locator('.row').nth(0).boundingBox();
+ await g.locator('.grip').nth(1).scrollIntoViewIfNeeded();const h=await g.locator('.grip').nth(1).boundingBox(),t=await g.locator('.row').nth(0).boundingBox();
  await g.mouse.move(h.x+8,h.y+30);await g.mouse.down();await g.mouse.move(t.x+5,t.y+5,{steps:6});await g.mouse.up();await g.waitForTimeout(250);
  A(/Măng khô thử/.test(await g.textContent('.row')),'kéo');
  // cửa hàng thấy sản phẩm, đặt thử, đơn vào quản lý

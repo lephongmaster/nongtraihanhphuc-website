@@ -371,10 +371,11 @@ function baiSo_(id, day) {
   return b;
 }
 
-/** Cho máy dựng trang. tong: số bài kể cả ẩn, để máy phân biệt "chủ web ẩn hết bài" với "bảng bị mất dữ liệu". */
+/** Cho máy dựng trang. tong: số bài kể cả ẩn, để máy phân biệt "chủ web ẩn hết bài" với "bảng bị mất dữ liệu".
+ *  an: mã các bài viết sẵn trong mã nguồn (CU-<địa chỉ>) mà chủ web đã ẩn, để máy gỡ trang chứ không hiện lại bản cũ. */
 function baiCongKhai_() {
   var ds = docBai_(true);
-  return { ok: true, tong: ds.length, posts: ds.filter(function (b) { return b.show; }).map(function (b) {
+  return { ok: true, tong: ds.length, an: ds.filter(function (b) { return !b.show && b.id.indexOf('CU-') === 0; }).map(function (b) { return b.id; }), posts: ds.filter(function (b) { return b.show; }).map(function (b) {
     return { id: b.id, tieuDe: b.tieuDe, nhom: b.nhom, tomTat: b.tomTat, diaChi: b.diaChi, html: b.html, bia: b.bia, video: b.video, dang: b.dang, capNhat: b.capNhat };
   }) };
 }
@@ -399,7 +400,7 @@ function khongTrung_(b, ds) {
 function luuBai_(p) {
   p = p || {};
   var id = String(p.id || '').trim(), anh = String(p.bia || '').trim(), video = String(p.video || '').trim(), html = String(p.html || '').replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim();
-  if (!/^[A-Za-z][A-Za-z0-9_-]{2,29}$/.test(id)) bao_('Mã bài không hợp lệ. Vui lòng tải lại trang.');
+  if (!/^[A-Za-z][A-Za-z0-9_-]{2,59}$/.test(id)) bao_('Mã bài không hợp lệ. Vui lòng tải lại trang.');
   if (html.length > BAI_TOI_DA) bao_('Bài dài quá, máy chủ không giữ hết. Hãy tách thành hai bài.');
   var b = { id: id, tieuDe: sach_(p.tieuDe, 150), nhom: sach_(p.nhom, 40), tomTat: sach_(p.tomTat, 300), diaChi: String(p.diaChi || '').trim().slice(0, 90), html: html,
     bia: /^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]{20,}(&sz=w\d+)?$/.test(anh) ? anh : '', video: /^https?:\/\/[^\s<>"']{5,290}$/.test(video) ? video : '', show: p.show === true };

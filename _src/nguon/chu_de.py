@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Nhận ra video nào hợp với web, và thuộc nhóm nào, chỉ từ tên video.
+"""Nhận ra video nào hợp với web để hỏi Ngài có đưa lên không, và thuộc nhóm nào, chỉ từ tên video.
 
 Không dựa vào phần mô tả: gần như mọi video trên kênh (cả video nuôi dê, bán vả) đều dán sẵn cùng một đoạn giới thiệu tre Tứ Quý.
 Hashtag cũng chỉ là phụ, vì video rùa, ong, nấm vẫn gắn #tretuquy.
@@ -8,7 +8,7 @@ Một tên chỉ được nhận khi có đủ cả ba:
 1. nói tới tre hoặc măng, và nói tới Tứ Quý (trong tên hoặc hashtag),
 2. không có chữ nào của chuyện khác (KHAC): con vật, cây khác, đồ làm từ tre, món ăn...
 3. có dấu hiệu của đúng một nhóm (NHOM). Hai nhóm cùng có dấu hiệu thì không đoán.
-Không chắc thì không đưa lên. Ngài muốn đưa lên thì cho video vào danh sách phát của nhóm (xem nhom_video.py).
+Đủ hai điều đầu mà chưa rõ nhóm thì vẫn hỏi, Ngài chọn nhóm. Không hợp thì không hỏi, trang quản lý kể ở "Video mới máy không hỏi" để Ngài đưa lên được khi máy hiểu nhầm.
 
 Sửa ở đây thì chạy thu/thu-video.py: bài đó thử lại với hàng trăm tên video thật trong thu/ten-video.tsv."""
 import re, unicodedata

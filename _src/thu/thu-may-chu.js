@@ -35,9 +35,9 @@ m.tua(61e3);ql.post({action:'xinMa'});const c2=m.sent.at(-1).match(/\d{6}/)[0];f
 {// bài viết: trang tính tự tạo khi cần, ghi đè theo mã, giữ địa chỉ và ngày đăng, chỉ bài đủ mới lên web, không đụng sản phẩm và đơn hàng
  const w=require('./gas-gia-lap.js').make(),S=w.sheets,loi=console.error;console.error=()=>{};w.ql.run("MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()");
  A(w.ql.post({action:'luuBai',post:{id:'BV1',tieuDe:'x'}}).auth);w.ql.post({action:'xinMa'});const tk=w.ql.post({action:'dangNhap',code:w.sent.at(-1).match(/\d{6}/)[0]}).token,p=(a,o)=>w.ql.post({action:a,token:tk,...o}),web=()=>w.ql.get({bai:'1'}),khac=()=>JSON.stringify([S.SanPham.d,S.BangGia.d,S.DonHang.d,S.CaiDat.d]),cu=khac(),cuaHang=JSON.stringify(w.old.get());
- A.deepEqual(p('ds').posts,[]);A.deepEqual(web(),{ok:true,tong:0,posts:[]});A(!S.BaiViet,'chỉ đọc thì không tạo trang tính');
+ A.deepEqual(p('ds').posts,[]);A.deepEqual(web(),{ok:true,tong:0,an:[],posts:[]});A(!S.BaiViet,'chỉ đọc thì không tạo trang tính');
  let r=p('luuBai',{post:{id:'BV1',tieuDe:'Bài nháp',html:'<p>a</p>',show:false}});A(r.ok,r.error);A(!('html' in r.post));A.deepEqual([r.post.show,r.post.dang,r.post.deleted],[false,0,false]);A(r.post.capNhat>0);
- A.deepEqual(S.BaiViet.d[0],['Mã','Tiêu đề','Nhóm','Tóm tắt','Địa chỉ trang','Nội dung','Ảnh bìa','Video','Hiện trên web','Đăng lúc','Cập nhật lúc','Đã xóa']);A.deepEqual(web(),{ok:true,tong:1,posts:[]});
+ A.deepEqual(S.BaiViet.d[0],['Mã','Tiêu đề','Nhóm','Tóm tắt','Địa chỉ trang','Nội dung','Ảnh bìa','Video','Hiện trên web','Đăng lúc','Cập nhật lúc','Đã xóa']);A.deepEqual(web(),{ok:true,tong:1,an:[],posts:[]});
  r=p('hienBai',{id:'BV1',value:true});A(/còn thiếu nhóm bài, tóm tắt từ 50 ký tự, ảnh bìa hoặc video, địa chỉ trang/.test(r.error),r.error);
  const html='<h2>=1+1 &amp; “ngoặc”</h2><p>Dòng một<br>dòng hai</p>\n<ol start="2"><li>Rửa</li></ol>',day={id:'BV2',tieuDe:'=Cách ngâm măng khô',nhom:'Chế biến măng',tomTat:'Ngâm rồi luộc nhiều lần, mở nắp nồi và đổ nước sau mỗi lần luộc.',diaChi:'2026-12',html,bia:'https://drive.google.com/thumbnail?id='+'a'.repeat(33)+'&sz=w1200',video:'',show:true};
  r=p('luuBai',{post:day});A(r.ok,r.error);const b1=web().posts[0];A.equal(b1.html,html);A.equal(b1.tieuDe,day.tieuDe);A.equal(b1.diaChi,'2026-12');A.equal(b1.bia,day.bia);A(b1.dang>0&&b1.capNhat>=b1.dang);A.equal(web().tong,2);A(!('show' in b1));
@@ -48,6 +48,8 @@ m.tua(61e3);ql.post({action:'xinMa'});const c2=m.sent.at(-1).match(/\d{6}/)[0];f
  r=p('xoaBai',{id:'BV2',value:true});A.deepEqual([r.post.deleted,r.post.show],[true,false]);A.equal(web().posts.length,0);r=p('xoaBai',{id:'BV2',value:false});A.deepEqual([r.post.deleted,r.post.show],[false,false]);
  for(let i=5;i<9;i++)A(p('luuBai',{post:{...day,id:'BV'+i,diaChi:'bai-'+i,html:'<p>'+'ă'.repeat(44000)+'</p>'}}).ok);A.equal(web().posts.length,4,'dài hơn mức nhớ tạm vẫn đọc được');
  S.BaiViet.m=S.BaiViet.getLastRow();A(p('luuBai',{post:{...day,id:'BVCUOI',diaChi:'bai-cuoi'}}).ok,'hết dòng thì thêm dòng');
+ // bài viết sẵn trong mã nguồn mang mã CU-<địa chỉ>: đang hiện thì nằm trong posts, ẩn hoặc xóa thì mã nằm trong an; bài thường bị ẩn thì không kể ra
+ const CU='5-sai-lam-khi-trong-tre-qua-thua',an=()=>web().an;A.deepEqual(an(),[]);A(p('luuBai',{post:{...day,id:'CU-'+CU,diaChi:CU}}).ok);A.deepEqual(an(),[]);A(p('hienBai',{id:'CU-'+CU,value:false}).ok);A(p('hienBai',{id:'BV5',value:false}).ok);A.deepEqual(an(),['CU-'+CU]);A(p('hienBai',{id:'CU-'+CU,value:true}).ok);A.deepEqual(an(),[]);A(p('xoaBai',{id:'CU-'+CU,value:true}).ok);A.deepEqual(an(),['CU-'+CU]);A(!web().posts.some(b=>b.id==='CU-'+CU));
  A.equal(khac(),cu);A.equal(JSON.stringify(w.old.get()),cuaHang);A.equal(w.ql.get().products.length,1);console.error=loi;
 }
 {// video mới: hỏi trước, chủ web bấm Có mới cho lên web; chỉ người đã đăng nhập trả lời được; người lạ gọi bao nhiêu cũng không làm gửi thêm tin
@@ -76,6 +78,6 @@ m.tua(61e3);ql.post({action:'xinMa'});const c2=m.sent.at(-1).match(/\d{6}/)[0];f
  w.web.email=true;A.deepEqual(nhac(),{ok:true,nhan:1},'một kênh gửi được là đủ');A.deepEqual(tin(),[n0[0],n0[1]+1]);A(/• Video ba\n/.test(w.mail.at(-1).body));w.web.telegram=true;A.deepEqual(nhac(),{ok:true,nhan:0});
  tep(...Array.from({length:7},(_,i)=>['nnnnnnnnnn'+i,'Tên '+i]));S.DuyetVideo.m=S.DuyetVideo.getLastRow();A.deepEqual(nhac(),{ok:true,nhan:7},'hết dòng thì thêm dòng');A(/có 7 video mới/.test(w.sent.at(-1))&&/• Tên 4\nvà 2 video nữa/.test(w.sent.at(-1))&&!/Tên 5/.test(w.sent.at(-1)));
  A(w.web.goi.every(u=>/^https:\/\/(api\.telegram\.org\/botT\/sendMessage$|nongtraihanhphuc\.com\/assets\/video\.json\?\d+$)/.test(u)),'chỉ gọi đúng hai địa chỉ');
- A.equal(khac(),cu,'sản phẩm, giá, đơn hàng không đổi');A.equal(JSON.stringify(w.old.get()),cuaHang);A.equal(JSON.stringify(w.ql.get()),hang);A.deepEqual(w.ql.get({bai:'1'}),{ok:true,tong:0,posts:[]});A(p('dangXuat').ok);A(p('video',{id:V1,co:true,nhom:'trong-tre'}).auth);console.error=loi;
+ A.equal(khac(),cu,'sản phẩm, giá, đơn hàng không đổi');A.equal(JSON.stringify(w.old.get()),cuaHang);A.equal(JSON.stringify(w.ql.get()),hang);A.deepEqual(w.ql.get({bai:'1'}),{ok:true,tong:0,an:[],posts:[]});A(p('dangXuat').ok);A(p('video',{id:V1,co:true,nhom:'trong-tre'}).auth);console.error=loi;
 }
 console.log('GAS OK');
