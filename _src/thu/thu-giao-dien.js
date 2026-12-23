@@ -169,10 +169,11 @@ async function bai(b){ // mục Bài viết: viết một bài từ trống tớ
  };
  await Promise.all([mot('pc',{width:1360,height:860}),mot('dt',{width:360,height:740})]);
  // tên miền thật, máy chủ giả lập
- const m=require('./gas-gia-lap.js').make(),c=await b.newContext({viewport:{width:1280,height:900}}),U='https://nongtraihanhphuc.com/';let web=JSON.parse(fs.readFileSync(D+'assets/bai-viet.json','utf8')).filter(x=>!x.id),cu=true;
+ const m=require('./gas-gia-lap.js').make(),c=await b.newContext({viewport:{width:1280,height:900}}),U='https://nongtraihanhphuc.com/';let web=JSON.parse(fs.readFileSync(D+'assets/bai-viet.json','utf8')).filter(x=>!x.id),cu=true,may=null; // may: GitHub đang trả lời gì về máy tự cập nhật
  m.ql.run('MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()');
  await c.route('**/*',r=>{const u=new URL(r.request().url()),q=r.request(),f=D+decodeURIComponent(u.pathname.slice(1));
   if(u.host==='script.google.com'){const t=m.ql.post(JSON.parse(q.postData()));if(cu)delete t.posts;return r.fulfill({headers:{'access-control-allow-origin':'*'},json:t})}
+  if(u.host==='api.github.com'){A.equal(q.method(),'GET');return may?r.fulfill({headers:{'access-control-allow-origin':'*'},json:/\/issues\?/.test(u.href)?may.thu:{workflow_runs:may.luot}}):r.fulfill({status:403})}
   if(u.host!=='nongtraihanhphuc.com')return r.abort();
   if(f.endsWith('bai-viet.json'))return r.fulfill({json:web});if(f.endsWith('shop-config.js'))return r.fulfill({contentType:'text/javascript',body:CH.replace(/SHOP_ADMIN_API = "[^"]*"/,'SHOP_ADMIN_API = "'+ADMIN+'"')});
   return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})});
@@ -185,7 +186,20 @@ async function bai(b){ // mục Bài viết: viết một bài từ trống tớ
  // trang quản lý biết bài đã lên web chưa
  web=[{diaChi:d.diaChi,tieuDe:d.tieuDe,tomTat:d.tomTat,nhom:d.nhom,anh:'x',id:d.id,luc:d.capNhat},...web];await c.addInitScript(tuLen,true);await g.reload();await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện trên web');
  await g.click('.row .row-t');await g.waitForSelector('.so-b figure');await g.click('.so-b p');await g.keyboard.type('Thêm. ');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện, bản sửa đang chờ lên');A(/^Đã lưu\. Web sẽ đổi theo, thường trong khoảng 1 giờ\./.test(await g.textContent('#toast')));A.equal(await g.textContent('#cho'),'');
+ // phần chấm SEO có hỏng thì bài vẫn mở và lưu được
+ await g.evaluate(()=>{window.chamCu=SEO.baiViet;SEO.baiViet=()=>{throw new Error('thử hỏng phần chấm')}});await g.click('.row .row-t');await g.waitForSelector('.so-b figure');A(await g.isHidden('.seo')&&await g.isHidden('.seo-nut'));await g.click('.so-b p');await g.keyboard.type('Nữa. ');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A(/Nữa\. /.test(m.ql.get({bai:'1'}).posts[0].html));await g.evaluate(()=>{SEO.baiViet=chamCu});
  await g.click('.row .sw input');await g.waitForFunction(()=>/đang chờ gỡ/.test(document.querySelector('.rows .row-t span').textContent));A.equal(m.ql.get({bai:'1'}).posts.length,0);
+ // dòng tình trạng máy: GitHub không trả lời thì không hiện gì; máy chạy bình thường; máy báo có bài chưa lên được (chữ trong thư không được chạy thành mã); máy nghỉ lâu
+ A.equal(await g.locator('.tt').count(),0);const luc=p=>new Date(Date.now()-p*6e4).toISOString(),luot=(p,x)=>({status:'completed',conclusion:'success',updated_at:luc(p),...x}),mo=async(x,muc='bai-viet')=>{may=x;await g.goto(U+'quan-ly.html#'+muc);await g.reload();await g.waitForSelector('.tt');return g.locator('.tt')};
+ let t=await mo({thu:[],luot:[luot(20),luot(65)]});A(/^Máy đưa bài và trang sản phẩm lên web: chạy lần cuối lúc \d\d:\d\d( ngày \d+\/\d+)?, không có lỗi\.$/.test(await t.textContent()),await t.textContent());A(/hint/.test(await t.getAttribute('class')));
+ t=await mo({thu:[],luot:[luot(0,{status:'in_progress',conclusion:null}),luot(65)]},'san-pham');A(/đang chạy\.$/.test(await t.textContent()));A.equal(await t.count(),1);
+ const thu={title:'Máy tự cập nhật web cần xem lại',body:'Thưa Ngài, từ lúc 02:00 máy chưa đưa được lên web:\n\n- Bài “Một <img src=x onerror=alert(1)>”: có link tới trang không còn trên web.\n- Sản phẩm “Hai”: có ảnh không mở được.\n\nNgài vào [trang quản lý](https://nongtraihanhphuc.com/quan-ly.html) sửa, **rồi** lưu lại.\n\n<details><summary>Chi tiết cho người sửa</summary>\n\nLỖI\n</details>\n\n<!-- muc x -->'};
+ t=await mo({thu:[{title:'Chuyện khác',body:'không hiện'},thu],luot:[luot(20)]});A.deepEqual(await t.locator('p,li').allTextContents(),['Thưa Ngài, từ lúc 02:00 máy chưa đưa được lên web:','Bài “Một <img src=x onerror=alert(1)>”: có link tới trang không còn trên web.','Sản phẩm “Hai”: có ảnh không mở được.','Ngài vào trang quản lý sửa, rồi lưu lại.']);A.equal(await t.locator('img').count(),0);A(/note/.test(await t.getAttribute('class')));
+ await g.screenshot({path:O+'pc-tinh-trang.jpg',type:'jpeg'});t=await mo({thu:[],luot:[luot(5,{conclusion:'failure'}),luot(400)]});A(/đang nghỉ từ/.test(await t.textContent()));A.equal(await t.locator('a').getAttribute('href'),'https://github.com/lephongmaster/nongtraihanhphuc-website/actions/workflows/tu-dong.yml');
+ // bài đang chờ: máy đưa lên xong thì danh sách tự đổi, không phải tải lại trang
+ const g2=await c.newPage();g2.on('pageerror',e=>errs.push('bai cho: '+e.message));await g2.clock.install();web=web.filter(x=>!x.id);m.ql.post({action:'hienBai',id:d.id,value:true,token:JSON.parse(await g.evaluate(()=>localStorage.getItem('nthp_ql_phien')))});
+ await g2.goto(U+'quan-ly.html#bai-viet');await g2.waitForSelector('#cu .row');const t2=()=>g2.textContent('.rows .row-t span');A.equal(await t2(),'Đang chờ lên web');await g2.clock.runFor(95000);A.equal(await t2(),'Đang chờ lên web');
+ const s=m.ql.get({bai:'1'}).posts[0];web=[{diaChi:s.diaChi,tieuDe:s.tieuDe,tomTat:s.tomTat,nhom:s.nhom,anh:'x',id:s.id,luc:s.capNhat},...web];await g2.clock.runFor(95000);await g2.waitForFunction(()=>/Đang hiện trên web/.test(document.querySelector('.rows .row-t span').textContent));A(/đã lên web\.$/.test(await g2.textContent('#toast')));
  console.log('bai OK');await c.close();
 }
 async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
@@ -297,14 +311,14 @@ async function seo(b){ // địa chỉ Google đọc; giá đổi thì mọi ch�
  await i('phone').fill('091234567');A(/đúng 10 chữ số \(bạn đang nhập 9 số\)/.test(await h()));await i('name').focus();A(await F.locator('.form-hint.loi').count());await i('phone').fill('0912345678');A.equal(await h(),'');A(await F.locator('[type=submit]').isEnabled());
  console.log('seo OK');await g1.context().close();
 }
-async function chu(b){ // khoảng số ("6–8 tháng") nằm trong thẻ .nb để không bị tách dòng: cỡ, màu, kiểu chữ phải giống hệt chữ quanh nó, ở mọi trang
+async function chu(b){ // khoảng số ("6–8 tháng") nằm trong thẻ .nb để không bị tách dòng: cỡ, màu, kiểu chữ phải giống hệt chữ quanh nó, ở mọi trang; không trang nào tràn ngang trên điện thoại
  const c=await b.newContext({viewport:{width:390,height:844}});let n=0;
  await c.route('**/*',r=>{const u=new URL(r.request().url()),f=D+decodeURIComponent(u.pathname.slice(1));return u.host==='nongtraihanhphuc.com'&&fs.existsSync(f)?r.fulfill({path:f}):r.abort()});
  const g=await c.newPage();
  for(const p of[...fs.readdirSync(D),...fs.readdirSync(D+'kien-thuc').map(x=>'kien-thuc/'+x)].filter(x=>x.endsWith('.html')&&!/^(google|quan-ly)/.test(x))){
   await g.goto('https://nongtraihanhphuc.com/'+p);const r=await g.evaluate(()=>{const K=['color','fontSize','fontWeight','lineHeight','letterSpacing','fontFamily','textTransform'];
    return [...document.querySelectorAll('.nb')].map(x=>{const a=getComputedStyle(x),b=getComputedStyle(x.parentElement);return a.display==='inline'&&a.margin==='0px'&&a.padding==='0px'&&K.every(k=>a[k]===b[k])?'':x.textContent})});
-  n+=r.length;A.deepEqual(r.filter(Boolean),[],p+': khoảng số khác kiểu chữ quanh nó')}
+  n+=r.length;A.deepEqual(r.filter(Boolean),[],p+': khoảng số khác kiểu chữ quanh nó');const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],p+' tràn ngang '+w)}
  A(n>200);console.log('chu OK');await c.close();
 }
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();

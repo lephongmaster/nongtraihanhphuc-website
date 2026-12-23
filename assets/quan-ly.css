@@ -80,6 +80,7 @@ textarea.in{line-height:1.55;resize:vertical;field-sizing:content;min-height:150
 .back svg{transform:rotate(180deg)}
 .box{background:#fff;border-radius:24px;padding:1.4rem;margin-bottom:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1rem;margin-bottom:1.1rem}.two .f{margin:0}
+.tt.hint{margin:-.6rem 0 1rem}.tt p,.tt ul{margin:0 0 .45rem}.tt ul{padding-left:1.1rem}.tt :last-child{margin-bottom:0}
 .note{background:#fdf3d7;border-radius:14px;padding:.8rem 1rem;font-size:.95rem;margin:0 0 1rem}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 .im{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--sand)}

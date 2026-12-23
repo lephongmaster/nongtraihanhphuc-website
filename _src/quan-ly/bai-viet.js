@@ -42,9 +42,14 @@
         var b = tim(e.target.closest('.row').dataset.id), v = e.target.checked;
         hien(b, v, (!v ? 'Đã ẩn. ' : tuLen ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
       });
-      hang();
+      hang(); if (!q.DEMO) TINH_TRANG(app, esc);
       taiWeb().then(hang);
     }
+    setInterval(function () { // có bài đang chờ thì thỉnh thoảng xem lại, máy đưa lên xong là chữ "Đang chờ" tự đổi
+      if (document.hidden || !document.getElementById('cu')) return;
+      var cho = S.posts.filter(lech); if (!cho.length) return;
+      taiWeb().then(function () { var len = cho.filter(function (b) { return !lech(b); }); if (len.length) { hang(); q.toast(len.length > 1 ? 'Web đã cập nhật ' + len.length + ' bài.' : len[0].show ? 'Bài “' + len[0].tieuDe + '” đã lên web.' : 'Bài “' + len[0].tieuDe + '” đã gỡ khỏi web.'); } });
+    }, 9e4);
     function hang() {
       var ul = $('.rows'); if (!ul || !document.getElementById('cu')) return;
       var chu = q.plain(tu).split(/\s+/).filter(Boolean), song = S.posts.filter(function (b) { return !b.deleted; }), cu = web.filter(function (w) { return !w.id; }), cho = S.posts.filter(lech).length;
@@ -222,7 +227,7 @@
       });
     }
     function ganNhat() { // hai trang gần với bài nhất: tên có nhiều chữ mà bài cũng nói tới, chữ càng ít trang có thì càng đáng kể
-      var ds = trang().filter(function (t) { return t.loai !== 'Trang của web'; }), dem = {}, co = {}, tach = function (s) { return q.plain(s).split(/[^a-z0-9]+/).filter(function (w, i, a) { return w.length > 1 && a.indexOf(w) === i; }); };
+      var ds = trang().filter(function (t) { return t.loai !== 'Trang của web'; }), dem = Object.create(null), co = Object.create(null), tach = function (s) { return q.plain(s).split(/[^a-z0-9]+/).filter(function (w, i, a) { return w.length > 1 && a.indexOf(w) === i; }); };
       ds.forEach(function (t) { t.tu = tach(t.ten); t.tu.forEach(function (w) { dem[w] = (dem[w] || 0) + 1; }); });
       tach(SEO.docBai(E.html).chu).forEach(function (w) { co[w] = 1; }); tach(E.tieuDe).forEach(function (w) { co[w] = 3; });
       ds.forEach(function (t) { t.diem = t.tu.reduce(function (s, w) { return s + (co[w] || 0) / dem[w]; }, 0) / Math.sqrt(t.tu.length || 1); });

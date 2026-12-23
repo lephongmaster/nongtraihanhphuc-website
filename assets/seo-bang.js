@@ -26,7 +26,9 @@
     function ve() {
       clearTimeout(cho);
       if (!hop.isConnected) return;
-      var d = o.lay(docBo()), x = d.xem, k = ket = d.ket, chua = k.muc.filter(function (m) { return !m.dat; }), dat = k.muc.filter(function (m) { return m.dat; }), p = Math.floor(100 * k.dat / k.tong);
+      var d; try { d = o.lay(docBo()); } catch (e) { ket = { tong: 0, dat: 0, muc: [] }; hop.hidden = true; if (o.nut) o.nut.hidden = true; return console.error(e); } // phần chấm lỗi thì giấu đi, viết và lưu vẫn chạy
+      hop.hidden = false;
+      var x = d.xem, k = ket = d.ket, chua = k.muc.filter(function (m) { return !m.dat; }), dat = k.muc.filter(function (m) { return m.dat; }), p = Math.floor(100 * k.dat / k.tong);
       hop.classList.toggle('trong', d.trong);
       $('.seo-h p').textContent = d.trong ? 'Điền tên và nội dung, phần này chấm rồi gợi ý cách sửa ngay.' : chua.length ? 'Đạt ' + k.dat + ' trên ' + k.tong + ' mục, còn ' + chua.length + ' mục nên sửa.' : 'Đạt đủ ' + k.tong + ' mục.';
       $('.seo-h div:last-child').innerHTML = d.trong ? '' : vong(p);

@@ -176,7 +176,7 @@
       flag(p, 'hien', 'show', v, v ? 'Đã hiện trên web.' : 'Đã ẩn khỏi web.');
     });
     dragSort(ul);
-    rows();
+    rows(); if (!DEMO) TINH_TRANG(app, esc);
   }
   function rows() {
     var ul = $('.rows'); if (!ul) return;

@@ -26,7 +26,7 @@
 
   /* ---------- đo và so chữ ---------- */
   // Bề ngang chữ Arial 20px (cỡ tiêu đề Google dùng trên máy tính), tính sẵn để không phụ thuộc phông có trên máy
-  var RONG = {};
+  var RONG = Object.create(null);
   [[4.44, 'ijl‘’'], [5.56, 'ft I.,:;!/[]'], [6.66, 'r()-“”'], [10, 'cksvxyzJ'], [12.22, 'FTZ'], [13.34, 'ABEKPSVXY&'], [14.44, 'wCDHNRU'], [15.56, 'GOQ'], [16.66, 'mM'], [17.1, 'ƠƯ'], [13.3, 'ơư'], [18.88, 'W'], [17.78, '%'], [20, '—…@'], [5.2, '|'], [7.1, '"'], [3.82, "'"]]
     .forEach(function (x) { Array.from(x[1]).forEach(function (c) { RONG[c] = x[0]; }); });
   function rongChu(c) { return RONG[c] || RONG[c.normalize('NFD')[0]] || (/\p{Extended_Pictographic}/u.test(c) ? 24 : c === 'Đ' ? 14.44 : 11.12); }
@@ -43,13 +43,13 @@
   function cacTu(t) { return (nfc(t).match(/[\p{L}\p{M}\d]+/gu) || []).map(function (w) { return khoa(w); }); }
 
   // Chữ nối, bỏ qua khi so cụm từ: Google hiểu trang mà không cần khớp từng chữ
-  var CHU_NOI = {}; 'của và là các những cho để ở tại với có bằng một này khi thì mà được rồi cũng rất hay hoặc trong trên về như ra vào từ gì nào bao nhiêu cách những sai lầm vì sao sao'.split(' ').forEach(function (x) { CHU_NOI[khoa(x)] = 1; });
+  var CHU_NOI = Object.create(null); 'của và là các những cho để ở tại với có bằng một này khi thì mà được rồi cũng rất hay hoặc trong trên về như ra vào từ gì nào bao nhiêu cách những sai lầm vì sao sao'.split(' ').forEach(function (x) { CHU_NOI[khoa(x)] = 1; });
   function coCum(t, cum, phan) { // đoạn chữ có đủ các chữ chính của cụm không (không cần liền nhau, không kể hoa thường). phan: chỉ cần có chừng ấy phần
     var a = cacTu(t), c = cacTu(cum), chinh = c.filter(function (x) { return !CHU_NOI[x]; });
     if (!chinh.length) chinh = c;
     return c.length > 0 && chinh.filter(function (x) { return a.indexOf(x) >= 0; }).length >= chinh.length * (phan || 1);
   }
-  var CAT_CUM = {}; 'phơi sấy đã loại giá chuẩn lấy quanh sạch ngon chất siêu hàng từ của cho ở tại bán giao không có được đóng túi hộp gói bịch hũ size cỡ khoảng nguyên tự miễn chính mới làm dùng số chỉ khi và theo'.split(' ').forEach(function (x) { CAT_CUM[khoa(x)] = 1; });
+  var CAT_CUM = Object.create(null); 'phơi sấy đã loại giá chuẩn lấy quanh sạch ngon chất siêu hàng từ của cho ở tại bán giao không có được đóng túi hộp gói bịch hũ size cỡ khoảng nguyên tự miễn chính mới làm dùng số chỉ khi và theo'.split(' ').forEach(function (x) { CAT_CUM[khoa(x)] = 1; });
   /** Đoán cụm khách sẽ gõ trên Google: phần đầu của tên, bỏ quy cách và lời giới thiệu. Chủ web sửa được. */
   function doanCum(ten, bai) {
     var dau = nfc(ten).replace(/\([^)]*\)/g, ' ').split(/\s[–—-]\s|[:|,;?!.]/)[0].replace(new RegExp(TEN_WEB, 'i'), ' '), a = dau.trim().split(/\s+/).filter(Boolean), ra = [];
@@ -82,14 +82,14 @@
   var KIEU_CHU = /[\u{1D400}-\u{1D7FF}]/gu, HINH = /(?![\d#*©®™])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\uFE0F\u200D\u20E3]/gu, DIEN_THOAI = /(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)/g, HASHTAG = /#[^\s#]+/g, CHO_TRONG = /\[(?:ghi vào đây|làm từ gì, có gì đáng mua|đóng gói thế nào|giao hàng ra sao)\]/g;
   function boHashtag(t) { return nfc(t).replace(HASHTAG, '').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim(); }
   function lapTu(t) { // chữ chính lặp từ 3 lần trong một tên ngắn
-    var d = {}, ra = []; cacTu(t).forEach(function (x) { if (!CHU_NOI[x] && !/^\d+$/.test(x)) d[x] = (d[x] || 0) + 1; });
+    var d = Object.create(null), ra = []; cacTu(t).forEach(function (x) { if (!CHU_NOI[x] && !/^\d+$/.test(x)) d[x] = (d[x] || 0) + 1; });
     Object.keys(d).forEach(function (k) { if (d[k] >= 3) ra.push(k.replace(/\d$/, '')); });
     return ra;
   }
   function nhoiTu(t) { // cụm 2 chữ lặp dày bất thường: từ 6 lần trong 30 chữ liền nhau của cùng một đoạn (danh sách món ăn, mỗi dòng một món, thì không tính)
     var ra = null;
     boHashtag(t).split('\n').forEach(function (dong) {
-      var a = cacTu(dong), g = dong.match(/[\p{L}\p{M}\d]+/gu) || [], vt = {};
+      var a = cacTu(dong), g = dong.match(/[\p{L}\p{M}\d]+/gu) || [], vt = Object.create(null);
       for (var i = 0; i + 1 < a.length && !ra; i++) {
         if (CHU_NOI[a[i]] || CHU_NOI[a[i + 1]] || /^\d+$/.test(a[i]) || a[i] === a[i + 1]) continue;
         var k = a[i] + ' ' + a[i + 1], v = vt[k] = (vt[k] || []).concat(i);
@@ -125,7 +125,7 @@
     return a.length >= 5 && a.filter(function (w) { return khongDau(w) !== w.toLowerCase(); }).length / a.length < .15;
   }
   function giong(a, b) { // hai đoạn chữ giống nhau bao nhiêu phần (so từng nhóm 4 chữ)
-    function nhom(t) { var w = cacTu(t), o = {}; for (var i = 0; i + 3 < w.length; i++) o[w.slice(i, i + 4).join(' ')] = 1; return o; }
+    function nhom(t) { var w = cacTu(t), o = Object.create(null); for (var i = 0; i + 3 < w.length; i++) o[w.slice(i, i + 4).join(' ')] = 1; return o; }
     var x = nhom(a), y = nhom(b), k = Object.keys(x); if (k.length < 5 || Object.keys(y).length < 5) return khongDau(a).trim() === khongDau(b).trim() && dem(a) > 20 ? 1 : 0;
     return k.filter(function (z) { return y[z]; }).length / Math.min(k.length, Object.keys(y).length);
   }
