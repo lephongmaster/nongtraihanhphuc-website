@@ -15,6 +15,10 @@ DIA_CHI_XA, DIA_CHI_TINH = "xã Hồ Tràm", "TP. Hồ Chí Minh"
 DIA_CHI_CU = "xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu"
 
 # slug, title, category, summary, [video ids], body (HTML)
+# Bài viết chủ web đăng trong trang quản lý: True thì máy tự đưa lên web theo lịch, False thì chỉ lên khi có người chạy máy bằng tay và đánh dấu
+# "Đưa cả bài viết trong trang quản lý lên web". Đây là quyền của chủ web, chỉ đổi sang True khi chủ web đồng ý cho tự lên từ nay về sau.
+BAI_VIET_TU_LEN = False
+
 ARTICLES = [
 dict(
  slug="cach-phan-biet-tre-tu-quy",

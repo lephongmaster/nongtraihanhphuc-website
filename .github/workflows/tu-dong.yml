@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
   workflow_dispatch:
+    inputs:
+      bai_viet:
+        description: Đưa cả bài viết trong trang quản lý lên web
+        type: boolean
+        default: false
 permissions:
   contents: write # ghi vào main
   pages: write # gọi GitHub Pages dựng lại
@@ -29,6 +34,8 @@ jobs:
       - name: Đọc sản phẩm, bài viết, video
         id: doc
         continue-on-error: true
+        env:
+          DUA_BAI_VIET: ${{ inputs.bai_viet }} # chạy theo lịch thì trống, khi đó theo BAI_VIET_TU_LEN trong _src/content.py
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install -q --only-binary :all: -r _src/nguon/requirements.txt
