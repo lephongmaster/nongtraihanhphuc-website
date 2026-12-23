@@ -131,6 +131,7 @@ def soat():
         if (p == "index.html" or p.startswith("kien-thuc/") and p != "kien-thuc/index.html") and p not in toi[WEB + "san-pham.html"]: loi.append(p + ": thiếu link tới san-pham.html")
     for p in set(SP.values()) - AN_HANG:
         if "dat-hang.html" not in toi.get(dia_chi(p), ()): loi.append(p + ": trang đặt mua không có link tới")
+    loi.extend(f"{p}: link hỏng thu.html" for p in D if "XHỎNGX" in D[p]["chu"])
     for l in loi: print("LỖI", l)
     print("SEO OK" if not loi else f"{len(loi)} lỗi", "|", len(hien), "trang cho Google, ít link tới nhất:", min((len(toi[dia_chi(p)]), p) for p in hien))
 

@@ -118,7 +118,7 @@ def viet(ks, ten_anh):
 # ---------------- Một bài ----------------
 def tai_ds(dang_co):
     """Các bài đang cho hiện. None: máy chủ quản lý là bản cũ, chưa có phần bài viết."""
-    try: d = tai_json(link_quan_ly() + "?bai=1", 20_000_000)
+    try: d = json.load(open(SRC + "/nguon/thu-bai.json"))
     except (OSError, ValueError) as e: loi_nguon(f"không đọc được bài viết: {e}")
     if not isinstance(d, dict) or not d.get("ok"): loi_nguon("máy chủ báo lỗi khi đọc bài viết")
     if "posts" not in d: return None
