@@ -47,9 +47,11 @@ if(chon!=='web'){
  const py=`import sys, json; sys.dont_write_bytecode = True; sys.path[:0] = [${JSON.stringify(S)}, ${JSON.stringify(S+'/nguon')}]
 import video, datetime
 n = [('chon-giong','','kien-thuc','Chọn giống','PLchon'), ('cham-soc','','kien-thuc','Chăm sóc','PLcham')]
-ds, bao = video.tinh(json.load(sys.stdin), n, [], datetime.datetime.now(datetime.timezone.utc), bo='PLkhong')
-print(len(ds), [v['nhom'] for v in ds if v['id'] == '${ma(3)}'][0], any('hội viên' in b for b in bao))`;
- const r=spawnSync('python3',['-c',py],{input:JSON.stringify(k),encoding:'utf8'});A.equal(r.stdout.trim(),"69 ['chon-giong', 'cham-soc'] True",r.stderr);
+d, nay = json.load(sys.stdin), datetime.datetime.now(datetime.timezone.utc)
+web, ql, bao = video.tinh(d, n, {}, {}, nay, bo='PLkhong')
+co = video.tinh(d, n, {}, {v['id']: {'co': True, 'nhom': []} for v in ql['cho']}, nay, bo='PLkhong')[0]
+print(len(web), len(ql['cho']), len(co), [v['nhom'] for v in co if v['id'] == '${ma(3)}'][0], any('hội viên' in b for b in bao))`;
+ const r=spawnSync('python3',['-c',py],{input:JSON.stringify(k),encoding:'utf8'});A.equal(r.stdout.trim(),"0 69 69 ['chon-giong', 'cham-soc'] True",r.stderr); // chưa trả lời thì không video nào lên web
  console.log('KENH OK')}
 
 // ---------- 2. Ô video trên web ----------

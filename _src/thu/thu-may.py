@@ -22,7 +22,12 @@ def mo(q, timeout=0):
     u = q if isinstance(q, str) else q.full_url; cach = "GET" if isinstance(q, str) else q.get_method()
     if u.startswith("https://script.google.com/"):
         if u.endswith("?bai=1"): b = open(G + "/bai", "rb").read()
-        else:
+        elif u.endswith("?video=1") and os.path.exists(G + "/tra_loi"): b = open(G + "/tra_loi", "rb").read()
+        elif u.endswith("?nhac=1") and os.path.exists(G + "/tra_loi"):  # máy chủ nhắn chủ web: chỉ đếm, không gửi gì
+            cho = [v["id"] for v in json.load(open(G + "/that/assets/video.json"))["cho"]]
+            with open(G + "/nhac", "a") as f: f.write(json.dumps(cho) + "\\n")
+            b = json.dumps({"ok": True, "nhan": len(cho)}).encode()
+        else:  # máy chủ bản cũ thì hỏi gì cũng trả danh sách sản phẩm
           with open(G + "/da_doc", "a") as f: f.write("x")
           b = open(G + ("/ds2" if os.path.exists(G + "/ds2") and os.path.getsize(G + "/da_doc") > int(os.environ["LAN_DAU"]) else "/ds"), "rb").read()
         if b == b"mat mang": raise urllib.error.URLError("mat mang")
@@ -90,6 +95,8 @@ class CuaHang:
             if giua and b == "dua-len": giua()
             r = subprocess.run([sys.executable, s.t + "/web/_src/nguon/tu_dong.py", b], cwd=s.t, env=m, capture_output=True, text=True, encoding="utf-8"); ra += r.stdout + r.stderr
             assert r.returncode == 0, ra[-3000:]
+        open(s.g + "/nhac", "w"); r = subprocess.run([sys.executable, s.t + "/web/_src/nguon/nhac.py"], cwd=s.t, env=m, capture_output=True, text=True, encoding="utf-8")  # bước cuối trong tu-dong.yml
+        s.nhac = [json.loads(x) for x in open(s.g + "/nhac")]; ra += r.stdout + r.stderr
         s.ra = ra; s.goi = [json.loads(x) for x in open(s.g + "/github")]
         s.moi = s.git("--git-dir", s.g + "/kho.git", "rev-parse", "main", o="") != truoc
         shutil.rmtree(s.t + "/web"); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
@@ -273,9 +280,9 @@ def truc_trac():
     c.dep()
 
 def kenh_video():
-    """Ngài đăng video lên YouTube: máy tự nhận ra video hợp với web hoặc theo danh sách phát Ngài chọn, video vào đúng nhóm trên ba trang, đổi nhóm, gỡ;
-    video không liên quan, video hội viên không lên; YouTube hỏng thì web giữ nguyên."""
-    c = CuaHang(); goc = list(c.sp.values()); K = {"VIDEO_LINK": "https://kenh.test/exec"}; A, B = "VVVVVVVVVV1", "VVVVVVVVVV2"
+    """Ngài đăng video lên YouTube: máy nhận ra video hợp với web hoặc theo danh sách phát Ngài chọn rồi hỏi, chưa lên web; Ngài bấm Có thì video vào đúng nhóm trên ba trang,
+    bấm Không thì không lên; đổi nhóm, gỡ. Video không liên quan, video hội viên thì không hỏi. YouTube hoặc máy chủ trang quản lý hỏng thì web giữ nguyên."""
+    c = CuaHang(); goc = list(c.sp.values()); K = {"VIDEO_LINK": "https://kenh.test/exec"}; A, B, C = "VVVVVVVVVV1", "VVVVVVVVVV2", "CCCCCCCCCCC"
     f = c.t + "/goc/_src/nhom_video.py"; t = open(f, encoding="utf-8").read(); m = {}
     exec(open(c.t + "/goc/_src/content.py", encoding="utf-8").read(), m); cu = {g["id"]: {"ten": "Tên trên YouTube", "dang": "2023-05-01T03:00:00Z"} for g in m["GALLERY"]}  # thư viện soạn tay
     exec(t, m); nhom = {n[0]: n[4] or "PLgia-" + n[0] for n in m["NHOM"]}
@@ -285,23 +292,34 @@ def kenh_video():
     subprocess.run([sys.executable, "_src/build.py", c.t + "/dung"], cwd=c.t + "/goc", check=True, capture_output=True); shutil.copytree(c.t + "/dung", c.t + "/goc", dirs_exist_ok=True)
     c.git("add", "-A", o="/goc"); c.git("commit", "-qm", "noi kenh", o="/goc"); c.git("push", "-q", c.g + "/kho.git", "main", o="/goc")
     for v in (A, B): c.anh(v + "-oar2", 1080, 1920)
-    c.anh("CCCCCCCCCCC-maxres2", 1280, 720)
     def kenh(video, **xep):
         v = lambda ten, **k: {"ten": ten, "dang": "2026-12-22T03:00:00Z", "kenh": m["KENH"], "trucTiep": "none", "trangThai": "public", "taiLen": "processed", "nhung": True, "dai": "PT50S", "tuoi": False, "rong": 405, "cao": 720, "congKhai": True, "hoiVien": False, **k}
         open(c.g + "/kenh", "w", encoding="utf-8").write(json.dumps({"ok": True, "kenh": m["KENH"], "tong": 9, "video": {k: v(**x) for k, x in {**cu, **video}.items()}, "nhom": [{"id": pl, "ten": k, "video": xep.get(k.replace("-", "_"), [])} for k, pl in nhom.items()]}))
-    truoc = open(c.t + "/goc/thu-vien.html", encoding="utf-8").read(); kenh({}); c.luot(goc, **K); assert "KHÔNG ĐẠT" not in c.ra and c.doc("thu-vien.html") == truoc and truoc.count("data-vid=") == len(cu), c.ra  # vừa nối kênh: trang Vườn bà con y như cũ
-    v = {A: {"ten": "CÁCH TỦ GỐC TRE <b>& giữ ẩm</b> #tretuquy"}, B: {"ten": "Giao 300 cây giống Tre Tứ Quý về Đắk Lắk"}, "CCCCCCCCCCC": {"ten": "Nuôi dê dưới tán Tre Tứ Quý #tretuquy", "rong": 1280}}
-    kenh(v, cham_soc=[A]); c.luot(goc, **K); k, tv = c.doc("kien-thuc/index.html"), c.doc("thu-vien.html")
-    assert c.moi and "* Thêm video: Giao 300 cây giống Tre Tứ Quý về Đắk Lắk (Giao giống)" in c.ra and "Không lên web: Nuôi dê dưới tán Tre Tứ Quý (nói chuyện khác: nuôi)" in c.ra and "KHÔNG ĐẠT" not in c.ra, c.ra
-    assert f'data-type="cham-soc" data-vid="{A}"' in k and B not in k and f'data-type="delivery" data-vid="{B}"' in tv and A not in tv and "CCCCCCCCCCC" not in k + tv and "&lt;b&gt;" in k and "<b>&amp; giữ" not in k
-    assert all(c.co(f"assets/img/{d}{x}.webp") for x in (A, B) for d in ("", "640/", "240/")) and c.that(f"assets/img/{A}.webp")
+    def tra_loi(**co): json.dump({"ok": True, "video": [{"id": k, "co": bool(n), "nhom": n or ""} for k, n in co.items()]}, open(c.g + "/tra_loi", "w"))
+    trang = lambda: c.doc("kien-thuc/index.html") + c.doc("thu-vien.html") + c.doc("index.html"); hoi = lambda k="cho": [v["id"] for v in json.loads(c.doc("assets/video.json"))[k]]
+    v = {A: {"ten": "CÁCH TỦ GỐC TRE <b>& giữ ẩm</b> #tretuquy"}, B: {"ten": "Giao 300 cây giống Tre Tứ Quý về Đắk Lắk"}, C: {"ten": "Nuôi dê dưới tán Tre Tứ Quý #tretuquy", "rong": 1280}}
+    kenh(v); c.luot([sp("SP01", "Măng luộc")] + goc, **K); assert c.moi and c.co("mang-luoc.html") and "QuanLy.gs còn bản cũ" in c.ra and A not in trang() and not c.nhac, c.ra  # máy chủ trang quản lý bản cũ: chỉ phần video chờ
+    truoc = open(c.t + "/goc/thu-vien.html", encoding="utf-8").read(); tra_loi(); kenh({}); c.luot(goc, **K); assert "KHÔNG ĐẠT" not in c.ra and c.doc("thu-vien.html") == truoc and truoc.count("data-vid=") == len(cu) and not c.nhac, c.ra  # vừa nối kênh: trang Vườn bà con y như cũ
+    kenh(v, cham_soc=[A]); c.luot(goc, **K); t = trang()  # video mới: hỏi, chưa lên web
+    assert c.moi and "* Chờ chủ web trả lời: Giao 300 cây giống Tre Tứ Quý về Đắk Lắk (Giao giống)" in c.ra and "* Không hỏi vì không hợp với web: Nuôi dê dưới tán Tre Tứ Quý (nói chuyện khác: nuôi)" in c.ra and "KHÔNG ĐẠT" not in c.ra and "Thêm video" not in c.ra, c.ra
+    assert not any(x in t for x in (A, B, C)) and sorted(hoi()) == [A, B] and hoi("bo_qua") == [C] and not c.co(f"assets/img/{A}.webp") and [sorted(x) for x in c.nhac] == [[A, B]] and "Đã nhắn 2 video mới" in c.ra, (c.nhac, c.ra)
+    assert "<b>" in c.doc("assets/video.json") and A not in c.doc("sitemap.xml") and c.doc("thu-vien.html") == truoc
     c.luot(goc, **K); assert not c.moi and "Video không đổi" in c.ra, c.ra
+    tra_loi(**{A: "cham-soc", B: None}); c.luot(goc, **K); k, tv = c.doc("kien-thuc/index.html"), c.doc("thu-vien.html")  # Ngài bấm Có cho A, Không cho B
+    assert c.moi and "* Thêm video: CÁCH TỦ GỐC TRE" in c.ra and "* Chủ web không đưa lên: Giao 300 cây giống Tre Tứ Quý về Đắk Lắk" in c.ra and not hoi() and not c.nhac and "Không có video nào đang chờ trả lời" in c.ra and "KHÔNG ĐẠT" not in c.ra, c.ra
+    assert f'data-type="cham-soc" data-vid="{A}"' in k and A not in tv and B not in k + tv and C not in k + tv and "&lt;b&gt;" in k and "<b>&amp; giữ" not in k
+    assert all(c.co(f"assets/img/{d}{A}.webp") for d in ("", "640/", "240/")) and not c.co(f"assets/img/{B}.webp") and c.that(f"assets/img/{A}.webp")
+    tra_loi(**{A: "cham-soc", B: "delivery"}); c.luot(goc, **K); assert c.moi and f'data-type="delivery" data-vid="{B}"' in c.doc("thu-vien.html"), c.ra  # đổi ý thành Có
     S = "jOQgenXn_N0"; kenh(v, cham_soc=[A, S], delivery=[S]); c.luot(goc, **K); k, tv = c.doc("kien-thuc/index.html"), c.doc("thu-vien.html")
     assert f'data-type="cham-soc" data-vid="{S}"' in k and tv.count(f'data-vid="{S}"') == 1 and f'data-type="delivery" data-vid="{S}"' in tv and "Tên trên YouTube" not in k + tv, c.ra  # video có sẵn trong thư viện: đúng nhóm, giữ tên soạn tay, không lặp
-    kenh(v, thu_hoach=[A]); c.luot(goc, **K); assert c.moi and "* Chuyển nhóm video" in c.ra and f'data-type="thu-hoach" data-vid="{A}"' in c.doc("kien-thuc/index.html"), c.ra
-    open(c.g + "/kenh", "w").write('{"ok":false,"loi":"quota"}'); c.luot([sp("SP01", "Măng luộc")] + goc, **K)  # nguồn video hỏng, sản phẩm mới vẫn lên
-    assert c.moi and c.co("mang-luoc.html") and "lượt sau thử lại: {'video'" in c.ra and A in c.doc("kien-thuc/index.html"), c.ra
-    v[A]["hoiVien"] = True; kenh(v, thu_hoach=[A], bo=[B, S]); c.luot([sp("SP01", "Măng luộc")] + goc, **K); tv = c.doc("thu-vien.html"); assert c.moi and c.ra.count("* Gỡ video") == 3 and A not in c.doc("kien-thuc/index.html") and B not in tv and S not in tv + c.doc("index.html") and tv.count("data-vid=") == len(cu) - 1, c.ra
+    tra_loi(**{A: "thu-hoach", B: "delivery"}); c.luot(goc, **K); assert c.moi and "* Chuyển nhóm video" in c.ra and f'data-type="thu-hoach" data-vid="{A}"' in c.doc("kien-thuc/index.html"), c.ra  # nhóm Ngài chọn đè lên danh sách phát
+    dung = trang()
+    for hong in ("kenh", "tra_loi"):  # YouTube hoặc máy chủ trang quản lý hỏng: phần video giữ nguyên, sản phẩm mới vẫn lên
+        giu = open(f"{c.g}/{hong}", encoding="utf-8").read(); open(f"{c.g}/{hong}", "w").write('{"ok":false,"loi":"quota"}'); c.luot([sp("SP01", "Măng luộc")] * (hong == "kenh") + goc, **K); open(f"{c.g}/{hong}", "w", encoding="utf-8").write(giu)
+        assert c.moi and c.co("mang-luoc.html") == (hong == "kenh") and "lượt sau thử lại: {'video'" in c.ra and all(x in trang() for x in (A, B, S)), c.ra
+    assert trang() == dung
+    v[A]["hoiVien"] = True; tra_loi(**{A: "thu-hoach", B: None}); kenh(v, thu_hoach=[A], bo=[S]); c.luot([sp("SP01", "Măng luộc")] + goc, **K); t = trang(); assert c.moi and c.ra.count("* Gỡ video") == 3 and not any(x in t for x in (A, B, S)) and c.doc("thu-vien.html").count("data-vid=") == len(cu) - 1, c.ra
+    q = json.loads(c.doc("assets/video.json")); assert list(q["vuong"]) == [A] and "hội viên" not in c.doc("assets/video.json") and "CÁCH TỦ" not in c.doc("assets/video.json"), q  # tệp công khai không nói vì sao khách chưa xem được
     c.dep()
 
 if __name__ == "__main__":

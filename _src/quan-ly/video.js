@@ -30,13 +30,14 @@
     /** Lưu câu trả lời. co: true là có, false là không, null là để hỏi lại. Không lưu được thì trả lại như cũ. */
     function gui(v, co, nhom, chu) {
       var cu = tim(S.videos, v.id) || { co: null, nhom: '' }, hoi = tim(them, v.id);
-      function dat(t) { S.videos = S.videos.filter(function (x) { return x.id !== v.id; }).concat(Object.assign({}, t, { id: v.id })); ve(); }
+      function dat(t) { S.videos = S.videos.filter(function (x) { return x.id !== v.id; }).concat(Object.assign({}, t, { id: v.id })); }
       them = them.filter(function (x) { return x !== hoi; });
-      dat({ ten: v.t, co: co, nhom: nhom, luc: Date.now() });
+      dat({ ten: v.t, co: co, nhom: nhom, luc: Date.now() }); ve();
       return q.api('video', { id: v.id, ten: v.t, co: co, nhom: nhom }).then(function (r) {
         delete chon[v.id]; dat(r.video);
+        if (r.video.co !== co || r.video.nhom !== nhom) ve(); // giống lúc bấm thì khỏi vẽ lại: Google trả lời sau vài giây, lúc đó có thể đang chọn dở ở video khác
         q.toast(chu, 'Hoàn tác', function () { if (hoi) them.unshift(hoi); gui(v, cu.co, cu.nhom, 'Đã hoàn tác.'); });
-      }).catch(function (e) { if (hoi) them.unshift(hoi); dat(cu); q.fail(e); });
+      }).catch(function (e) { if (hoi) them.unshift(hoi); dat(cu); ve(); q.fail(e); });
     }
 
     /* ---------- câu hỏi ---------- */

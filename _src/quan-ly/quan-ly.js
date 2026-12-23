@@ -2,11 +2,15 @@
 (function () {
   'use strict';
   var API = (window.SHOP_ADMIN_API || '').trim(), DEMO = window.SHOP_DEMO ? window.DEMO : null, MEDIA = window.SP_MEDIA || {};
-  var K_TOKEN = 'nthp_ql_phien', K_DRAFT = 'nthp_ql_nhap', K_CUM = 'nthp_ql_cum'; // K_CUM: cụm khách hay tìm đã gõ cho từng sản phẩm
+  var K_TOKEN = 'nthp_ql_phien', K_MAY = 'nthp_ql_may', K_DRAFT = 'nthp_ql_nhap', K_CUM = 'nthp_ql_cum'; // K_MAY: phiên cũ đã hết quyền vào, để máy chủ nhận ra máy quen. K_CUM: cụm khách hay tìm đã gõ cho từng sản phẩm
   var TT = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'], DON_VI = ['cây', 'kg', 'bao', 'gói', 'hũ', 'cái'], NHAN = ['Mới', 'Bán chạy', 'Giảm giá'];
   var app = document.getElementById('app'), toastEl = document.getElementById('toast');
   var S = { products: [], orders: [], filter: 'all', q: '', ofilter: '', ready: false };
   var E = null, bang = null, co = {}; // E: sản phẩm đang soạn; bang: bảng Chuẩn SEO của nó; co: cỡ thật của từng ảnh
+  if (!DEMO && window.top !== window.self) { // trang khác nhúng trang này vào khung để phủ lớp giả lên, lừa chủ web bấm
+    app.innerHTML = '<div class="empty"><h2>Mở trang quản lý ở cửa sổ riêng</h2><a class="btn" href="quan-ly.html" target="_blank" rel="noopener">Mở trang quản lý</a></div>';
+    return;
+  }
 
   /* ---------- tiện ích ---------- */
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -82,7 +86,7 @@
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }, function () { throw new Error('Không kết nối được. Kiểm tra mạng rồi thử lại.'); })
       .then(function (r) {
-        if (r.auth) { localStorage.removeItem(K_TOKEN); S.ready = false; viewLogin(); }
+        if (r.auth) roiTrang();
         if (!r.ok) throw new Error(r.error || 'Có lỗi, vui lòng thử lại.');
         return r;
       });
@@ -135,25 +139,34 @@
   }
 
   /* ---------- đăng nhập ---------- */
+  function roiTrang() {
+    if (get(K_TOKEN)) set(K_MAY, get(K_TOKEN));
+    localStorage.removeItem(K_TOKEN); S.ready = false; viewLogin();
+  }
   function viewLogin() {
-    document.getElementById('ql-nav').hidden = true;
+    document.getElementById('ql-nav').hidden = document.getElementById('ql-out').hidden = true;
     app.innerHTML = '<form class="login"><h1>Vào trang quản lý</h1><p>Mã đăng nhập sẽ được gửi vào Telegram và email nhận đơn hàng của nông trại. Không cần nhớ mật khẩu.</p>' +
       '<button class="btn" type="submit">Gửi mã cho tôi</button><span class="err" role="alert"></span></form>';
-    var f = $('.login'), sent = false;
+    var f = $('.login'), sent = false, so = 6, may = get(K_MAY) || '';
+    var yc = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); // mã gửi về chỉ dùng được ở đúng trang này
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var b = $('.btn', f), er = $('.err', f), t = b.textContent, code = sent ? $('.code', f).value.replace(/\D/g, '') : '';
+      if (b.disabled) return;
       er.textContent = '';
-      if (sent && code.length !== 6) { er.textContent = 'Mã có 6 chữ số.'; return; }
+      if (sent && code.length !== so) { er.textContent = 'Mã có ' + so + ' chữ số.'; return; }
       b.disabled = true; b.textContent = sent ? 'Đang vào…' : 'Đang gửi mã…';
-      (sent ? api('dangNhap', { code: code }) : api('xinMa')).then(function (r) {
+      api(sent ? 'dangNhap' : 'xinMa', { yc: yc, may: may, code: code }).then(function (r) {
         if (sent) { set(K_TOKEN, r.token); start(); return; }
-        sent = true;
-        f.innerHTML = '<h1>Nhập mã 6 số</h1><p>Mã đã gửi qua ' + esc(r.via.join(' và ')) + ', dùng được trong 10 phút.</p>' +
-          '<label class="f">Mã đăng nhập<input class="in code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>' +
+        sent = true; so = r.so || 6;
+        f.innerHTML = '<h1>Nhập mã ' + so + ' số</h1><p>Mã đã gửi qua ' + esc(r.via.join(' và ')) + ', dùng được trong 10 phút.</p>' +
+          '<label class="f">Mã đăng nhập<input class="in code" inputmode="numeric" autocomplete="one-time-code"></label>' +
           '<button class="btn" type="submit">Vào quản lý</button><span class="err" role="alert"></span><p><button type="button" class="linkbtn">Gửi lại mã</button></p>';
         $('.code', f).focus();
-        $('.code', f).addEventListener('input', function () { if (this.value.length === 6) f.requestSubmit(); });
+        $('.code', f).addEventListener('input', function () { // dán cả tin nhắn cũng nhận ra mã
+          var m = this.value.match(new RegExp('(?:\\d ?){' + so + '}'));
+          if (m) { this.value = m[0].replace(/\D/g, ''); f.requestSubmit(); }
+        });
         $('.linkbtn', f).onclick = viewLogin;
       }).catch(function (x) { er.textContent = x.message; b.disabled = false; b.textContent = t; });
     });
@@ -555,6 +568,7 @@
     closeMenu();
     var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h), vd = !!S.videos && h === 'video';
     var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; nav.children[2].hidden = !S.videos; // máy chủ bản cũ chưa có phần bài viết, phần video
+    document.getElementById('ql-out').hidden = !!DEMO;
     [!od && !bv && !vd, bv, vd, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
     if (h === 'moi') viewEdit(null);
     else if (h.indexOf('sua=') === 0) viewEdit(decodeURIComponent(h.slice(4)));
@@ -575,6 +589,10 @@
     });
   }
   window.addEventListener('hashchange', route);
+  document.getElementById('ql-out').onclick = function (e) {
+    var b = e.target.closest('button'), khac = !!b && b.dataset.a === 'khac';
+    if (b) api('dangXuat', { mayKhac: khac }).then(function () { if (khac) toast('Đã đăng xuất các máy khác. Máy này vẫn dùng tiếp.'); else roiTrang(); }).catch(fail);
+  };
   if (DEMO) {
     document.getElementById('ql-demo').hidden = false;
     document.getElementById('ql-reset').onclick = function () { DEMO.reset(); localStorage.removeItem(K_DRAFT); location.hash = 'san-pham'; start(); };
