@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Nhóm chủ đề của video trên web và danh sách phát tương ứng trên kênh YouTube.
 
-Video mới đăng: máy tự nhận ra có hợp với web không, thuộc nhóm nào, từ tên video (nguon/chu_de.py). Không hợp hoặc không chắc thì không lên web.
-Ngài cho video vào danh sách phát nào dưới đây thì web theo đúng nhóm đó, máy không đoán nữa. Nằm trong nhiều danh sách thì hiện ở mọi nhóm đó.
-Video cho vào danh sách KHONG_LEN_WEB thì không bao giờ hiện. Các danh sách phát khác trên kênh không ảnh hưởng gì tới web.
+Video mới đăng: máy đọc tên (nguon/chu_de.py), thấy hợp thì trang quản lý hỏi Ngài, Ngài bấm "Có" mới lên web (nguon/video.py).
+Ngài cho video vào danh sách phát nào dưới đây thì câu hỏi chọn sẵn đúng nhóm đó, máy không đoán nữa. Nằm trong nhiều danh sách thì hiện ở mọi nhóm đó.
+Video cho vào danh sách KHONG_LEN_WEB thì không hỏi, đang có trên web thì gỡ. Các danh sách phát khác trên kênh không ảnh hưởng gì tới web.
 Web nhận danh sách phát theo mã (PL...), nên đổi tên danh sách trên YouTube cũng không sao."""
 
 KENH = "UC8WLS9vGTtBq3DSKpabc6RA"   # Nông Trại Hạnh Phúc
