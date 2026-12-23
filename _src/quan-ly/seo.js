@@ -99,11 +99,12 @@
     'bửa ăn': 'bữa ăn', 'bửa cơm': 'bữa cơm', 'ngả ba': 'ngã ba', 'ngả tư': 'ngã tư', 'đổ ngả': 'đổ ngã', 'lần nửa': 'lần nữa', 'gì nửa': 'gì nữa' };
   'càng|lưỡng|sư|năng|nghệ'.split('|').forEach(function (x) { SAI_CUM['kỷ ' + x] = 'kỹ ' + x; });
   'rửa|chọn|lựa|xem|đọc|ngâm|luộc|nấu|rất|thật|quá|tạp'.split('|').forEach(function (x) { SAI_CUM[x + ' kỷ'] = x + ' kỹ'; });
-  var SAI_CHU = { 'nhửng': 'những', 'dể': 'dễ', 'hảy': 'hãy', 'củng': 'cũng', 'đả': 'đã', 'dòn': 'giòn', 'đễ': 'để', 'rỏ': 'rõ', 'vửng': 'vững', 'bõ': 'bỏ', 'sẻ': 'sẽ', 'rể': 'rễ', 'vẩn': 'vẫn', 'gảy': 'gãy', 'phũ': 'phủ', 'nhõ': 'nhỏ', 'ẫm': 'ẩm', 'trưỡng': 'trưởng' };
+  var SAI_CHU = { 'nhửng': 'những', 'dể': 'dễ', 'hảy': 'hãy', 'củng': 'cũng', 'đả': 'đã', 'dòn': 'giòn', 'đễ': 'để', 'rỏ': 'rõ', 'vửng': 'vững', 'bõ': 'bỏ', 'sẻ': 'sẽ', 'rể': 'rễ', 'vẩn': 'vẫn', 'gảy': 'gãy', 'phũ': 'phủ', 'nhõ': 'nhỏ', 'ẫm': 'ẩm', 'trưỡng': 'trưởng', 'kỷ': 'kỹ' };
   // Trừ khi đứng cạnh các chữ này: củng cố, đả kích, đon đả, rỏ giọt, chia sẻ, chàng rể, vẩn đục… đều viết đúng
   var TRU = { 'củng': /^(cố|điểm|lủng)$/, 'đả': /^(kích|đảo|phá|động|thông|thương|ẩu|đon|đay|khảo|loạn)$/, 'rỏ': /^(giọt|xuống|dãi)$/, 'dể': /^(khinh|khi|duôi|ngươi)$/, 'đễ': /^hiếu$/, 'bõ': /^(công|ghét|già|bẽn|bèn|đỡ|chả|chẳng|cho|bực|vú)$/,
     'sẻ': /^(chia|san|chim|se|suôn|son|cánh|bắn|sớt|nửa)$/, 'rể': /^(con|chú|dâu|anh|em|cháu|chàng|chồng|phụ|phù|làm|ở|gửi|kén|đông|nhà)$/, 'vẩn': /^(vơ|vớ|đục|lẩn|vẩn|xẩn)$/, 'gảy': /^(đàn|móng|khảy|bàn)$/,
-    'phũ': /^(phàng|tay|miệng)$/, 'nhõ': /^(có|còn)$/, 'vửng': /^xửng$/ };
+    'phũ': /^(phàng|tay|miệng)$/, 'nhõ': /^(có|còn)$/, 'vửng': /^xửng$/,
+    'kỷ': /^(niệm|luật|nguyên|lục|cương|yếu|vật|thế|thập|thiên|niên|tự|ích|vị|tri|trường|tràng|đệ|băng|cổ|trung|tân|bàn|tỵ|tị|mão|mẹo|sửu|hợi|dậu|mùi|jura)$/ };
   // Âm tiết chỉ có nghĩa khi mang dấu hỏi, hoặc chỉ khi mang dấu ngã (đối chiếu hai từ điển). Gõ lẫn sang dấu kia thì chắc chắn sai: "khoãng", "chử".
   var CHI_HOI = tap('ai am ang anh ao ăng ân âng âu ây ban bang banh bau bay băn bân bâu bem bên bênh biên biêu bim boi bon bôi bôn bơi bu bua bun bung buôi bưng bươi bưu ca cam can cang canh cao cau cay căn câu cây cham chang ' +
     'chanh chau chay chăng cheng cheo chi chiêu choang choi chon chông chơ chơm chu chua chuân chuênh chung chuyên chưi chươi co con côn công cua cum cưa cưi cưng danh dăn dăng deo do dom dôm dơm dưng đam đan ' +
@@ -182,6 +183,7 @@
     function quet(r, dung, ly) { var k; while ((k = r.exec(che))) them(k.index, k.index + k[0].length, [dung(k)], ly); }
     quet(new RegExp('(\\d[\\d.,]*)(' + DON_VI_CHU + ')(?![\\p{L}\\p{M}])', 'giu'), function (k) { return k[1] + ' ' + k[2]; }, 'dính chữ');
     quet(/[\p{L}\p{M}\d)]+[ \u00a0]+[,;:!?.](?=[\s]|$)/gu, function (k) { return k[0].replace(/[ \u00a0]+/, ''); }, 'thừa dấu cách');
+    quet(/[\p{L}\p{M}\d)]+[ \u00a0]+[,;:!?](?=\p{L})/gu, function (k) { return k[0].replace(/[ \u00a0]+/, '') + ' '; }, 'sai dấu cách');
     quet(/\p{L}*\p{Ll}[,;!?](?=\p{L})|\p{L}{2,}\p{Ll}[.:](?=\p{Lu})/gu, function (k) { return k[0] + ' '; }, 'thiếu dấu cách');
     quet(/[!?]{2,}/g, function (k) { return k[0].indexOf('?') >= 0 ? '?' : '!'; }, 'thừa dấu câu');
     return ra.sort(theoCho);
@@ -227,6 +229,15 @@
     while (ra.length > 2 && CHU_NOI[khoa(ra[ra.length - 1])]) ra.pop();
     var s = ra.join(' '); if (s === s.toUpperCase()) s = haHoa(s);
     return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+  /** Các cụm ngắn dần để tìm trong bài mà gắn link tới trang tên như vậy: 'cây giống tre Tứ Quý', 'cây giống tre', 'cây giống'. Không cắt đôi tên riêng. */
+  function cacCum(ten, bai) {
+    var a = doanCum(ten, bai).split(' '), du = ' ' + a.join(' ') + ' ', it = bai ? Math.max(3, Math.ceil(a.length * .6)) : 2, ra = [];
+    for (; a.length >= it; a.pop()) {
+      var c = a.join(' '), het = c.length + 1;
+      if (!CHU_NOI[khoa(a[a.length - 1])] && !TEN_RIENG.some(function (r) { var i = du.indexOf(' ' + r + ' '); return i >= 0 && i + 1 < het && i + 1 + r.length > het; })) ra.push(c);
+    }
+    return ra;
   }
 
   var TEN_RIENG = ('Tứ Quý|Bát Độ|Điền Trúc|Lục Trúc|Mạnh Tông|Nông Trại Hạnh Phúc|Việt Nam|Tây Nguyên|Đồng Nai|Bà Rịa|Vũng Tàu|Bình Phước|Lâm Đồng|Đắk Lắk|Gia Lai|Long An|Tây Ninh|Hà Nội|Sài Gòn|Hồ Chí Minh|TP.HCM|Đà Nẵng|Cần Thơ|Hồ Tràm|' +
@@ -340,7 +351,7 @@
       { sua: g.ly.length ? 'Khách đọc lướt rất nhanh, tên càng gọn càng dễ bấm vào.' : 'Mỗi chữ chỉ cần xuất hiện một lần. Google coi lặp từ trong tiêu đề là nhồi từ khóa.', nut: g.ly.length && g.ten ? [doi('Đổi thành ' + ngoac(g.ten), k.o, g.ten)] : [], o: k.o }));
 
     var kk = cacTu(ten).join(' '), trung = khac.filter(function (x) { return cacTu(x.ten).join(' ') === kk; })[0];
-    m.push(muc('ten-rieng', k.goi + ' không trùng ' + k.mon + ' khác', 'google', NGUON.tieuDe, trung ? 'Đang trùng tên với ' + k.mon + ' ' + (trung.id || '') + '.' : '',
+    m.push(muc('ten-rieng', k.goi + ' không trùng ' + k.mon + ' khác', 'google', NGUON.tieuDe, trung ? 'Đang trùng tên với ' + k.mon + ' ' + (trung.id || 'khác') + '.' : '',
       { sua: 'Google cần mỗi trang một tên riêng. Thêm quy cách, cỡ hoặc loại để phân biệt.', o: k.o }));
     return m;
   }
@@ -481,5 +492,5 @@
   }
   function tong(m, cum) { return { muc: m, dat: m.filter(function (x) { return x.dat; }).length, tong: m.length, cum: cum }; }
 
-  return { nfc: nfc, khongDau: khongDau, dungLuat: dungLuat, chinhTa: chinhTa, suaChinhTa: suaChinhTa, khoa: khoa, NGUON: NGUON, goiY: goiY, beRong: beRong, catTieuDe: catTieuDe, coCum: coCum, doanCum: doanCum, haHoa: haHoa, vietHoa: vietHoa, nhoiTu: nhoiTu, noiQua: noiQua, khongCoDau: khongCoDau, giong: giong, boHashtag: boHashtag, sanPham: sanPham, baiViet: baiViet, docBai: docBai, diaChi: diaChi, haDoan: haDoan, catChu: catChu, conTrong: conTrong };
+  return { nfc: nfc, khongDau: khongDau, dungLuat: dungLuat, chinhTa: chinhTa, suaChinhTa: suaChinhTa, khoa: khoa, NGUON: NGUON, goiY: goiY, beRong: beRong, catTieuDe: catTieuDe, coCum: coCum, doanCum: doanCum, cacCum: cacCum, haHoa: haHoa, vietHoa: vietHoa, nhoiTu: nhoiTu, noiQua: noiQua, khongCoDau: khongCoDau, giong: giong, boHashtag: boHashtag, sanPham: sanPham, baiViet: baiViet, docBai: docBai, diaChi: diaChi, haDoan: haDoan, catChu: catChu, conTrong: conTrong };
 });

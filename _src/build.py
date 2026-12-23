@@ -904,8 +904,8 @@ def khung_san_pham(ten, p, s):
 def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for p in SNAPSHOT if TRANG.get(p["id"]) == u for i in sp_anh_trang(p))
 
-TEP_QL = ("quan-ly.js", "quan-ly.css", "seo.js", "seo-bang.js")  # nằm trong _src/quan-ly
-TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js") + TEP_QL
+TEP_QL = ("quan-ly.js", "quan-ly.css", "seo.js", "seo-bang.js", "soan.js", "bai-viet.js")  # nằm trong _src/quan-ly
+TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "seo-chung.js") + TEP_QL
 
 def build_misc():
     for f in TEP + ("vn-dia-chi.json",):
@@ -919,6 +919,8 @@ def build_misc():
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     shutil.copytree(os.path.join(here, "fonts"), OUT + "/assets/fonts")
     open(OUT + "/assets/sp-trang.json", "w").write(nhung(TRANG) + "\n")
+    # các bài đang có trên web, để trang quản lý biết bài nào đã lên và không đặt trùng tiêu đề, địa chỉ
+    open(OUT + "/assets/bai-viet.json", "w").write("[" + ",\n".join(nhung({"diaChi": a["slug"], "tieuDe": a["title"], "tomTat": a["summary"], "nhom": a["cat"], "anh": a["videos"][0]}) for a in ARTICLES) + "]\n")
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
