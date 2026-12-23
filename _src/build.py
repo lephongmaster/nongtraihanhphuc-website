@@ -799,10 +799,12 @@ def sitemap_imgs(u):
     imgs = [v[0] for v in SP_ANH_CHINH.values()] + [b[1] for blocks in SP_CHI_TIET.values() for b in blocks if b[0] == "img"]
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for i in imgs)
 
+TEP_QL = ("quan-ly.js", "quan-ly.css", "seo.js", "seo-bang.js")  # nằm trong _src/quan-ly
+TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js") + TEP_QL
+
 def build_misc():
-    for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json", "demo.js", "quan-ly.js", "quan-ly.css"):
-        sub = "quan-ly" if f.startswith("quan-ly") else ""
-        shutil.copy(os.path.join(os.path.dirname(__file__), sub, f), OUT + "/assets/" + f)
+    for f in TEP + ("vn-dia-chi.json",):
+        shutil.copy(os.path.join(os.path.dirname(__file__), "quan-ly" if f in TEP_QL else "", f), OUT + "/assets/" + f)
     here = os.path.dirname(os.path.abspath(__file__))
     rd = lambda *a: open(os.path.join(here, *a), encoding="utf-8").read()
     open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else rd("mam.css") if MAM else ""))
@@ -844,9 +846,9 @@ def cache_bust():
     """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""
     import hashlib
     ver = {}
-    for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "quan-ly.js", "quan-ly.css"):
+    for f in ("style.css",) + TEP:
         ver[f] = hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
-    pat = re.compile(r'(assets/(style\.css|app\.js|shop\.js|shop-config\.js|addr\.js|demo\.js|quan-ly\.js|quan-ly\.css))"')
+    pat = re.compile(r'(assets/(' + "|".join(map(re.escape, ver)) + r'))"')
     for root, _, files in os.walk(OUT):
         for fn in files:
             if fn.endswith(".html"):

@@ -25,4 +25,5 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 
 - Ngày cập nhật (sitemap `lastmod`, "Cập nhật" trong bài viết) **tự động theo từng trang**: `_src/ngay.py` so nội dung với `_src/ngay-cap-nhat.json`, chỉ trang có chữ, link hay dữ liệu đổi mới có ngày mới. Dựng thử nhiều lần thì trả lại tệp này (`git checkout _src/ngay-cap-nhat.json`) rồi dựng lần cuối.
 - `san-pham.html` là trang riêng của sản phẩm chính (`SP_TRANG`, `SP_SEO` trong `content.py`). Sản phẩm khác mở ở `sp.html?id=<mã>`, tiêu đề và dữ liệu cho Google do `shop.js` ghi.
+- Bảng "Chuẩn SEO" trong khung đăng sản phẩm: luật chấm ở `_src/quan-ly/seo.js`, phần vẽ ở `seo-bang.js`, chạy ngay trong trình duyệt, không gửi gì ra ngoài. Mỗi mục phải có căn cứ (link tới tài liệu Google hoặc Luật Quảng cáo), con số nào Google không công bố thì ghi là ước lượng. Thêm luật thì chạy `node _src/thu/thu-seo.js`: 15 bài đang có trên web không được bị báo nhầm chỗ nào.
 - Trước khi gộp: `python3 _src/thu/so-seo.py` phải in `SEO OK`. Các bài kiểm tra khác ở `_src/thu/README.md`.

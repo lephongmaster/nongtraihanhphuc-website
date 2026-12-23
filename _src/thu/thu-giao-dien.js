@@ -1,6 +1,6 @@
 // Thử giao diện bằng trình duyệt thật (Playwright + Chromium): bản xem thử trên máy tính, điện thoại,
 // và tên miền thật với Google giả lập. Không gọi Google thật, không gửi đơn thật.
-// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "khach OK", "seo OK", "chu OK")
+// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "khach OK", "seo OK", "chu OK")
 const {chromium}=require('playwright'),A=require('assert'),fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const D=path.resolve(__dirname,'../..')+'/',O=path.join(os.tmpdir(),'thu-giao-dien')+'/';fs.mkdirSync(O,{recursive:true});
 const LOAI={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
@@ -33,7 +33,8 @@ async function demo(b,n,vp){
  A(/cao hơn/.test(await g.textContent('[data-e=old]')));await g.fill('[name=old]','150000');
  // rời trang giữa chừng, bản nháp còn
  await g.goto(U+'quan-ly.html');await g.waitForSelector('.note');await g.click('.note a');await g.waitForSelector('form.ed');A.equal(await g.inputValue('[name=name]'),'Măng khô thử nghiệm');
- await shot('5soan',true);await g.click('[data-save="1"]');await g.waitForSelector('.row');await g.waitForTimeout(300);await shot('6xong');
+ await shot('5soan',true);await g.click('[data-save="1"]');A(/bấm “Đăng lên web” lần nữa/.test(await g.textContent('.seo .note')),'chưa nhắc còn mục SEO');
+ await g.click('[data-save="1"]');await g.waitForSelector('.row');await g.waitForTimeout(300);await shot('6xong');
  A(/Măng khô thử/.test(await g.textContent('.row')));
  // ẩn, hoàn tác
  await g.click('.row .sw input');await g.click('#toast button:text("Hoàn tác")');await g.waitForTimeout(300);A(await g.isChecked('.row .sw input'));
@@ -76,11 +77,45 @@ async function prod(b){ // tên miền thật + máy chủ giả lập
  useNew=true;await g.goto(U+'quan-ly.html');await g.click('.login .btn');await g.waitForSelector('.code');await g.screenshot({path:O+'pc-login.jpg',type:'jpeg'});
  await g.fill('.code',m.sent.at(-1).match(/\d{6}/)[0]);await g.waitForSelector('.row');
  await g.click('a[href="#moi"]');await g.setInputFiles('.add-im input',D+'assets/img/spare_n6_cooked.webp');await g.waitForFunction(()=>document.querySelectorAll('.im:not(.up)').length===1);
- await g.fill('[name=name]','Măng luộc');await g.fill('[name=basePrice]','45000');await g.click('[data-save="1"]');await g.waitForFunction(()=>document.querySelectorAll('.row').length===2);
+ await g.fill('[name=name]','Măng luộc');await g.fill('[name=basePrice]','45000');await g.click('[data-save="1"]');await g.waitForSelector('.seo .note:visible');await g.click('[data-save="1"]');await g.waitForFunction(()=>document.querySelectorAll('.row').length===2);
  A.equal(m.files.length,1);A.equal(m.old.get().products.length,2);
  delete m.cache.sp;await g.goto(U+'dat-hang.html');await g.waitForFunction(()=>document.querySelectorAll('.pcard').length===2&&!document.querySelector('.sk'));
  broke=true;calls=[];await g.reload();await g.waitForTimeout(500);A.deepEqual(calls,['moi','cu'],'dự phòng');
  console.log('prod OK');await c.close();
+}
+async function bang(b){ // bảng Chuẩn SEO: chấm ngay khi gõ, nút sửa sửa đúng ô, hoàn tác được, không gọi ra ngoài
+ const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),la=[];await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U0)||/^data:/.test(u))return r.continue();la.push(u);r.abort()});
+ const g=await c.newPage();g.on('pageerror',e=>errs.push('bang: '+e.message));
+ const o=n=>g.inputValue('[name='+n+']'),loi=()=>g.$$eval('.seo-l>li>b',a=>a.map(x=>x.textContent)),nut=t=>g.locator('.seo button',{hasText:t}).first().click(),noi=async()=>g.textContent('#toast span'),cho=()=>g.waitForTimeout(350);
+ await g.goto(U0+'quan-ly.html#moi');await g.waitForSelector('form.ed');A(await g.isHidden('.seo-nut'));A.equal((await loi()).length,0,'chưa gõ gì thì chưa chê');
+ const mo='- Xuât xứ: trồng tại vườn\n- Túi 500g, luộc 15phút rồi xào\n- Bảo quản nơi khô ráo, ngon nhất miền Nam\n#mangkho #nongsan';
+ await g.fill('[name=name]','MĂNG TỨ QUÝ PHƠI KHÔ');await g.click('.pick[data-v="Măng"]');await g.fill('[name=desc]',mo);await cho();
+ A.equal(await g.textContent('.gg-t'),'MĂNG TỨ QUÝ PHƠI KHÔ – Nông Trại Hạnh Phúc');A.equal(await g.getAttribute('[name=cum]','placeholder'),'măng Tứ Quý');const dau=(await loi()).length;A(dau>=7,'mới báo '+dau);
+ await nut('Đổi thành “Măng Tứ Quý phơi khô”');A.equal(await o('name'),'Măng Tứ Quý phơi khô');A.equal(await g.textContent('#pv h3'),'Măng Tứ Quý phơi khô');await g.click('#toast button');A.equal(await o('name'),'MĂNG TỨ QUÝ PHƠI KHÔ','hoàn tác');await nut('Đổi thành');
+ await nut('Sửa hết 2 chỗ');A(/Xuất xứ.*15 phút/s.test(await o('desc')));await nut('Bỏ hết hashtag');A(!/#/.test(await o('desc')));
+ // chữ đỏ đưa tới đúng chỗ; bỏ qua thì hết báo, hoàn tác thì báo lại
+ await nut('ngon nhất');A.equal(await g.evaluate(()=>{const t=document.activeElement;return t.value.slice(t.selectionStart,t.selectionEnd)}),'ngon nhất');
+ const phap=async()=>(await loi()).some(x=>/Luật Quảng cáo/.test(x));A(await phap());await g.locator('.seo-c li',{hasText:'ngon nhất'}).getByText('Bỏ qua').click();A(!await phap());await g.click('#toast button');A(await phap(),'hoàn tác bỏ qua');
+ // mô tả dài hơn màn hình: vẫn phải cuộn tới đúng dòng có chữ sai
+ const giu=await o('desc'),ngan=giu.split('\n')[0];await g.fill('[name=desc]',ngan+'\n'+'Dòng bình thường.\n'.repeat(60)+'Xuât xứ rõ ràng.\n'+'Dòng bình thường.\n'.repeat(60));await cho();await nut('Xuât xứ');await g.waitForTimeout(900);
+ const cao=await g.evaluate(()=>{const t=document.activeElement,v=t.value,s=t.selectionStart;t.value=v.slice(0,s);const h=t.offsetHeight;t.value=v;return[t.getBoundingClientRect().top+h,innerHeight,v.slice(s,s+7)]});A.equal(cao[2],'Xuât xứ');A(cao[0]>90&&cao[0]<cao[1]-90,'chữ sai nằm ngoài màn hình '+cao);await g.fill('[name=desc]',giu);await cho();
+ // mẫu câu: đưa tới chỗ cần điền, chưa điền thì không cho đăng
+ await nut('Thêm mẫu câu để điền');A.equal(await g.evaluate(()=>{const t=document.activeElement;return t.value.slice(t.selectionStart,t.selectionEnd)}),'[làm từ gì, có gì đáng mua]');
+ await g.setInputFiles('.add-im input',D+'assets/img/spare_n6_cooked.webp');await g.waitForFunction(()=>document.querySelectorAll('.im:not(.up)').length===1);await g.fill('[name=basePrice]','175000');
+ await g.click('[data-save="1"]');A(/làm từ gì/.test(await g.textContent('[data-e=desc]')));
+ // viết lại cho đủ thì 100%, bấm đăng một lần là xong
+ await g.fill('[name=name]','Măng khô Tứ Quý phơi nắng, túi 500g');await g.fill('[name=desc]','Măng khô làm từ búp măng tre Tứ Quý non của nông trại, phơi nắng tự nhiên, đóng túi 500g, giao toàn quốc.\n- Xuất xứ: trồng tại vườn\n- Cách dùng: ngâm nước rồi luộc nhiều lần, mở nắp, thay nước\n- Bảo quản: nơi khô ráo, dùng trong 12 tháng');
+ await g.click('[name=cum]');await g.keyboard.type('măng khô tứ quý');await g.keyboard.press('Enter');A(await g.isVisible('form.ed'),'Enter ở ô cụm từ không được đăng bài');A.deepEqual(await loi(),[]);A.equal(await g.textContent('.seo-h b'),'100%');A(/175\.000/.test(await g.textContent('.gg-g')));
+ await g.screenshot({path:O+'dt-seo100.jpg',type:'jpeg',fullPage:true});
+ // bề ngang tiêu đề tính sẵn phải khớp với phông Arial thật
+ const lech=await g.evaluate(ds=>{const x=document.createElement('canvas').getContext('2d');x.font='20px Arial';return ds.map(t=>Math.abs(SEO.beRong(t)/x.measureText(t).width-1))},['Cách chọn măng làm cây tre mẹ cho măng bội thu','CÂY GIỐNG TRE TỨ QUÝ (ĐÃ ƯƠM 45 NGÀY)','Phân bò ủ hoai, bao 25kg – Nông Trại Hạnh Phúc']);A(Math.max(...lech)<.03,'bề ngang chữ lệch '+lech);
+ await g.click('[data-save="1"]');await g.waitForSelector('.row');A(/phơi nắng, túi 500g/.test(await g.textContent('.row')));
+ // mở lại: cụm từ đã gõ còn nguyên; sửa món cũ thì không nhắc
+ await g.click('.row .row-t');await g.waitForSelector('form.ed');A.equal(await o('cum'),'măng khô tứ quý');await g.fill('[name=name]','Măng khô');await g.click('[data-save="1"]');await g.waitForSelector('.row');
+ // sản phẩm chính có trang soạn riêng: không vẽ kết quả Google sai với trang thật
+ await g.goto(U0+'quan-ly.html#sua=TQ01');await g.waitForSelector('form.ed');A(await g.isHidden('.gg'));A(/viết riêng cho Google/.test(await g.textContent('.seo-x')));
+ for(const x of['MAU1','TQ01']){await g.goto(U0+'quan-ly.html#sua='+x);await cho();const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],'tràn ngang '+w)}
+ A.deepEqual(la.filter(u=>!/ytimg/.test(u)),[],'bảng chấm không được gửi gì ra ngoài');console.log('bang OK');await c.close();
 }
 async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
  const c=await b.newContext({viewport:{width:1366,height:800}}),svg=(w,h)=>({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
@@ -159,5 +194,5 @@ async function chu(b){ // khoảng số ("6–8 tháng") nằm trong thẻ .nb �
  A(n>200);console.log('chu OK');await c.close();
 }
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();
- const r=await Promise.allSettled([demo(b,'pc',{width:1360,height:860}),demo(b,'dt',{width:390,height:844}),prod(b),khach(b),seo(b),chu(b)]);
+ const r=await Promise.allSettled([demo(b,'pc',{width:1360,height:860}),demo(b,'dt',{width:390,height:844}),prod(b),bang(b),khach(b),seo(b),chu(b)]);
  r.forEach(x=>x.reason&&console.log(x.reason.stack.slice(0,900)));console.log('Lỗi trên trang:',[...new Set(errs)]);await b.close();srv.close();process.exitCode=errs.length||r.some(x=>x.reason)?1:0})();

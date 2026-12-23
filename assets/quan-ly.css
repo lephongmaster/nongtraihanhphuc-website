@@ -117,6 +117,34 @@ details.adv{background:none;margin:0;border-radius:0}
 details.adv summary{padding:.6rem 0}
 .adv p{padding:0}
 
+/* bảng Chuẩn SEO */
+.seo{scroll-margin-top:80px}
+.seo-h{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.seo-h h2{margin:0}.seo-h p{margin:.15rem 0 0;color:var(--muted)}
+.seo-v{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(var(--g600) calc(var(--p)*1%),var(--sand) 0)}
+.seo-v b{display:grid;place-items:center;width:78%;height:78%;border-radius:50%;background:#fff;color:var(--g900);font-size:1rem;letter-spacing:-.02em}
+.gg{font-family:Arial,sans-serif;line-height:1.4;border:1.5px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin-bottom:1.1rem;overflow-wrap:anywhere}
+.gg p{margin:0}
+.gg-n{display:flex;align-items:center;gap:.7rem;font-size:14px;line-height:1.3;color:#202124}
+.gg-n img{width:26px;height:26px;border-radius:50%}.gg-n small{display:block;font-size:12px;color:#4d5156}
+.gg .gg-t{font-size:20px;line-height:1.3;color:#1a0dab;margin:.5rem 0 .25rem}
+.gg-m,.gg-g{font-size:14px;color:#4d5156}.gg .gg-g{margin-top:.3rem}
+.seo-l,.seo-c,.seo-d{list-style:none;margin:0;padding:0}
+.seo-l>li{border-top:1.5px solid var(--line);padding:1rem 0}
+.seo-l p{margin:.2rem 0 0;color:var(--muted)}
+.seo-g{white-space:nowrap;font-size:.9rem}.seo-g a{color:inherit}
+.seo-n,.seo-c li{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.7rem}
+.seo .plus{margin:0;padding-block:.55em;text-align:left}
+.seo .linkbtn{padding:0}
+.seo-c li{gap:.3rem 1rem;margin-top:.5rem}
+.seo-c .linkbtn{font-weight:500;color:var(--muted);text-align:left}
+.seo-c .sai{color:#b02a1e;font-weight:600;min-width:5em}
+.seo details.adv{border-top:1.5px solid var(--line)}
+.seo-d{color:var(--muted);padding-bottom:.8rem}.seo-d li{padding:.2rem 0 .2rem 1.7em;position:relative}
+.seo-d li::before{content:"";position:absolute;left:.3em;top:.62em;width:.75em;height:.35em;border:solid var(--g600);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.seo-nut{display:flex;align-items:center;gap:.6rem;flex:none;border:0;background:none;font:inherit;font-size:.92rem;line-height:1.3;font-weight:600;color:var(--g800);text-align:left;cursor:pointer;padding:0 .6rem 0 0;border-radius:999px}
+.seo-nut .seo-v{width:52px;height:52px}.seo-nut b{font-size:.82rem}.seo-nut .cart-n{display:none}
+
 /* đơn hàng */
 .od{background:#fff;border-radius:22px;padding:1.2rem 1.3rem;display:grid;gap:.7rem}
 .od-top{display:flex;justify-content:space-between;gap:1rem;align-items:start}
@@ -152,9 +180,12 @@ details.adv summary{padding:.6rem 0}
  .row .side{display:flex;flex-direction:column;align-items:center;gap:0}
  .box{padding:1.1rem;border-radius:20px}
  .two{grid-template-columns:1fr}
- .bar{border-radius:22px;bottom:8px}
- .bar .state{display:none}
- .bar .btn{padding-inline:.6em}
+ .bar{border-radius:22px;bottom:8px;gap:.4rem}
+ .bar .state,.seo-nut>span:last-child:not(.seo-v){display:none}
+ .seo-nut{padding:0;position:relative}.seo-nut .seo-v{width:48px;height:48px}
+ .seo-nut b{font-size:0;align-content:center}.seo-nut b::after{content:"SEO";font-size:.8rem}
+ .seo-nut .cart-n{display:grid;position:absolute;right:-5px;top:-5px;font-style:normal}
+ .bar .btn{flex:1 1 auto;padding-inline:.3em;font-size:.95rem;white-space:nowrap}
  .od-act .btn{flex:1 1 auto;padding-inline:.8em;white-space:nowrap}.od-act select{width:100%}
 }
 @media (min-width:641px){.row .side{display:contents}}

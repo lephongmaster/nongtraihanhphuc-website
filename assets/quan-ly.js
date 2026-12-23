@@ -2,11 +2,11 @@
 (function () {
   'use strict';
   var API = (window.SHOP_ADMIN_API || '').trim(), DEMO = window.SHOP_DEMO ? window.DEMO : null, MEDIA = window.SP_MEDIA || {};
-  var K_TOKEN = 'nthp_ql_phien', K_DRAFT = 'nthp_ql_nhap';
+  var K_TOKEN = 'nthp_ql_phien', K_DRAFT = 'nthp_ql_nhap', K_CUM = 'nthp_ql_cum'; // K_CUM: cụm khách hay tìm đã gõ cho từng sản phẩm
   var TT = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'], DON_VI = ['cây', 'kg', 'bao', 'gói', 'hũ', 'cái'], NHAN = ['Mới', 'Bán chạy', 'Giảm giá'];
   var app = document.getElementById('app'), toastEl = document.getElementById('toast');
   var S = { products: [], orders: [], filter: 'all', q: '', ofilter: '', ready: false };
-  var E = null; // sản phẩm đang soạn
+  var E = null, bang = null, co = {}; // E: sản phẩm đang soạn; bang: bảng Chuẩn SEO của nó; co: cỡ thật của từng ảnh
 
   /* ---------- tiện ích ---------- */
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -279,6 +279,7 @@
     if (!isNew && !src) { location.hash = 'san-pham'; toast('Không tìm thấy sản phẩm này.'); return; }
     E = draft && draft.isNew === isNew && (isNew ? !src : draft.id === id) ? draft : toEdit(src, isNew);
     if (isNew && find(E.id)) E.id = nextId();
+    if (E.cum === undefined) E.cum = (get(K_CUM) || {})[E.id] || '';
     var cats = ['Cây giống', 'Măng', 'Phân bón', 'Dụng cụ'];
     S.products.forEach(function (p) { if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
     var units = DON_VI.concat(E.unit && DON_VI.indexOf(E.unit) < 0 ? [E.unit] : []);
@@ -291,16 +292,19 @@
       '<section class="box"><h2>Thông tin</h2><label class="f">Tên sản phẩm<input class="in" name="name" maxlength="150" placeholder="Ví dụ: Cây giống tre Tứ Quý 45 ngày" value="' + esc(E.name) + '"><span class="err" data-e="name" role="alert"></span></label>' +
         '<div class="two"><div class="f"><label for="cat">Danh mục</label><input class="in" id="cat" name="cat" maxlength="40" placeholder="Chọn hoặc tự gõ" value="' + esc(E.cat) + '">' + picks('cat', cats) + '</div>' +
         '<div class="f"><label for="unit">Đơn vị bán</label><input class="in" id="unit" name="unit" maxlength="20" placeholder="Chọn hoặc tự gõ" value="' + esc(E.unit) + '">' + picks('unit', units) + '</div></div>' +
-        '<div class="f"><label for="desc">Mô tả</label><textarea class="in" id="desc" name="desc" maxlength="5000" placeholder="Dòng đầu nên là câu giới thiệu ngắn, sẽ hiện ngay dưới tên sản phẩm.">' + esc(E.desc) + '</textarea><button type="button" class="plus" data-a="bullet">Thêm gạch đầu dòng</button></div></section>' +
+        '<div class="f"><label for="desc">Mô tả</label><textarea class="in" id="desc" name="desc" maxlength="5000" placeholder="Dòng đầu nên là câu giới thiệu ngắn, sẽ hiện ngay dưới tên sản phẩm.">' + esc(E.desc) + '</textarea><span class="err" data-e="desc" role="alert"></span><button type="button" class="plus" data-a="bullet">Thêm gạch đầu dòng</button></div></section>' +
       '<section class="box"><h2>Giá bán</h2><div class="seg" role="group" aria-label="Cách tính giá"><button type="button" data-m="one">Một giá</button><button type="button" data-m="qty">Giá theo số lượng</button><button type="button" data-m="var">Nhiều phân loại</button></div><div id="gia"></div>' +
         '<label class="f" style="margin-top:1.1rem">Giá gốc để gạch ngang<span class="money"><input class="in" name="old" inputmode="numeric" placeholder="Bỏ trống nếu không giảm giá" value="' + dots(E.old) + '"></span><span class="err" data-e="old" role="alert"></span></label></section>' +
       '<section class="box"><h2>Trạng thái</h2><div class="f">Nhãn nổi bật trên ảnh' + picks('badge', NHAN) + '</div>' +
         '<label class="sw"><input type="checkbox" role="switch" name="soldOut"' + (E.soldOut ? ' checked' : '') + '><span>Tạm hết hàng<small>Khách vẫn xem được nhưng không đặt được</small></span></label>' +
         '<details class="adv"><summary>Mã sản phẩm: ' + esc(E.id) + '</summary><label class="f">Mã sản phẩm<input class="in" name="id" maxlength="20" value="' + esc(E.id) + '"' + (isNew ? '' : ' readonly') + '><small>' + (isNew ? 'Web tự đặt mã. Chỉ đổi nếu nông trại có mã riêng.' : 'Mã không đổi được vì các đơn cũ và link đã gửi khách đang dùng mã này.') + '</small></label></details><span class="err" data-e="id" role="alert"></span></section>' +
-      '<div class="bar"><span class="state">' + (E.touched ? 'Đã mở lại bản đang soạn dở' : '') + '</span>' +
+      '<section class="box seo"></section>' +
+      '<div class="bar"><button type="button" class="seo-nut"></button><span class="state">' + (E.touched ? 'Đã mở lại bản đang soạn dở' : '') + '</span>' +
         (E.show && !isNew ? '<button type="button" class="btn ghost dark" data-save="0">Lưu và ẩn</button><button type="submit" class="btn" data-save="1">Lưu thay đổi</button>'
           : '<button type="button" class="btn ghost dark" data-save="0">Lưu, chưa đăng</button><button type="submit" class="btn" data-save="1">Đăng lên web</button>') + '</div>' +
       '</div><aside class="pv"><h2>Khách sẽ thấy như thế này</h2><div id="pv"></div></aside></form>';
+    bang = SEO_BANG({ hop: $('.seo'), nut: $('.seo-nut'), hoi: 'Khách gõ gì trên Google để tìm sản phẩm này?', cum: E.cum, lay: chamSeo, dat: datO, toi: toiO, giu: giuBan, bao: toast,
+      sua: function (o, loi) { datO(o, SEO.suaChinhTa(E[o].trim(), loi)); } });
     drawImgs(); drawPrice(); paint();
     var f = $('form');
     f.addEventListener('input', function (e) {
@@ -344,6 +348,7 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); save(true); });
     var box = $('.imgs');
     box.addEventListener('change', function (e) { if (e.target.type === 'file') { upload(Array.from(e.target.files)); e.target.value = ''; } });
+    ['load', 'error'].forEach(function (n) { box.addEventListener(n, function (e) { co[e.target.dataset.t] = { w: e.target.naturalWidth, h: e.target.naturalHeight }; bang.cham(); }, true); });
     ['dragover', 'dragleave', 'drop'].forEach(function (n) {
       box.addEventListener(n, function (e) { e.preventDefault(); box.classList.toggle('over', n === 'dragover'); if (n === 'drop') upload(Array.from(e.dataTransfer.files)); });
     });
@@ -356,7 +361,7 @@
     var n = E.photos.length;
     box.classList.toggle('first', !n && !uploading);
     box.innerHTML = E.photos.map(function (t, i) {
-      return '<div class="im"><img src="' + esc(imgUrl(t)) + '" alt="Ảnh ' + (i + 1) + '">' + (i === 0 && !(MEDIA[E.id] || {}).main ? '<span class="cover">Ảnh bìa</span>' : '') +
+      return '<div class="im"><img src="' + esc(imgUrl(t)) + '" data-t="' + esc(t) + '" alt="Ảnh ' + (i + 1) + '">' + (i === 0 && !(MEDIA[E.id] || {}).main ? '<span class="cover">Ảnh bìa</span>' : '') +
         '<button type="button" class="x" data-im="x" data-i="' + i + '" aria-label="Bỏ ảnh ' + (i + 1) + '">×</button><div class="mv">' +
         (i ? '<button type="button" data-im="l" data-i="' + i + '" aria-label="Đưa ảnh lên trước">‹</button>' : '<span></span>') +
         (i < n - 1 ? '<button type="button" data-im="r" data-i="' + i + '" aria-label="Đưa ảnh ra sau">›</button>' : '') + '</div></div>';
@@ -419,11 +424,41 @@
     var line = E.desc.split('\n')[0];
     $('#pv').innerHTML = '<article class="pcard' + (E.soldOut ? ' is-out' : '') + '"><div class="pcard-img">' + (c ? '<img src="' + esc(c) + '" alt="">' : yt ? ytImg(yt) : '<div class="noimg">Chưa có ảnh</div>') + tag + '</div><div class="pcard-body"><h3>' + esc(E.name || 'Tên sản phẩm') + '</h3>' +
       '<p class="price">' + (r[0] ? vnd(r[0]) + (r[1] > r[0] ? ' – ' + vnd(r[1]) : '') + (E.unit ? ' <small>/ ' + esc(E.unit) + '</small>' : '') + (E.old > r[1] ? ' <s class="old">' + vnd(E.old) + '</s>' : '') : 'Giá liên hệ') + '</p>' + (line ? '<p class="desc">' + esc(line) + '</p>' : '') + '</div></article>';
+    bang.cham();
+  }
+
+  /* Phần nối với bảng Chuẩn SEO */
+  function chamSeo(bo) {
+    var r = range(), ten = E.name.trim(), mo = E.desc.trim(), san = !!MEDIA[E.id] && !E.isNew;
+    return {
+      trong: !ten && !mo,
+      ket: SEO.sanPham({ name: ten, desc: mo, cat: E.cat, unit: E.unit, gia: r[0], loai: E.mode === 'var' ? E.variants.map(function (v) { return v.name; }) : [], video: images().some(ytId), soanSan: san, cum: E.cum, bo: bo,
+        anh: E.photos.map(function (t) { return co[t] || {}; }), khac: S.products.filter(function (p) { return !p.deleted && (E.isNew || p.id !== E.id); }) }),
+      // tiêu đề và mô tả giống ghiDau() trong shop.js
+      xem: san ? null : { ten: SEO.catTieuDe((ten || 'Tên sản phẩm') + ' – Nông Trại Hạnh Phúc'), duong: 'https://nongtraihanhphuc.com', gia: r[0] ? 'Giá ' + (r[1] > r[0] ? 'từ ' : '') + vnd(r[0]) + ' · ' + (E.soldOut ? 'Hết hàng' : 'Còn hàng') : '',
+        mo: SEO.catChu([ten + '.', mo.split('\n')[0], r[0] ? 'Giá ' + vnd(r[0]) + (r[1] > r[0] ? ' – ' + vnd(r[1]) : '') + (E.unit ? '/' + E.unit : '') + '.' : 'Giá liên hệ.'].filter(Boolean).join(' '), 155) },
+      ghi: san ? 'Trang của sản phẩm này có tiêu đề và bài giới thiệu được viết riêng cho Google, không lấy từ ô Tên và Mô tả. Bảng này chấm phần chữ và ảnh ở khung soạn.' : '',
+      trang: !DEMO && !E.isNew && E.show ? linkOf(E) : ''
+    };
+  }
+  function datO(o, v) { E[o] = v; $('form').elements[o].value = v; keep(); paint(); }
+  function giuBan() { var me = E, n = E.name, d = E.desc; return function () { if (E === me) { datO('name', n); datO('desc', d); } }; }
+  function toiO(o, loi) { // đưa tới ô cần sửa; có loi thì bôi sẵn đúng chữ đó
+    var i = $('form').elements[o] || $(o === 'photos' ? '.imgs input' : '#gia input'), y = 0;
+    if (loi) {
+      var t = E[o] = SEO.nfc(E[o]), dau = t.length - t.trimStart().length;
+      i.value = t.slice(0, dau + loi.tu); y = i.scrollHeight; // chữ đó nằm thấp chừng nào trong ô: mô tả dài cao hơn cả màn hình
+      i.value = t; i.setSelectionRange(dau + loi.tu, dau + loi.den);
+    }
+    i.focus({ preventScroll: true }); i.scrollTop = y - i.clientHeight / 2;
+    scrollTo({ top: scrollY + i.getBoundingClientRect().top + Math.min(y, i.clientHeight) - innerHeight / 2 });
   }
 
   function check() {
     var er = {}, vs = cleanVariants(), r = range();
     if (E.name.trim().length < 2) er.name = 'Nhập tên sản phẩm.';
+    var trong = SEO.conTrong(E.desc)[0];
+    if (trong) er.desc = 'Thay ' + trong.sai + ' bằng thông tin thật, hoặc xóa đi.'; // mẫu câu chưa điền, không để lọt lên web
     if (E.video.trim() && E.video.trim().split(/[\s,]+/).some(function (x) { return !ytId(x); })) er.video = 'Link này không phải link video YouTube.';
     if (E.mode !== 'one') {
       if (vs.some(function (v) { return !v.tiers.length; })) er.gia = E.mode === 'var' ? 'Mỗi phân loại cần ít nhất một mức giá.' : 'Nhập ít nhất một mức giá.';
@@ -443,11 +478,13 @@
     $$('[data-e]').forEach(function (s) { s.textContent = er[s.dataset.e] || ''; if (er[s.dataset.e] && !first) first = s; });
     if (first) { (first.closest('.f') || first).scrollIntoView({ block: 'center' }); return; }
     var me = E, btn = $('[data-save="' + (show ? 1 : 0) + '"]'), txt = btn.textContent;
+    if (show && E.isNew && !E.nhac && bang.con()) { E.nhac = true; keep(); bang.nhac(txt); return; } // món mới còn mục chưa chuẩn: nhắc đúng một lần, không chặn
     $$('[data-save]').forEach(function (b) { b.disabled = true; }); btn.textContent = 'Đang lưu…';
-    var p = { id: E.id.trim(), name: E.name.trim(), cat: E.cat.trim(), unit: E.unit.trim(), desc: E.desc.trim(), images: images(), basePrice: E.mode === 'one' ? E.basePrice : 0,
+    var p = { id: E.id.trim(), name: SEO.nfc(E.name).trim(), cat: E.cat.trim(), unit: E.unit.trim(), desc: SEO.nfc(E.desc).trim(), images: images(), basePrice: E.mode === 'one' ? E.basePrice : 0,
       variants: cleanVariants(), old: E.old, badge: E.badge, soldOut: E.soldOut, show: show };
     api('luu', { product: p, isNew: E.isNew }).then(function (r) {
       if (me.isNew) S.products.unshift(r.product); else S.products = S.products.map(function (x) { return x.id === r.product.id ? r.product : x; });
+      var cum = get(K_CUM) || {}; cum[p.id] = me.cum || undefined; set(K_CUM, cum);
       localStorage.removeItem(K_DRAFT); E = null; S.filter = 'all'; S.q = '';
       location.hash = 'san-pham';
       toast(show ? (me.isNew ? 'Đã đăng lên web.' : 'Đã lưu, web đã cập nhật.') : 'Đã lưu, chưa hiện trên web.', show ? 'Chia sẻ' : '', function () { share(r.product); });
