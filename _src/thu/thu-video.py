@@ -77,7 +77,13 @@ _, ke = t.chay(dl(B, visit=[ma(1), ma(5)], harvest=[ma(2), ma(6)], bo=[ma(2), ma
 t.chay(dl(B)); t.chay(dl(B), GIO + phut(16)); assert nhom_cua() == {1: "delivery", 2: "cham-soc", 8: "ky-thuat-trong"}, nhom_cua()   # bỏ khỏi các danh sách thì máy lại tự xếp
 B[ma(1)]["ten"] = "Nuôi ong lấy mật"; t.chay(dl(B), GIO + phut(20)); _, ke = t.chay(dl(B), GIO + phut(36)); assert 1 not in nhom_cua() and "* Gỡ video: Giao 1200" in ke, ke   # đổi tên thành chuyện khác
 
-# 3c. Hơn 600 tên video thật (mọi video trên kênh tới 21/12/2026, và tên gặp ở kênh khác), đã ghi sẵn nhóm đúng. "khac" là không liên quan, "chung" là
+# 3c. Video cũ của thư viện soạn tay: chưa chọn danh sách phát thì giữ nhóm ghi sẵn, chọn rồi thì theo Ngài, "Không lên web" hoặc xóa trên YouTube thì gỡ
+t = Thu(); C = {ma(i): vid(f"Chuyện vườn {i}", dang="2023-05-01T03:00:00Z") for i in range(1, 6)}; tay = {ma(1): "visit", ma(2): "harvest", ma(3): "delivery"}
+t.chay(dl(C), tay=tay); assert nhom_cua() == {1: "visit", 2: "harvest", 3: "delivery"}, nhom_cua()
+_, ke = t.chay(dl(C, cham_soc=[ma(1)], bo=[ma(2)]), tay=tay); assert nhom_cua() == {1: "cham-soc", 3: "delivery"} and "* Gỡ video: Chuyện vườn 2" in ke, (nhom_cua(), ke)
+del C[ma(3)]; t.chay(dl(C), tay=tay); t.chay(dl(C), GIO + phut(16), tay=tay); assert nhom_cua() == {1: "visit", 2: "harvest"}, nhom_cua()
+
+# 3d. Hơn 600 tên video thật (mọi video trên kênh tới 21/12/2026, và tên gặp ở kênh khác), đã ghi sẵn nhóm đúng. "khac" là không liên quan, "chung" là
 # đúng chủ đề mà không thuộc nhóm nào. Không được lọt video lạ nào, không được xếp nhầm nhóm nào, kể cả khi mọi tên đều gắn #tretuquy
 TEN = [x.split("\t") for x in open(os.path.join(SRC, "thu", "ten-video.tsv"), encoding="utf-8").read().splitlines()[1:]]
 sai = [(n, dung, x) for dung, ten in TEN for x in (ten, ten + " #tretuquy") for n in [chu_de.nhan(x)[0]] if n and n not in dung.split("/")]

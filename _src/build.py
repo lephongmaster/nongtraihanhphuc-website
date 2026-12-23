@@ -427,6 +427,8 @@ def _video_moi():
     return json.load(open(f, encoding="utf-8"))["video"] if os.path.exists(f) else []
 VIDEO = _video_moi()
 _NHOM = {v["id"]: v["nhom"] for v in VIDEO}
+# Nối kênh rồi thì video.json có cả video của thư viện soạn tay. Thiếu video nào là Ngài đã cho vào "Không lên web", hoặc khách không xem được nữa
+if any(g["id"] in _NHOM for g in GALLERY): GALLERY = [g for g in GALLERY if g["id"] in _NHOM]
 _SOAN_TAY = {g["id"]: {"t": g["t"], "short": g["short"]} for g in GALLERY}
 
 def nhom_cua(g, trang=None):

@@ -10,16 +10,16 @@ KENH = "UC8WLS9vGTtBq3DSKpabc6RA"   # Nông Trại Hạnh Phúc
 
 # mã nhóm, tên nhóm trên web, trang hiện, tên danh sách phát, mã danh sách phát (rỗng: chưa nối)
 NHOM = [
-    ("visit",         "Thăm vườn",      "thu-vien",  "Tre Tứ Quý: Thăm vườn bà con", ""),
-    ("delivery",      "Giao giống",     "thu-vien",  "Tre Tứ Quý: Giao cây giống",   ""),
-    ("harvest",       "Kết quả măng",   "thu-vien",  "Tre Tứ Quý: Kết quả măng",     ""),
-    ("chon-giong",    "Chọn giống",     "kien-thuc", "Tre Tứ Quý: Chọn giống",       ""),
-    ("ky-thuat-trong", "Kỹ thuật trồng", "kien-thuc", "Tre Tứ Quý: Kỹ thuật trồng",   ""),
-    ("cham-soc",      "Chăm sóc",       "kien-thuc", "Tre Tứ Quý: Chăm sóc",         ""),
-    ("thu-hoach",     "Thu hoạch",      "kien-thuc", "Tre Tứ Quý: Thu hoạch",        ""),
-    ("dat-giong",     "Đặt giống",      "kien-thuc", "Tre Tứ Quý: Đặt giống",        ""),
+    ("visit",         "Thăm vườn",      "thu-vien",  "Tre Tứ Quý: Thăm vườn bà con", "PLUHvSZYZKxiM"),
+    ("delivery",      "Giao giống",     "thu-vien",  "Tre Tứ Quý: Giao cây giống",   "PLH9KXN8sVOTQ"),
+    ("harvest",       "Kết quả măng",   "thu-vien",  "Tre Tứ Quý: Kết quả măng",     "PLZmfIEjy80jo"),
+    ("chon-giong",    "Chọn giống",     "kien-thuc", "Tre Tứ Quý: Chọn giống",       "PLK5tMBH-C0-o"),
+    ("ky-thuat-trong", "Kỹ thuật trồng", "kien-thuc", "Tre Tứ Quý: Kỹ thuật trồng",   "PLYbM3Zth3rKs"),
+    ("cham-soc",      "Chăm sóc",       "kien-thuc", "Tre Tứ Quý: Chăm sóc",         "PLLqRl8MdEeYk"),
+    ("thu-hoach",     "Thu hoạch",      "kien-thuc", "Tre Tứ Quý: Thu hoạch",        "PLHriScYbvXDc"),
+    ("dat-giong",     "Đặt giống",      "kien-thuc", "Tre Tứ Quý: Đặt giống",        "PLX1dTwyKsXWE"),
 ]
-KHONG_LEN_WEB = ("Tre Tứ Quý: Không lên web", "")   # tên, mã danh sách phát. Để ở chế độ "Không công khai" trên kênh, khách không thấy
+KHONG_LEN_WEB = ("Tre Tứ Quý: Không lên web", "PLV1x9B70Za4w")   # tên, mã danh sách phát. Để ở chế độ "Không công khai" trên kênh, khách không thấy
 TEN = {n[0]: n[1] for n in NHOM}
 THU_TU = [n[0] for n in NHOM]
 

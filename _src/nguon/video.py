@@ -5,7 +5,7 @@
 
 Video đăng sau TU_NGAY: máy tự nhận ra từ tên video có hợp với web không, thuộc nhóm nào (chu_de.py). Không hợp hoặc không chắc thì không
 đưa lên. Ngài cho video vào danh sách phát của một nhóm thì theo danh sách đó; cho vào "Không lên web" thì gỡ ngay (bảng nối ở _src/nhom_video.py).
-Video cũ hơn chỉ lên web khi nằm trong danh sách phát của nhóm.
+Video cũ hơn chỉ lên web khi nằm trong danh sách phát của nhóm, hoặc có trong thư viện soạn tay (content.GALLERY).
 
 Chỉ đưa lên web video mà khách xem được ngay: của đúng kênh mình, công khai, cho nhúng, không giới hạn tuổi, không phải buổi phát
 trực tiếp, không phải video đang dành cho hội viên. Video cho hội viên xem trước sẽ tự lên web khi Ngài mở công khai.
@@ -17,6 +17,7 @@ from PIL import Image
 from chung import SRC, loi_nguon, tai
 sys.path.insert(0, SRC)
 import anh, chu_de, nhom_video
+from content import GALLERY
 
 # Link /exec của dự án Apps Script "Đọc kênh YouTube" (nguon/youtube). Link này chỉ trả về thông tin công khai của kênh.
 LINK = ""
@@ -107,12 +108,14 @@ def ten_nhom(v):
     return ", ".join(nhom_video.TEN.get(n, n) for n in v["nhom"])
 
 
-def tinh(d, nhom, cu, bay_gio, cho_xoa=False, bo=""):
-    """(danh sách video mới, việc cần kể). cu: danh sách đang có trong video.json. Dòng có "* " ở đầu là thay đổi khách nhìn thấy trên web."""
+def tinh(d, nhom, cu, bay_gio, cho_xoa=False, bo="", tay={}):
+    """(danh sách video mới, việc cần kể). cu: danh sách đang có trong video.json. tay: {mã: nhóm} của thư viện soạn tay.
+    Dòng có "* " ở đầu là thay đổi khách nhìn thấy trên web."""
     co, ke = soat(d, nhom, bo), []
     bo_qua, thuoc = set(co.get(bo, [])), {}
     for n in nhom:
         for v in co[n[4]]: thuoc.setdefault(v, []).append(n[0])
+    for ma, n in tay.items(): thuoc.setdefault(ma, [n])
     for ma, v in d["video"].items():
         if ma in thuoc or ma in bo_qua or v["dang"] <= TU_NGAY: continue
         n, ly_do = chu_de.nhan(v["ten"])
@@ -168,11 +171,11 @@ def them_anh(ds, bay_gio, lam):
     return ra, ke
 
 
-def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False, bo=""):
+def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False, bo="", tay={}):
     """Trả (có đổi gì không, việc cần kể)."""
     bay_gio = bay_gio or datetime.datetime.now(datetime.timezone.utc)
     cu = json.load(open(tep, encoding="utf-8"))["video"] if os.path.exists(tep) else []
-    moi, ke = tinh(d, nhom, cu, bay_gio, cho_xoa, bo)
+    moi, ke = tinh(d, nhom, cu, bay_gio, cho_xoa, bo, tay)
     moi, them = them_anh(moi, bay_gio, lam or anh.bia_video)
     co = {v["id"] for v in cu}
     ke = [f"* Thêm video: {v['t']} ({ten_nhom(v)})" for v in moi if v["id"] not in co] + ke + them
@@ -186,7 +189,7 @@ def dong_bo(d, nhom, tep=TEP, lam=None, bay_gio=None, cho_xoa=False, bo=""):
 def main():
     nhom, link = [n for n in nhom_video.NHOM if n[4]], os.environ.get("VIDEO_LINK", LINK)
     if not link or not nhom: return print("Chưa nối kênh YouTube, xem nguon/youtube/HUONG-DAN.md")
-    try: doi, ke = dong_bo(doc(link), nhom, cho_xoa="--cho-xoa" in sys.argv, bo=nhom_video.KHONG_LEN_WEB[1])
+    try: doi, ke = dong_bo(doc(link), nhom, cho_xoa="--cho-xoa" in sys.argv, bo=nhom_video.KHONG_LEN_WEB[1], tay={g["id"]: g["type"] for g in GALLERY})
     except LoiNguon as e: loi_nguon(e)
     print("\n".join(ke + ([] if doi else ["Video không đổi"])))
 
