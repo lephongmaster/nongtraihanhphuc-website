@@ -46,6 +46,8 @@ async function demo(b,n,vp){
  A(/Măng khô thử/.test(await g.textContent('.row')),'kéo');
  // cửa hàng thấy sản phẩm, đặt thử, đơn vào quản lý
  await g.goto(U+'dat-hang.html');await g.waitForSelector('.pcard');await g.waitForTimeout(300);
+ // ô phân loại, ô sắp xếp: chữ nằm trọn trong ô, không bị mũi tên che
+ A.deepEqual(await g.evaluate(()=>[...document.querySelectorAll('.vsel select,.sp-tools select')].filter(o=>{const c=getComputedStyle(o),x=document.createElement('canvas').getContext('2d');x.font=c.font;return c.appearance!=='none'||x.measureText(o.options[0].text).width>o.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)}).map(o=>o.options[0].text)),[],'chữ trong ô chọn bị che');
  A.equal(await g.locator('.pcard').count(),KHO().length+3);await g.fill('#sp-tools input','mang kho thu');A.equal(await g.locator('.pcard:visible').count(),1);
  await shot('7shop');
  await g.click('.pcard h3 a');await g.waitForSelector('.pd-info h1');await g.waitForTimeout(400);await shot('8sp');

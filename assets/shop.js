@@ -555,7 +555,7 @@
           '<p class="price">' + rangeHtml(p) + '</p>' +
           (p.desc ? '<p class="desc">' + giuSo(esc(p.desc.split('\n')[0])) + '</p>' : '') +
           '<a class="more-link" href="' + u + '">Xem thông tin sản phẩm →</a>' +
-          (p.soldOut ? '<p class="min-note">Tạm hết hàng. Gọi nông trại để đặt trước.</p></div></article>' : (hasChoice(p) ? '<label class="vsel">Phân loại<select><option value="">-- Chọn phân loại --</option>' +
+          (p.soldOut ? '<p class="min-note">Tạm hết hàng. Gọi nông trại để đặt trước.</p></div></article>' : (hasChoice(p) ? '<label class="vsel">Phân loại<select><option value="">Chọn phân loại</option>' +
             vs.map(function (v) { return '<option>' + esc(v.name) + '</option>'; }).join('') + '</select></label>' : '') +
           (minQty(p) > 1 ? '<p class="min-note">' + esc(minNote(p)) + '</p>' : '') +
           '<div class="buy">' + qtyBox('', minQty(p)) + '<button type="button" class="btn add">Thêm vào giỏ</button></div></div></article>');
@@ -794,6 +794,9 @@
     var theoDoi = [];
     function boTheoDoi() { theoDoi.forEach(function (o) { o.disconnect(); }); theoDoi = []; }
 
+    // Trang dùng chung chưa có mô tả của sản phẩm nào: bỏ cả phần đó, khỏi trơ lại dòng tiêu đề
+    function anMoTa() { var m = document.getElementById('pd-desc'); if (m) m.closest('section').hidden = true; }
+
     function render(list, tam) {
       var p = null;
       list.forEach(function (x) { if (String(x.id) === id) p = x; });
@@ -805,7 +808,7 @@
           if (bar) { bar.innerHTML = ''; bar.classList.remove('on'); P = null; }
           boTheoDoi();
           main.innerHTML = '<div class="pd-missing"><h1>Không tìm thấy sản phẩm</h1><p>Sản phẩm này có thể đã ngừng bán. Bà con xem các sản phẩm khác tại cửa hàng.</p><a class="btn" href="dat-hang.html">Về cửa hàng</a></div>';
-          if (!GOC) theDau('meta', { name: 'robots', content: 'noindex' }); // trang báo không có thì đừng để Google lưu
+          if (!GOC) { theDau('meta', { name: 'robots', content: 'noindex' }); anMoTa(); } // trang báo không có thì đừng để Google lưu
         }
         return;
       }
@@ -909,7 +912,9 @@
     }
 
     loadProducts(render, function () {
-      if (!shown) main.innerHTML = '<div class="pd-missing"><h1>Chưa tải được thông tin sản phẩm</h1><p>Bạn tải lại trang, hoặc gọi <a href="tel:' + TEL + '">' + PHONE + '</a> để được tư vấn.</p></div>';
+      if (shown) return;
+      if (!GOC) anMoTa();
+      main.innerHTML = '<div class="pd-missing"><h1>Chưa tải được thông tin sản phẩm</h1><p>Bạn tải lại trang, hoặc gọi <a href="tel:' + TEL + '">' + PHONE + '</a> để được tư vấn.</p></div>';
     });
     saveCart();
   })();
