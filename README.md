@@ -27,7 +27,7 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 
 ## Máy tự cập nhật
 
-`.github/workflows/tu-dong.yml` chạy khoảng 10 phút một lần, miễn phí vì kho mã công khai. GitHub đông việc thì chạy trễ hoặc bỏ lượt, đừng hứa đúng phút.
+`.github/workflows/tu-dong.yml` chạy khoảng 10 phút một lần, miễn phí vì kho mã công khai. Lịch của GitHub hay trễ nhiều giờ, nên xong mỗi lượt máy tự hẹn lượt sau: lượt mới nằm ở bước `cho`, GitHub giữ đủ số phút đặt ở Settings > Environments > `cho-10-phut` > Wait timer rồi mới chạy. Lịch chỉ còn để nối lại khi chuỗi hẹn bị đứt. Chưa đặt Wait timer thì máy không tự hẹn. Đừng hứa đúng phút với chủ web.
 
 1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`, video YouTube: `video.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
 2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py`, `thu-giao-dien.js trang chu` và `thu-video.js web`. Không đạt thì bỏ hết, web giữ nguyên.

@@ -2,24 +2,55 @@
 # Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow.
 # Đây là lịch duy nhất được ghi vào main. Nguồn mới thì thêm vào NGUON trong _src/nguon/tu_dong.py, đừng thêm lịch thứ hai.
 name: Tự cập nhật web
+# Lịch của GitHub hay trễ nhiều giờ, nên xong mỗi lượt máy tự hẹn lượt sau: gọi chính nó, lượt mới nằm chờ 10 phút ở bước "cho" rồi mới chạy.
+# Lịch chỉ còn để nối lại khi chuỗi hẹn bị đứt. Muốn dừng hẳn: tab Actions > Tự cập nhật web > dấu ba chấm > Disable workflow.
 on:
   schedule:
-    - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
+    inputs:
+      hen:
+        description: "Để trống. Máy tự điền khi hẹn lượt sau"
+        required: false
 permissions:
+  actions: write # hẹn lượt sau
   contents: write # ghi vào main
   pages: write # gọi GitHub Pages dựng lại
   issues: write # báo chủ web khi có trục trặc
-concurrency:
-  group: tu-dong
-  cancel-in-progress: false
 jobs:
+  cho:
+    if: inputs.hen && github.repository == 'lephongmaster/nongtraihanhphuc-website'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Số phút chờ đặt ở Settings > Environments > cho-10-phut > Wait timer. GitHub giữ lượt chạy trong lúc chờ, không tốn máy nào
+    environment:
+      name: cho-10-phut
+      deployment: false
+    outputs:
+      chay: ${{ steps.xem.outputs.chay }}
+    steps:
+      - name: Đã chờ đủ và chưa có lượt nào mới hơn thì chạy
+        id: xem
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEN: ${{ inputs.hen }}
+        run: |
+          da_cho=$(( $(date +%s) - ${HEN//[^0-9]/} ))
+          moi_hon=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tu-dong.yml/runs?branch=$GITHUB_REF_NAME&per_page=30" --jq "[.workflow_runs[]|select(.id>$GITHUB_RUN_ID and .status!=\"completed\")]|length") || moi_hon=0
+          echo "Đã chờ $da_cho giây, có $moi_hon lượt mới hơn"
+          if [ "$da_cho" -lt 240 ]; then echo "Chưa đặt Wait timer cho cho-10-phut, dừng để khỏi chạy liên tục"
+          elif [ "$moi_hon" != 0 ]; then echo "Lượt mới hơn sẽ hẹn tiếp"
+          else echo "chay=true" >> "$GITHUB_OUTPUT"; fi
   cap-nhat:
-    if: github.repository == 'lephongmaster/nongtraihanhphuc-website'
+    needs: cho
+    if: ${{ !cancelled() && github.repository == 'lephongmaster/nongtraihanhphuc-website' && (needs.cho.result == 'skipped' || needs.cho.outputs.chay == 'true') }}
+    concurrency:
+      group: tu-dong-${{ github.ref_name }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      NHANH: main # đổi sang nhánh khác là chạy thử: không gọi GitHub Pages, không báo chủ web
+      NHANH: ${{ github.ref_name }} # bấm chạy ở nhánh khác main là chạy thử: không gọi GitHub Pages, không báo chủ web
     # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
     steps:
       - name: Lấy mã nguồn mới nhất
@@ -46,3 +77,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 _src/nguon/tu_dong.py dua-len
+      - name: Hẹn lượt sau
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: for lan in 1 2 3 4; do gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/tu-dong.yml/dispatches" -f ref="$GITHUB_REF_NAME" -f "inputs[hen]=$(date +%s)" && break; sleep 20; done
