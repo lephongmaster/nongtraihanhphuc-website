@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, html, shutil, datetime, subprocess, hashlib
+import os, re, sys, json, html, shutil, datetime, subprocess, hashlib, urllib.parse
 SRC = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
 from content import *
-from chung import doc_json, khoa_anh, ma_video, seo_chung
+from chung import doc_json, khoa_anh, ma_video, seo_chung, slug
 import ngay
 import nhom_video
 
@@ -52,6 +52,14 @@ def ic(name, cls="ic"):
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
 CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "Đặt giống"]
+
+# Bài chủ web đăng trong trang quản lý, do nguon/bai_viet.py ghi: cùng kiểu với ARTICLES, thêm id, bia (ảnh bìa chủ web chọn), dang (lúc đăng), luc (lần lưu cuối).
+# Mới nhất đứng đầu, rồi tới các bài viết tay. Nhóm bài tự đặt thì nằm sau các nhóm có sẵn
+BAI_MOI = doc_json("bai_viet.json", {"bai": []})["bai"]
+BAI, NHOM_BAI = BAI_MOI + ARTICLES, CATS[:]
+for a in BAI_MOI:
+    a["cat"] = next((c for c in NHOM_BAI if slug(c) == slug(a["cat"])), a["cat"])
+    if a["cat"] not in NHOM_BAI: NHOM_BAI.append(a["cat"])
 
 SITE_NAME = "Nông Trại Hạnh Phúc"
 SITE_URL = f"https://{DOMAIN}/"
@@ -196,8 +204,11 @@ def breadcrumb_ld(items):
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 
+CHU_GOOGLE = set()  # tiêu đề và mô tả các trang đã dựng, để bài chủ web đăng không trùng với trang nào
+
 def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, noindex=False, shop=False, canon=True, them="", ben=()):
     p = "../" * depth
+    CHU_GOOGLE.update((title, desc))
     url = f"https://{DOMAIN}/{path}"
     img, iw, ih = anh_chia_se((img or abs_img("spare_dUtX")).rsplit("/", 1)[-1].replace(".webp", ""), ben)
     # max-image-preview:large cho Google hiện ảnh lớn trong kết quả tìm kiếm và Google Khám phá
@@ -327,11 +338,6 @@ def hero_mam():
 </div></section>
 """
 
-def slug(t):
-    import unicodedata
-    t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
-    return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in t if not unicodedata.combining(c))).strip("-")
-
 SEO = {**SP_SEO, **seo_tu_dong()}  # tiêu đề, mô tả... của mọi sản phẩm có trang riêng
 
 def nav(depth=0, active=""):
@@ -413,10 +419,15 @@ def footer(depth=0):
 # Ảnh trong màn hình đầu tiên phải tải ngay (Google đo tốc độ bằng ảnh lớn nhất ở đó); ảnh phía dưới cuộn tới mới tải.
 ANH_SAU, ANH_NGAY = 'loading="lazy" decoding="async"', 'fetchpriority="high"'
 
+def anh_bai(a):
+    """Ảnh đại diện của bài: ảnh bìa chủ web chọn, không có thì ảnh từ video, rồi ảnh đầu tiên trong bài."""
+    ds = [a.get("bia"), *a["videos"][:1], *re.findall(r'<figure><img src="([^"]+)"', a["body"]), "spare_dUtX"]
+    return next(x for x in ds if x and os.path.exists(os.path.join(IMG_DIR, x + ".webp")))
+
 def card_article(a, depth=0, h="h3", dau=False):
     p = "../" * depth
     return f"""<a class="acard{'' if dau else ' reveal'}" href="{p}kien-thuc/{a['slug']}.html" data-c="{E(a['cat'])}">
- <div class="acard-img"><img {ANH_NGAY if dau else ANH_SAU} {img_attrs(a['videos'][0])} alt="{E(a['title'])}"><span class="tag">{E(a['cat'])}</span></div>
+ <div class="acard-img"><img {ANH_NGAY if dau else ANH_SAU} {img_attrs(anh_bai(a))} alt="{E(a['title'])}"><span class="tag">{E(a['cat'])}</span></div>
  <div class="acard-body"><{h}>{E(a['title'])}</{h}><p>{E(a['summary'])}</p><span class="more">Đọc bài →</span></div>
 </a>"""
 
@@ -507,7 +518,7 @@ def khung_video_moi():
 
 def build_index():
     DEPTH[0]=0
-    featured = [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)]
+    featured = (BAI_MOI[:2] + [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)])[:6]
     gal = [g for g in GALLERY if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
     site_ld = {"@type": "WebSite", "@id": SITE_URL + "#website", "name": SITE_NAME,
                "alternateName": ["Nông Trại Hạnh Phúc – Măng Tre Tứ Quý", "nongtraihanhphuc.com"],
@@ -571,9 +582,9 @@ def build_index():
 
 <section class="sec" id="kien-thuc">
  <div class="wrap">
-  <div class="sec-head reveal"><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>Tổng hợp từ các video trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
+  <div class="sec-head reveal"><h2>Bài viết từ kinh nghiệm thực tế của nông trại</h2><p>{"Nhiều bài có video kèm theo" if BAI_MOI else "Tổng hợp từ các video"} trên kênh YouTube Nông Trại Hạnh Phúc.</p></div>
   <div class="agrid">{''.join(card_article(a) for a in featured)}</div>
-  <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem tất cả {len(ARTICLES)} bài kỹ thuật →</a></div>
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/">Xem tất cả {len(BAI)} bài {"viết" if BAI_MOI else "kỹ thuật"} →</a></div>
  </div>
 </section>
 
@@ -637,11 +648,61 @@ def build_index():
     open(OUT + "/index.html", "w").write(s)
 
 # ---------------- ARTICLES ----------------
-def lien_quan(i):
+def lien_quan(a):
     """3 bài gợi ý cuối bài: 2 bài cùng nhóm kế tiếp + bài liền sau. Nhờ xoay vòng nên bài nào cũng có bài khác dẫn tới, Google dễ tìm thấy hơn."""
-    sau = ARTICLES[i + 1:] + ARTICLES[:i]
-    ra = [x for x in sau if x["cat"] == ARTICLES[i]["cat"]][:2]
+    i = BAI.index(a); sau = BAI[i + 1:] + BAI[:i]
+    ra = [x for x in sau if x["cat"] == a["cat"]][:2]
     return ra + [x for x in sau if x not in ra][:3 - len(ra)]
+
+def link_bai(m):
+    """Một link trong bài chủ web đăng. Trang của web thì thành địa chỉ ngắn, bỏ phần sau dấu ?; trang không còn thì bỏ link, giữ chữ. Link ngoài mở cửa sổ mới."""
+    u = html.unescape(m[1]); t = re.match(r"https?://(?:www\.)?" + re.escape(DOMAIN) + r"(?::\d+)?(?:/([^?#]*))?(\?[^#]*)?(#.*)?$", u, re.I)
+    if not t: return f'<a href="{E(u)}"' + (' target="_blank" rel="noopener"' if u[:4].lower() == "http" else "") + f">{m[2]}</a>"
+    den = urllib.parse.unquote(t[1] or "")
+    if den == "sp.html":  # sản phẩm lúc gắn link chưa có trang riêng
+        den = TRANG.get(urllib.parse.parse_qs((t[2] or "?")[1:]).get("id", [""])[0], "")
+        if not den: return m[2]
+    den = re.sub(r"(^|/)index\.html$", r"\1", den)
+    if den == "kien-thuc": den += "/"
+    if den and not den.endswith("/") and "." not in den.rsplit("/", 1)[-1]: den += ".html"  # GitHub Pages mở được cả địa chỉ không có .html
+    con = {"", "kien-thuc/"} | {f"kien-thuc/{a['slug']}.html" for a in BAI}
+    if den not in con and (den in ("quan-ly.html", "404.html") or not re.fullmatch(r"[\w./-]+", den) or ".." in den or not os.path.isfile(f"{OUT}/{den}")): return m[2]
+    den = (den[len("kien-thuc/"):] or "./") if den.startswith("kien-thuc/") else "../" + den
+    return f'<a href="{E(den + (t[3] or ""))}">{m[2]}</a>'
+
+def khung_anh(x):
+    """Ảnh đứng thì khung hẹp hơn: (lớp CSS, gợi ý cỡ ảnh cho trình duyệt)."""
+    w, h = img_size(x)
+    return (' class="doc"', "(max-width: 500px) 100vw, 460px") if h > w else ("", "(max-width: 820px) 100vw, 780px")
+
+def than_bai(a):
+    """Phần chữ của bài. Bài chủ web đăng thì điền cỡ ảnh, chỉnh link, đánh số tiếp các bước bị ảnh chen giữa."""
+    t = a["body"]
+    if "id" not in a: return t
+    def anh(m):
+        lop, co = khung_anh(m[1])
+        return f'<figure{lop}><img {ANH_SAU} {img_attrs(m[1], co)} alt="{m[2]}">'
+    t = re.sub(r'<figure><img src="([^"]+)" alt="([^"]*)">', anh, t)
+    t = re.sub(r'<ol start="(\d+)">', lambda m: f'<ol start="{m[1]}" style="counter-reset:s {int(m[1]) - 1}">', t)
+    return re.sub(r'<a href="([^"]*)">(.*?)</a>', link_bai, t)
+
+def dau_bai(a):
+    """Đầu bài: video, hoặc ảnh bìa nếu bài không có video. Video dọc (Shorts) thì khung dọc."""
+    if not a["videos"]:
+        if not a["bia"]: return ""
+        lop, co = khung_anh(a["bia"])
+        return f'<figure{lop}><img {ANH_NGAY} {img_attrs(a["bia"], co)} alt="{E(a["title"])}"></figure>'
+    v = a["videos"][0]; w, h = img_size(v); doc = h > w
+    return f'<div class="yt{" doc" if doc else ""}" data-vid="{v}"><img {ANH_NGAY} {img_attrs(v if doc else anh_bai(a), "(max-width: 820px) 100vw, 780px")} alt="Video: {E(a["title"])}"><span class="play big">▶</span></div>'
+
+def chu_google(a):
+    """Tiêu đề và mô tả trên Google. Bài chủ web đăng theo quy tắc trong seo-chung.js; trùng trang khác (sản phẩm cùng tên...) thì thêm chữ cho khác."""
+    if "id" not in a: return a["title"] + ("" if SITE_NAME in a["title"] else " – " + SITE_NAME), a["summary"]
+    cat = lambda t, n: t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,;:.–-") + "…"
+    chua = lambda ds: next(x for x in ds if x not in CHU_GOOGLE)
+    ten = seo_chung(["tieuDe", a["title"]])[0]
+    return (chua([ten, f'{cat(a["title"], 80)} ({a["cat"]})', *(f'{cat(a["title"], 80)} ({n})' for n in range(2, 99))]),
+            chua([cat(a["summary"], 199), cat(f'{a["title"]}: {a["summary"]}', 199), *(f'{cat(a["summary"], 190)} ({n})' for n in range(2, 99))]))
 
 def build_articles():
     DEPTH[0]=1
@@ -650,10 +711,10 @@ def build_articles():
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/")])])
     s += nav(1, "kt")
     vd = video_moi("kien-thuc")
-    s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết{f' và <a href="#video">{len(vd)} video hướng dẫn</a> của' if vd else ' tổng hợp từ video của'} kênh Nông Trại Hạnh Phúc.</p></div></section>
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(BAI)} bài viết{f' và <a href="#video">{len(vd)} video hướng dẫn</a> của' if vd else ', nhiều bài có video kèm theo trên' if BAI_MOI else ' tổng hợp từ video của'} kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
-<div class="filters" id="catf" role="group" aria-label="Lọc bài viết"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in CATS)}</div>
-<div class="agrid" id="alist">{''.join(card_article(a, 1, "h2", i == 0) for i, a in enumerate(ARTICLES))}</div>
+<div class="filters" id="catf" role="group" aria-label="Lọc bài viết"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in NHOM_BAI)}</div>
+<div class="agrid" id="alist">{''.join(card_article(a, 1, "h2", i == 0) for i, a in enumerate(BAI))}</div>
 </div></section>"""
     if vd:
         nut = "".join(f'<button data-f="{n}">{TYPE_LABEL[n]}</button>' for n in nhom_video.cua_trang("kien-thuc") if any(n in v["nhom"] for v in vd))
@@ -665,23 +726,27 @@ def build_articles():
 </div></section>"""
     s += footer(1)
     open(OUT + "/kien-thuc/index.html", "w").write(s)
+    for a in ARTICLES: trang_bai(a)
 
-    for i, a in enumerate(ARTICLES):
-        vids = a["videos"]
-        sua = ngay.cap_nhat("bài " + a["slug"], "\n".join([a["title"], a["summary"], a["body"], *vids]))  # ngày chữ trong bài đổi gần nhất
-        url = f"{SITE_URL}kien-thuc/{a['slug']}.html"
-        art_ld = {"@type": "Article", "@id": url + "#article", "mainEntityOfPage": url,
-                  "headline": a["title"], "description": a["summary"], "image": [abs_img(vids[0])],
-                  "datePublished": SITE_PUBLISHED, "dateModified": sua, "inLanguage": "vi",
-                  "articleSection": a["cat"],
-                  "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
-                  "publisher": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME,
-                                "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png"}}}
-        bc = breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/"), (a["title"], url)])
-        s = head(a["title"] + ("" if SITE_NAME in a["title"] else " – " + SITE_NAME), a["summary"], f"kien-thuc/{a['slug']}.html", abs_img(vids[0]), depth=1,
-                 og_type="article", ld=[art_ld, bc])
-        s += nav(1, "kt")
-        s += f"""<article class="post">
+def trang_bai(a):
+    DEPTH[0] = 1
+    vids, anh, (ten, mo_ta) = a["videos"], anh_bai(a), chu_google(a)
+    sua = ngay.cap_nhat("bài " + a["slug"], "\n".join([a["title"], a["summary"], a["body"], *vids, *filter(None, [a.get("bia")])]))  # ngày chữ trong bài đổi gần nhất
+    dang = min(a["dang"], sua) if "id" in a else SITE_PUBLISHED
+    url = f"{SITE_URL}kien-thuc/{a['slug']}.html"
+    art_ld = {"@type": "Article", "@id": url + "#article", "mainEntityOfPage": url,
+              "headline": a["title"], "description": a["summary"], "image": [abs_img(anh)],
+              "datePublished": dang, "dateModified": sua, "inLanguage": "vi",
+              "articleSection": a["cat"],
+              "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+              "publisher": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME,
+                            "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png"}}}
+    bc = breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/"), (a["title"], url)])
+    xem = f"""<div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
+ """ if vids else ""
+    s = head(ten, mo_ta, f"kien-thuc/{a['slug']}.html", abs_img(anh), depth=1, og_type="article", ld=[art_ld, bc])
+    s += nav(1, "kt")
+    s += f"""<article class="post">
 <div class="read-bar" aria-hidden="true"></div>
 <header class="post-hero"><div class="wrap narrow">
  <nav class="crumbs" aria-label="Breadcrumb"><a class="crumb" href="../">Trang chủ</a> › <a class="crumb" href="./">Kỹ thuật</a></nav><span class="tag">{E(a['cat'])}</span>
@@ -689,16 +754,19 @@ def build_articles():
  <p class="byline">{SITE_NAME} · <time datetime="{sua}">Cập nhật {datetime.datetime.fromisoformat(sua).strftime("%d/%m/%Y")}</time></p>
 </div></header>
 <div class="wrap narrow post-body">
- <div class="yt" data-vid="{vids[0]}"><img {ANH_NGAY} {img_attrs(vids[0], "(max-width: 820px) 100vw, 780px")} alt="Video: {E(a['title'])}"><span class="play big">▶</span></div>
- {a['body']}
- <div class="src"><b>Xem video gốc trên YouTube:</b>{''.join(f'<a class="pill" href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">▶ Video gốc {i+1}</a>' for i,v in enumerate(vids))}</div>
- <div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="../san-pham.html">Xem giá cây giống tre Tứ Quý</a><a class="btn glass" href="tel:{PHONE_RAW}">Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div></div>
+ {dau_bai(a)}
+ {than_bai(a)}
+ {xem}<div class="cta-box"><div><h3>Cần giống chuẩn và hướng dẫn tận nơi?</h3><p>Bà con đặt giống tại nông trại được hướng dẫn đầy đủ kỹ thuật.</p></div><div class="cta-btns"><a class="btn" href="../san-pham.html">Xem giá cây giống tre Tứ Quý</a><a class="btn glass" href="tel:{PHONE_RAW}">Gọi {PHONE}</a><a class="btn btn-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="zalo-ic" aria-hidden="true"></span>Nhắn Zalo</a></div></div>
 </div>
 </article>
-<section class="sec alt"><div class="wrap"><div class="sec-head"><h2>Bài liên quan</h2></div><div class="agrid">{''.join(card_article(r, 1) for r in lien_quan(i))}</div></div></section>
+<section class="sec alt"><div class="wrap"><div class="sec-head"><h2>Bài liên quan</h2></div><div class="agrid">{''.join(card_article(r, 1) for r in lien_quan(a))}</div></div></section>
 """
-        s += footer(1)
-        open(f"{OUT}/kien-thuc/{a['slug']}.html", "w").write(s)
+    s += footer(1)
+    open(f"{OUT}/kien-thuc/{a['slug']}.html", "w").write(s)
+
+def build_bai_moi():
+    """Bài chủ web đăng: dựng sau mọi trang khác vì phải biết trang nào đang có (để gắn link) và tiêu đề nào đã dùng."""
+    for a in reversed(BAI_MOI): trang_bai(a)  # bài cũ hơn giữ tiêu đề của nó, bài mới hơn mà trùng thì phải thêm chữ
 
 def build_gallery():
     DEPTH[0]=0
@@ -982,10 +1050,12 @@ def khung_san_pham(ten, p, s):
 def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for p in SNAPSHOT if TRANG.get(p["id"]) == u for i in sp_anh_trang(p))
 
+TEP_QL = ("quan-ly.js", "quan-ly.css", "chinh-ta.js", "seo.js", "seo-bang.js", "soan.js", "bai-viet.js")  # nằm trong _src/quan-ly
+TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "seo-chung.js") + TEP_QL
+
 def build_misc():
-    for f in ("app.js", "shop.js", "shop-config.js", "addr.js", "vn-dia-chi.json", "demo.js", "quan-ly.js", "quan-ly.css"):
-        sub = "quan-ly" if f.startswith("quan-ly") else ""
-        shutil.copy(os.path.join(os.path.dirname(__file__), sub, f), OUT + "/assets/" + f)
+    for f in TEP + ("vn-dia-chi.json",):
+        shutil.copy(os.path.join(os.path.dirname(__file__), "quan-ly" if f in TEP_QL else "", f), OUT + "/assets/" + f)
     here = os.path.dirname(os.path.abspath(__file__))
     rd = lambda *a: open(os.path.join(here, *a), encoding="utf-8").read()
     open(OUT + "/assets/style.css", "w").write(rd("style.css") + (rd("golden-gate.css") if GG else rd("mam.css") if MAM else ""))
@@ -995,6 +1065,8 @@ def build_misc():
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     shutil.copytree(os.path.join(here, "fonts"), OUT + "/assets/fonts")
     open(OUT + "/assets/sp-trang.json", "w").write(nhung(TRANG) + "\n")
+    # các bài đang có trên web, để trang quản lý biết bài nào đã lên (id, luc: bản lưu lần nào) và không đặt trùng tiêu đề, địa chỉ
+    open(OUT + "/assets/bai-viet.json", "w").write("[" + ",\n".join(nhung({"diaChi": a["slug"], "tieuDe": a["title"], "tomTat": a["summary"], "nhom": a["cat"], "anh": anh_bai(a), **{k: a[k] for k in ("id", "luc") if k in a}}) for a in BAI) + "]\n")
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
@@ -1008,7 +1080,7 @@ def build_misc():
 def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
-    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop()).replace("<!--PHONG-->\n", phong_links()))
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};").replace("<!--PHONG-->\n", phong_links()))
 
 def ve_san():
     """Chụp lại phần sản phẩm do shop.js vẽ và đặt vào HTML của san-pham.html, dat-hang.html: Google và khách thấy ngay tên, giá, ảnh,
@@ -1016,20 +1088,20 @@ def ve_san():
     subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "ve_san.js"), OUT], check=True)
 
 def build_sitemap():
-    urls = ["", "dat-hang.html", *TRANG.values(), "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES]
+    urls = ["", "dat-hang.html", *TRANG.values(), "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in BAI]
     def dong(u):
         t = open(OUT + "/" + (u + "index.html" if u == "" or u.endswith("/") else u), encoding="utf-8").read()
         return f"<url><loc>{SITE_URL}{u}</loc><lastmod>{ngay.cap_nhat('trang /' + u, ngay.noi_dung(t))}</lastmod>{sitemap_imgs(u)}</url>\n"
     open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(map(dong, urls)) + "</urlset>\n")
 
-build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_quan_ly(); build_misc()
+build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_bai_moi(); build_quan_ly(); build_misc()
 
 def cache_bust():
     """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""
     ver = {}
-    for f in ("style.css", "app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "quan-ly.js", "quan-ly.css"):
+    for f in ("style.css",) + TEP:
         ver[f] = hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
-    pat = re.compile(r'(assets/(style\.css|app\.js|shop\.js|shop-config\.js|addr\.js|demo\.js|quan-ly\.js|quan-ly\.css))"')
+    pat = re.compile(r'(assets/(' + "|".join(map(re.escape, ver)) + r'))"')
     for root, _, files in os.walk(OUT):
         for fn in files:
             if fn.endswith(".html"):
@@ -1062,4 +1134,4 @@ def giu_so():
             open(fp, "w", encoding="utf-8").write(t[:k] + "".join(manh))
 cache_bust(); bo_link_ngung_ban(); giu_so(); ve_san(); build_sitemap(); don_anh_chia_se()
 if GIAO_DIEN == "2026": ngay.luu()  # dựng thử giao diện khác thì không ghi ngày
-print("built", OUT, len(ARTICLES), "articles", len(GALLERY), "gallery")
+print("built", OUT, len(BAI), "articles", len(GALLERY), "gallery")

@@ -17,7 +17,17 @@
       mau('MAU3', 'Cây giống bầu lớn', 'Cây giống', 90000, 'cây', 'wiHeYPH8TF0', '', { show: false }));
     return { products: list, orders: [{ id: 'DON-MAU', time: Date.now() - 36e5, name: 'Khách mẫu', phone: '0900000000', address: 'Địa chỉ mẫu', items: '• Măng tre tươi (hàng mẫu) × 5 kg', total: 125000, note: 'Đơn mẫu để xem thử', status: 'Mới' }] };
   }
-  function read() { try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.products) return d; } catch (e) {} return seed(); }
+  // Bài mẫu cố ý viết dở, còn vài lỗi để bảng Chuẩn SEO có cái mà chỉ
+  function baiMau() {
+    return [{ id: 'BVMAU', tieuDe: 'Cách ngâm măng khô (bài mẫu)', nhom: 'Chế biến măng', tomTat: '', diaChi: 'cach-ngam-mang-kho-bai-mau', bia: '', video: 'https://www.youtube.com/watch?v=rY_yhNt1w0I', show: false, deleted: false, dang: 0, capNhat: Date.now(),
+      html: '<p>Bài mẫu để xem thử, không lên web thật.</p><p>Măng khô nên ngâm nước qua đêm cho mềm. Rửa sạch trươc khi ngâm ,thay nước vài lần. Sau đó luộc nhiều lần, mở nắp nồi và đổ nước sau mỗi lần luộc.</p>' }];
+  }
+  function read() {
+    var d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!d || !d.products) d = seed();
+    if (!d.posts) d.posts = baiMau();
+    return d;
+  }
   function write(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
   function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }
   window.DEMO = {

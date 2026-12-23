@@ -1,0 +1,1139 @@
+# Chữ viết ĐÚNG để thử phần soi chính tả của trang quản lý (thu-chinh-ta.js): không câu nào ở đây được bị báo.
+# Các câu và bài dưới đây là viết ra để thử, không phải nội dung của trang web, đừng lấy số liệu trong này dùng ở chỗ khác.
+# Máy báo oan chỗ nào thì thêm câu đó vào cuối nhóm hợp với nó, rồi sửa _src/quan-ly/chinh-ta.js.
+
+# ===== Câu có hai chữ trông giống một cụm viết sai =====
+Trên bàn trải một tấm khăn trắng.
+Cuối vườn có một bãi đổ rác hữu cơ để ủ phân.
+Người nuôi bò nên trồng thêm cỏ voi.
+Ở miền Bắc trồng tre vào tháng hai là hợp nhất.
+Ở miền Nam trồng tre vào đầu mùa mưa.
+Phía bắc trồng một hàng tre chắn gió.
+Thịt gà bỏ da, xé sợi nhỏ.
+Cá bỏ da, lọc xương rồi ướp.
+Anh ấy là cán bộ nông nghiệp của xã.
+Bộ Nông nghiệp vừa ra hướng dẫn mới.
+Hội Nông dân xã mở lớp dạy ghép cây.
+Dinh dưỡng cao tốt cho người ăn kiêng.
+Người dân cao tuổi trong xóm hay ra đây ngồi.
+Chính chị Lan là người trồng bụi tre này.
+Đúng chính ngày rằm thì cúng.
+Chúng thực sự thơm và giòn.
+Chúng thực ra là măng của giống khác.
+Chúng thực chất là rễ biến dạng.
+Người chăm gốc tre kỹ thì măng to.
+Tre này chưa chính thức có tên khoa học.
+Con số này chưa chính xác.
+Chất trồng lan thường dùng vỏ thông và than củi.
+Anh ấy chẳng nghỉ ngày nào.
+Ngày mưa nên chọn mặc áo dài tay.
+Xếp chồng lại thành từng lớp, bọc kín.
+Hai vợ chồng đến mua ba bụi giống.
+Vợ chồng ở quê trồng tre lấy măng.
+Vợ chồng em ra vườn từ sớm.
+Hai vợ chồng ra vườn từ sớm.
+Hai vợ chồng lấy tre làm nhà.
+Hai vợ chồng cùng làm.
+Chợ quê họp sớm, ra chợ giá rẻ hơn.
+Con mắc bệnh phải tách khỏi đàn ngay.
+Vật nuôi mắc bệnh cần cách ly.
+Chia đều vào các bát, rắc hành lên.
+Trồng cây che bóng cho cà phê.
+Cây che nắng cho luống rau.
+Dùng cây che phủ đất để giữ ẩm.
+Khách nào cô đặt hàng trước thì con để riêng.
+Cung cấp tốt nguồn đạm cho cây.
+Cây non cần bóng râm trong tháng đầu.
+Cây cần bóng mát lúc mới trồng.
+Dùng máy cắt sắt để cắt khung.
+Bón đúng cách cho nhiều củ hơn.
+Để củ lâu ngoài nắng sẽ xanh vỏ.
+Da mặt và vùng da mắt rất mỏng.
+Cây dài dễ đổ khi gió lớn.
+Rễ dài dễ gãy khi vận chuyển.
+Người dân trúng mùa măng.
+Nông dân trúng giá, ai cũng vui.
+Dùng dây lạc sau thu hoạch cho trâu bò ăn.
+Nên dùng nón lá khi ra đồng.
+Dạng cũ của mẫu đơn này đã bỏ.
+Dải nhiệt độ thích hợp từ 20 đến 30 độ.
+Trên đường có dải phân cách bằng cây xanh.
+Nguồn nước cạn dần nên phải tưới tiết kiệm.
+Cây thiếu nước dễ yếu và chậm lớn.
+Vườn rậm quá dễ sâu bệnh.
+Cây dễ phụ thuộc vào phân bón hóa học.
+Giày cỡ 40 vừa chân anh ấy.
+Đi đôi giày vừa chân cho đỡ mỏi.
+Giá đổ buôn khác với giá bán lẻ.
+Đang giảm nửa giá cho khách quen.
+Giảm nửa lượng muối nếu ăn nhạt.
+Bầu đất gồm cát, xơ dừa và phân bò hoai.
+Hỗn hợp gồm cát và tro trấu.
+Lá già chân tay hay mắt đều bị trầy.
+Gian hàng củ quả ở cuối chợ.
+Vùng này bị hạn nặng hai năm liền.
+Ngâm nghêu cho nhả hết cát rồi rửa sạch.
+Rửa măng cho hết cát.
+Khi trúng mùa thì giá lại xuống.
+Khi trúng gió nên nằm nghỉ nơi kín.
+Trồng khoai khó nắm bắt đúng lúc thu hoạch.
+Măng khô hạng nhất có màu vàng đều.
+Lan hoa trắng nở vào mùa xuân.
+Đây là cây dây leo nên cần làm giàn.
+Người mẹ lo đủ ba bữa cho con.
+Mình phải lo đủ thứ việc.
+Hai việc này làm song song với nhau.
+Làng hương ở ven sông có từ lâu đời.
+Lá che kín mặt đất nên cỏ khó mọc.
+Dùng lá che nắng cho cây con.
+Để lắng khoảng 30 phút rồi gạn lấy nước trong.
+Anh đội mũ trắng đứng cạnh bụi tre.
+Công nhân đội mũ nhựa khi làm việc.
+Xem thêm trong danh mục măng khô.
+Bánh nhân trứng muối rất ngon.
+Đợi nhân chín rồi tắt bếp.
+Cây non rễ còn yếu, tránh bón phân đậm.
+Trời nóng nên tưới nhiều hơn.
+Đất nóng nên cần phủ rơm quanh gốc.
+Nước củ dền có màu đỏ tươi.
+Pha các loại phân theo tỉ lệ in trên bao.
+Nhà nghỉ còn phòng trống cuối tuần.
+Phần lạc rang giã dập, rắc lên trên.
+Hàng rào che gió cho vườn ươm.
+Hàng rào che chắn quanh chuồng.
+Rễ cong queo vì chậu quá nhỏ.
+Chất lượng siêu tốt mà giá vừa phải.
+Cái sàng tre dùng để sàng gạo.
+Thang tre nhẹ mà chắc.
+Người ta thường chú ý đến màu măng.
+Bà con thường chú trọng khâu chọn giống.
+Tinh thần tốt giúp mau khỏi bệnh.
+Thân tre thẳng nên dễ chẻ.
+Đây là sự hỗ trợ lớn cho bà con.
+Tách da gà ra khỏi thịt.
+Kê tủ giày cạnh cửa ra vào.
+Hai đội đá hết sức để giành chiến thắng.
+Nông dân phải tranh nhau để giành lấy nguồn nước.
+Đóng tiếp ba bao nữa là đủ đơn.
+Thực phẩm sạch Nông Trại Hạnh Phúc giao tận nhà.
+Măng sạch Nông Trại Hạnh Phúc được luộc kỹ.
+Măng khô Nông Trại Hạnh Phúc không tẩm hóa chất.
+Tre giống Nông Trại Hạnh Phúc có bầu rễ khỏe.
+Măng tươi Nông Trại Hạnh Phúc giao trong ngày.
+Mua măng ngon Nông Trại Hạnh Phúc ở đâu?
+Cảm ơn bà con đã ghé Nông Trại Hạnh Phúc.
+Chào mừng đến với Nông Trại Hạnh Phúc.
+Trồng cây che bóng rồi mới trồng cà phê.
+Cứ hai năm thì thay chậu một lần.
+Cắm cọc tre giữ cây khỏi đổ ngã.
+Mỗi bụi chỉ nên giữ lại từ năm đến bảy cây mẹ.
+Bẻ măng lúc sáng sớm khi còn sương.
+Măng lứa đầu thường nhỏ, lứa sau to hơn.
+Năm nay gốc tre đã to bằng bắp chân.
+Đợt lạnh vừa rồi làm rụng nhiều lá.
+Cho da giòn hơn thì ngâm nước đá.
+Ngâm nước đá cho da giòn.
+Chọn lọc cho lên thành cây mẹ mới.
+Vườn có hai lối đi rộng để xe vào chở hàng.
+Dưới gốc có chất một đống rơm.
+Trời chuyển lạnh thì măng ra chậm.
+Lấy vỏ trấu trộn với đất cho tơi.
+Mang giày cao cổ để tránh gai.
+Trồng xen đậu phộng giữa hai hàng tre.
+Cây mọc thành bụi dày, gốc sát nhau.
+Bón thúc sau khi thu hoạch xong lứa đầu.
+Giữ lại những cây to, thẳng, không sâu bệnh.
+Nắng gắt làm cháy lá non.
+Măng luộc xong vớt ra, xả nước lạnh.
+Đổ nước ngập măng, luộc mở nắp vung.
+Nước luộc lần đầu phải đổ bỏ.
+Dao phải sắc thì vết cắt mới gọn.
+Chặt sát gốc, đừng để lại gốc cao.
+Lấy đất lấp kín hố rồi nén nhẹ.
+Đào hố sâu 50 cm, rộng 60 cm.
+Mỗi hố bón 10 kg phân chuồng hoai mục.
+Ở đây đất cát pha, thoát nước nhanh.
+Tưới đẫm một lần rồi để ráo.
+Trồng dày quá cây sẽ tranh nhau ánh sáng.
+Sau ba năm bụi tre cho măng đều.
+Bà con ở Đắk Lắk trồng nhiều lắm.
+Xe tải nhỏ chở được hai trăm cây giống.
+Bọc bầu bằng bao bố ướt để giữ ẩm.
+Khách ở xa thì gửi xe khách hoặc chuyển phát.
+Cây về tới nơi nên để chỗ mát một hai ngày.
+Lá vàng rụng bớt sau khi trồng là bình thường.
+Cứ sau mưa lớn lại phải xới đất cho thoáng.
+Dùng rơm, cỏ khô tủ quanh gốc, cách thân một gang tay.
+Măng nứa nhỏ hơn măng tre nhiều.
+Gói lá chuối tươi thì măng thơm hơn.
+Người dân nên chọn giống rõ nguồn gốc.
+Bà con nông dân nên tưới vào sáng sớm.
+Ra đồng không đội nón nên bị say nắng.
+Trà là thức uống quen thuộc của người Việt.
+Măng khô đang giá tốt, bà con tranh thủ mua.
+Hiện măng tươi đang giá 30 nghìn một ký.
+Hoa lan đang nở rộ.
+Nước chưa lắng hết cặn thì đợi thêm.
+Măng chưa luộc kỹ còn vị đắng.
+Măng chưa chín thì hầm thêm.
+Măng chưa kịp phơi nên bị mốc.
+Sữa chưa tiệt trùng thì không nên uống.
+Tủ lạnh sửa chưa xong.
+Nấu bị lạt thì nêm thêm muối.
+Quần áo bị lấm bùn đất.
+Xâu thịt vào que rồi nướng.
+Xâu vào dây lạt cho dễ xách.
+Hai vợ chồng trẻ mới ra riêng.
+Đất lở ra từng mảng.
+Bóc lớp vỏ lột ra để riêng.
+Cây chiết ra rễ sau hai tháng.
+Lớp lá mục dày ra theo từng năm.
+Thuê xe chở lên rẫy.
+Lấy tre chẻ lại cho nhỏ hơn.
+Rắc tro lên mặt đất.
+Phủ một lớp tro lên trên.
+Dùng tro bếp trộn với phân chuồng.
+Lấy tro bón quanh gốc.
+Đốt lá khô làm tro bón cây.
+Để tro nguội hẳn rồi mới bón.
+Thêm tro trấu cho đất tơi xốp.
+Cây nứa trước nhà đã cao lắm.
+Mua nứa cây về đan rổ.
+Bông sen giữa hồ nở sớm.
+Bón phân bốn lần một năm.
+Ở đây đủ loại cây giống.
+Phủ rơm dày đủ để giữ ẩm.
+Trộn đất với cát khoảng ba phần.
+Làn da dễ kích ứng thì tránh nhựa măng.
+Những chiếc măng đầu mùa rất ngọt.
+Mùa gặt cần thợ nhiều.
+Người chẻ tre phải khéo tay.
+Đồ uống lạnh nên dùng ít thôi.
+Măng ngọt nên nấu gì cũng ngon.
+Giống này chịu hạn nên hợp vùng khô.
+Đất dốc nên nước thoát nhanh.
+Cây còn nhỏ nên chưa cho măng.
+Gỗ mềm nên dễ đục.
+Khách đã đặt nên con để dành lại.
+Cây dễ đổ nên phải cắm cọc.
+Mưa nhiều nên măng mọc nhanh.
+Măng mọc nên phải vun gốc.
+Nước sôi nên cẩn thận kẻo bỏng.
+Trùn sợ sáng, nên luống phải tối.
+Đất dốc nên luống phải làm ngang.
+Ủ lâu quá nên men yếu dần.
+Trời lạnh nên mầm lên chậm.
+Nước sông rút nên bờ dễ lở.
+Hàng về chậm nên giá có tăng chút.
+
+# ===== Chữ ít gặp trong vườn, trong bếp, khi bán hàng =====
+Măng khô không xông lưu huỳnh.
+Có loại măng bị xông diêm sinh cho trắng.
+Xông hơi bằng lá tre, lá sả cho khỏe người.
+Xông khói thịt trong bếp củi.
+Cà phê rang mộc, không tẩm bơ.
+Rang mộc rồi xay bằng cối đá.
+Bàn ghế để mộc, không sơn.
+Gắn nơ đỏ lên hộp quà.
+Buộc nơ cho giỏ quà Tết.
+Cơm lam nướng trong ống tre.
+Ăn cơm lam chấm muối vừng.
+Bánh gio gói lá chít.
+Gà bị rù, bỏ ăn hai hôm.
+Bệnh gà rù lây rất nhanh.
+Rà lại đơn hàng trước khi gửi.
+Rá tre đựng rau rất bền.
+Vo gạo bằng rá tre.
+Đan rá, đan rổ là nghề của làng.
+Bệnh thán thư làm đốm lá.
+Phun thuốc trị thán thư trên lá sầu riêng.
+Bún ngan nấu măng khô.
+Miến ngan ăn kèm măng.
+Thịt ngan hầm măng tươi.
+Nuôi ngan thả ao.
+Cá bống kho tiêu ăn với măng luộc.
+Phơi măng trên nong, trên nia.
+Cái nong tre phơi được năm ký măng.
+Thùng mút giữ lạnh rất tốt.
+Lót mút xốp quanh thùng.
+Tre bị mọt ăn từ bên trong.
+Ngâm tre xuống ao để chống mọt.
+Mọt đục thành lỗ li ti.
+Măng khô để lâu dễ bị mọt.
+Cá nục kho măng rất đưa cơm.
+Chuối chín nục trên cây.
+Lẩu cá lăng măng chua.
+Cá lăng nấu măng chua cay.
+Mấy rày mưa hoài nên măng mọc nhiều.
+Cái rế tre để lót nồi.
+Đan rế bằng nan tre.
+Món ăn dân dã của người miền núi.
+Hương vị dân dã, đậm đà.
+Ráp khung giàn bằng cây tầm vông.
+Ráp lại từng thanh cho chắc.
+Tẩy giun sán cho bò định kỳ.
+Bón phân xong thì san phẳng mặt luống.
+San đất cho bằng rồi mới trồng.
+Trấu dùng làm chất độn chuồng.
+Độn chuồng bằng trấu dày mười phân.
+Cơm độn khoai thời khó khăn.
+Ong làm tổ trong bọng cây.
+Lúa đang làm đòng thì cần nhiều nước.
+Hớt bỏ lớp váng nổi trên mặt.
+Vớt váng mỡ cho nước dùng trong.
+Nước luộc măng nổi váng trắng.
+Chắt nước ra, để măng cho ráo.
+Chắt bỏ nước đầu, đổ nước mới vào.
+Chắt lấy nước cốt chanh.
+Mưa hắt vào làm ướt măng đang phơi.
+Che bạt kẻo mưa hắt.
+Sọt tre đựng măng rất thoáng.
+Một sọt măng nặng chừng hai chục ký.
+Đan sọt, đan bồ bằng tre già.
+Xếp măng vào sọt, lót lá chuối.
+Cá lóc nướng ống tre.
+Lóc xương, lóc thịt cho sạch.
+Xóc đều với gia vị rồi để mười phút.
+Xóc măng với muối cho ra bớt nước.
+Vót đũa tre từ cây già ba năm.
+Vót nan thật mỏng để đan rổ.
+Ngồi vót tăm bên hiên nhà.
+Bện chổi bằng rơm nếp.
+Bện dây thừng từ sợi tre.
+Rã đông măng trong ngăn mát.
+Để măng rã đông tự nhiên.
+Viên phân rã ra từ từ trong đất.
+Bửa củi cho kịp bữa chiều.
+Bửa đôi trái cau.
+Canh gà lá giang chua thanh.
+Lạt giang dẻo hơn lạt tre.
+Cây giang mọc nhiều ở rừng Tây Bắc.
+Đào hố sâu ba tấc.
+Trồng cách nhau năm tấc.
+Mỗi hàng cách hai tấc.
+Mầm cao chừng một tấc thì bón thúc.
+Cây hợp khí hậu ôn đới.
+Nhựa măng dính vào da gây rát.
+Tay bị rát vì ớt.
+Ăn măng chưa luộc dễ bị rát cổ.
+Lá rũ xuống vì thiếu nước.
+Cây héo rũ sau hai ngày nắng.
+Cành rũ xuống sát đất.
+Lá non rũ là dấu hiệu úng rễ.
+Rưới nước sốt lên măng.
+Rưới nước mắm gừng lên thịt vịt.
+Rây bột cho mịn.
+Dùng rây lọc cho hết cặn.
+Quả sấu dầm đường.
+Vịt om sấu ăn với bún.
+Vãi phân đều quanh gốc.
+Gieo vãi hạt cỏ trên đất trống.
+Tránh làm rơi vãi phân ra đường.
+Gà ri thả vườn thịt chắc.
+Cà ri gà nấu măng.
+Dời cây sang chỗ mới vào đầu mùa mưa.
+Dời chậu vào chỗ râm.
+Hầm cho chân giò thật rục.
+Mít chín rục trên cây.
+Cá trê kho gừng.
+Cá trê lai lớn nhanh.
+Cầm rựa ra vườn chặt tre.
+Cái rựa này mài rất bén.
+Dùng rựa phát sạch cỏ quanh gốc.
+Lá xanh thẫm là cây khỏe.
+Vỏ măng chuyển màu nâu thẫm.
+Da rám nắng vì làm đồng.
+Vụ này được hai trăm giạ lúa.
+Vùng nước lợ khó trồng tre.
+Phân dơi bón cho cây ăn trái.
+Đất nhiễm mặn, nước lợ vào ruộng.
+Xổ giun cho heo con lúc hai tháng.
+Mảnh đất bên hông nhà trồng được chục bụi.
+Hông nhà có giàn bầu.
+Nồi gang giữ nhiệt lâu.
+Cách gốc một gang tay.
+Lấy gang tay đo cho nhanh.
+Cá ươn thì đừng nấu với măng.
+Bò cuốn lá lốt nướng than.
+Trồng lá lốt dưới tán tre.
+Gieo sạ lúa vào tháng mười một.
+Sạ lúa xong thì tháo nước.
+Heo nái đẻ được mười con.
+Nuôi lợn nái sinh sản.
+Nọc tiêu làm bằng cây lồng mức.
+Cắm nọc cho tiêu leo.
+Trồng tiêu cần chọn nọc sống.
+Cuộng rau muống giòn sần sật.
+Lấy cuộng rơm khô để nhóm lửa.
+Thịt thăn xào măng tươi.
+Thăn bò thái mỏng, ướp tỏi.
+Hun khói đuổi muỗi cho bò.
+Thịt hun khói treo gác bếp.
+Dừa lùn cho trái sớm.
+Giống tre lùn trồng làm cảnh.
+Đất bị dẽ lại sau mưa lớn.
+Rinh ngay về nhà một bao măng.
+Mua hai túi rinh thêm một túi nhỏ.
+Lườn gà luộc xé sợi.
+Thịt lườn trộn với măng chua.
+Bọ xít, rệp sáp, rầy nâu hại lá non.
+Nhện đỏ chích hút nhựa lá.
+Sâu vòi voi đục vào măng non.
+Bệnh sọc tím trên thân măng.
+Măng bị thối nhũn khi mưa dầm.
+Giăng dây quanh vườn để bò khỏi vào.
+Trải bạt, phơi hai nắng là khô.
+Một nắng hai sương mới có hạt gạo.
+Lấy đất phù sa đắp quanh gốc.
+Đất thịt nặng thì trộn thêm cát.
+Bầu ươm đục lỗ thoát nước.
+Dây khoai lang bò kín mặt luống.
+Chum sành đựng măng chua.
+Hũ sành muối măng ngon hơn hũ nhựa.
+Vại sành ủ dưa, muối cà.
+Đòn gánh tre dẻo và bền.
+Quang gánh kẽo kẹt trên đường làng.
+Cái gùi tre đựng măng rừng.
+Đeo gùi lên rẫy hái măng.
+Phên tre che gió bên chái bếp.
+Chõng tre kê trước hiên nhà.
+Nằm võng dưới bóng tre.
+Cái thúng, cái mủng, cái nia.
+Dần, sàng, nong, nia đều đan bằng tre.
+Lờ, đó bắt cá đan bằng nan tre.
+Bè tre thả trôi theo dòng suối.
+Ống điếu làm bằng gốc tre.
+Tre đằng ngà vàng óng.
+Lũy tre làng xanh mướt.
+Tre gai mọc ken dày như tường.
+Tầm vông đặc ruột, làm cột rất chắc.
+Trúc quân tử trồng trước cổng.
+Nứa tép dùng đan phên.
+Luồng Thanh Hóa thân to, thẳng.
+Mai, vầu, bương đều cho măng ăn được.
+Măng vầu đắng, măng nứa nhỏ mà ngọt.
+Măng lay, măng le mọc nhiều ở Tây Nguyên.
+Măng le khô nấu canh rất ngon.
+Măng tầm vông non ăn hơi đắng.
+Măng trúc nhỏ, giòn, hợp xào bò.
+Măng bát độ to, nhiều nước.
+Măng điền trúc ngọt, ít xơ.
+Măng mạnh tông ruột trắng, vị ngọt.
+Măng lưỡi lợn phơi khô để dành Tết.
+Măng củ hầm chân giò.
+Măng nụ, măng lá, măng rối.
+Măng rối giá rẻ hơn măng lưỡi.
+Bóng bì, mọc, nấm hương nấu với măng.
+Nấu giả cầy với măng khô.
+Cháo vịt, gỏi măng cụt.
+Gỏi măng tươi tôm thịt.
+Măng ớt ngâm giấm, tỏi.
+Măng ngâm chua cay ăn với phở.
+
+# ===== Chữ ít gặp trong chuyện thường ngày =====
+con rể tương lai
+anh rể em làm nghề mộc
+gảy đàn bên bếp lửa
+quyển kỷ yếu của lớp
+kỷ luật và chăm chỉ
+váy xống gọn gàng
+chong đèn thức khuya
+đốt đèn chong suốt đêm
+bắt chước người đi trước
+châu chấu ăn lá non
+con chấu chấu bay qua
+trảy hội mùa xuân
+trảy quả chín trước
+môi nẻ vì trời hanh
+đất ruộng nẻ chân chim
+gót chân nứt nẻ
+nép mình bên bờ suối
+mặt đường lồi lõm
+gốc cây lồi ra ngoài
+chuyện bếp núc trong nhà
+nợ nần chồng chất
+trời nóng nực khó chịu
+hạt dẻ rang muối
+da dẻ hồng hào
+phong trào dấy lên khắp nơi
+nguồn nước dồi dào
+dồi lợn nướng than
+trau dồi kinh nghiệm
+rau muống xào tỏi
+con cái khôn lớn
+không khôn khéo bằng chị
+chuộc lại mảnh đất cũ
+cắc cớ hỏi nhau
+hàng cây xanh biếc
+nước biển xanh biếc
+phác thảo khu vườn
+bản phác họa đơn giản
+cá vược nướng muối
+đồ đạc trong nhà
+đo đạc ruộng đất
+dây thít nhựa buộc hàng
+dư luận xôn xao
+tin này làm xôn xao cả xóm
+xâu chuỗi các sự việc
+xâu kim giúp bà
+một xâu cá nướng
+chà xát nhẹ tay
+xát muối lên mặt trong
+cọ xát vào nhau
+sức chịu cọ xát tốt
+gió se lạnh đầu thu
+se lại thành sợi nhỏ
+mặt măng se lại thì trở
+vết cắt se khô
+cây sanh thế đẹp
+chị vừa sanh em bé
+sa sút tinh thần
+bệnh sa dạ con ở bò
+phù sa bồi đắp
+xói mòn đất dốc
+chống xói lở bờ sông
+giữ trọn lời hứa
+trọn vẹn tình quê
+trọn gói vận chuyển
+buổi trưa nắng gắt
+trưa nay ăn gì
+nhà nào nhà nấy đỏ lửa
+ai nấy đều khen
+việc ai nấy làm
+khiếu nại với xe khách
+sừng nai treo tường
+ở Đồng Nai trồng nhiều
+lon sữa bò đong gạo
+hai lon nước ngọt
+màu xanh lam
+chàm lam phủ núi
+suốt ba tháng ròng
+ròng rã mấy năm trời
+nước ròng nước lớn
+máy chạy ro ro
+rì rào trong gió
+thối rữa cả đống
+lá mục rữa thành mùn
+tiếng than thán của bà
+côn trùng gây hại
+bẫy côn trùng bằng đèn
+dao cùn cắt không ngọt
+lưỡi dao đã cùn
+tiếng cười rộn rã
+nhộn nhịp rộn ràng ngày Tết
+chữ viết nắn nót
+nắn lại cành cho thẳng
+cành cong uốn nắn dần
+bay lượn trên trời
+con đường uốn lượn
+nghiên cứu giống mới
+tống hết hàng tồn
+chông chênh trên cầu khỉ
+cắm chông quanh bẫy
+vươn vai đón nắng
+hương thơm vương trên áo
+trông ngóng tin nhà
+ngóng khách suốt buổi
+táng đường thốt nốt
+lâng lâng dễ chịu
+bấm nút là chạy
+kem mút của trẻ con
+khát nước giữa trưa
+khao khát được về quê
+chén bát sứt mẻ
+cỏ mọc lút đầu người
+thút thít khóc
+xếp hạng bét lớp
+đôn đốc công việc
+giám đốc công ty
+tốc độ lớn nhanh
+gió tốc mái nhà
+tăng tốc cuối vụ
+trâu húc nhau
+đêm nghe tiếng mìn nổ
+nổi lềnh bềnh trên nước
+mẹ hay bênh con út
+võ cổ truyền
+học võ mỗi tối
+ngũ cốc nguyên hạt
+mâm ngũ quả ngày Tết
+bột ngũ vị hương
+trốn lẩn sau bụi tre
+lẩn quẩn trong nhà
+trời sẩm tối
+sạt lở đất ven sông
+lở loét miệng
+sà vào lòng mẹ
+nắng chang chang
+vách đá cheo leo
+gỗ trắc quý hiếm
+trắc trở đủ đường
+xử phạt trừng trị nghiêm
+trân trọng cảm ơn quý khách
+trân quý tình cảm bà con
+nôn nao chờ Tết
+không hề nao núng
+con nít trong xóm
+cãi nhau như con nít
+lữ khách phương xa
+lữ đoàn đóng quân
+công ty lữ hành
+im lặng nhìn nhau
+lặng lẽ làm việc
+đêm khuya vắng lặng
+người dưng nước lã
+tự dưng trời mưa
+dắt díu nhau đi chợ
+bà rầu rĩ cả ngày
+buồn rầu vì mất mùa
+rập khuôn máy móc
+bẫy sập rầm một tiếng
+tiếng máy nổ rầm rầm
+mặt rỗ vì bệnh cũ
+rục rịch chuẩn bị Tết
+nay đây mai đó, rày đây mai đó
+hiệu quả rõ rệt
+khác biệt rõ rệt
+hoang dã và mộc mạc
+động vật hoang dã
+dường như ai cũng thích
+giấy dó truyền thống
+mồ hôi ràn rụa
+giấy ráp đánh bóng tre
+lắp ráp tủ gỗ
+giáp ranh hai xã
+hàng rào giáp ranh
+tay run vì lạnh
+chân run rẩy
+râm ran tiếng ve
+tiếng cười râm ran
+tin đồn lan nhanh
+nghe đồn giống này ngon
+đồn điền cao su
+cái đôn sứ cạnh ghế
+rạn san hô dưới biển
+san sẻ khó khăn
+man mát buổi sớm
+nếp nhăn hằn sâu
+dấu chân in hằn trên đất
+độn thêm rơm cho ấm
+buổi liên hoan cuối năm
+hân hoan đón khách
+nhận khoán vườn cà phê
+giao khoán cho từng hộ
+khoán sản phẩm theo ngày
+ghé mạn thuyền
+mạn phía tây có núi
+nhà có tang
+đám tang ông cụ
+búng tay một cái
+nước có phèn
+đất phèn chua
+làm ăn đàng hoàng
+đi về phía đàng sau
+bọng nước trên da
+quầng thâm dưới mắt
+giảng giải cho con
+bài giảng dễ hiểu
+khăng khăng một mực
+vụng về tay chân
+bồng con trên tay
+bế bồng con nhỏ
+nước mắt lã chã
+bồng bềnh trên sóng
+bùng phát dịch bệnh
+lửa bùng lên
+cây bàng trước sân
+bàng hoàng khi nghe tin
+trổ đòng đều
+bón đón đòng
+sữa nổi váng
+chắt lọc từng câu chữ
+chắt chiu từng đồng
+mưa rụt rè gõ cửa
+rụt tay lại
+ngột ngạt vì đông người
+chết ngạt vì thiếu khí
+hàng quá đát
+đột ngột đổi trời
+đột xuất có việc
+hắt hơi liên tục
+ánh sáng hắt xuống sàn
+mai mốt ghé lại
+mốt nữa mới có hàng
+trào lưu mốt mới
+sản lượng giảm sút
+sa sút rõ rệt
+trồng trọt và chăn nuôi
+nghề trồng trọt lâu đời
+mưa lụt kéo dài
+nhà bị ngập lụt
+ông bụt hiện lên
+tát nước vào ruộng
+tát ao bắt cá
+bộc lộ cảm xúc
+chim hạc đậu trên lưng rùa
+đường xóc nên xe chạy chậm
+hộc tủ đựng giấy tờ
+bện tóc cho con gái
+xinh xắn dễ thương
+bé gái rất xinh
+bỡ ngỡ ngày đầu
+đẽo gọt cẩn thận
+dây thun co giãn
+thư giãn cuối tuần
+giãn cách hai mét
+vội vã ra bến xe
+mãnh liệt và bền bỉ
+rẽ phải ở ngã ba
+rẽ trái đi thêm một cây số
+rời rã cả người
+đi mãi không tới
+mải mê làm vườn
+mải chơi quên giờ
+đỉa bám vào chân
+hủ tiếu nấu măng
+hủ tục lạc hậu
+lả lướt theo gió
+đói lả người
+ngỏ lời cảm ơn
+bỏ ngỏ cánh cửa
+lảng tránh câu hỏi
+truyện cổ tích cây tre trăm đốt
+kể truyện cho cháu nghe
+đọc truyện trước khi ngủ
+trú mưa dưới mái hiên
+nơi trú ngụ của chim
+tạm trú ở xã
+triều cường dâng cao
+thủy triều lên xuống
+công dụng của măng
+sử dụng đúng cách
+áp dụng cho cây con
+vật dụng trong bếp
+dậm chân tại chỗ
+dụi mắt nhìn kỹ
+nói dối bị phạt
+gian dối trong buôn bán
+nắng dọi vào cửa sổ
+ngu dốt và lười biếng
+học dốt nhưng chăm làm
+dở dang công việc
+dang tay đón cháu
+tính dễ dãi
+nước dãi chảy ra
+dãi nắng dầm mưa
+giai điệu quen thuộc
+các giai đoạn phát triển
+con gián trong bếp
+gián tiếp gây hại
+làm gián đoạn việc giao hàng
+nhấc nồi xuống khỏi bếp
+nhấc máy gọi điện
+nhấc chân lên
+nấp sau bụi rậm
+chỗ ẩn nấp của chuột
+phẫn nộ vì hàng giả
+lén lút bán hàng
+nhìn lén qua khe cửa
+lán trại giữa rừng
+dựng lán ngủ qua đêm
+dây chun buộc miệng túi
+chốn cũ quen thuộc
+về lại chốn quê
+con chồn bắt gà
+cà phê chồn
+ôn lại chuyện xưa
+ôn thi cuối kỳ
+thái độ ôn hòa
+nói năng tặn tiện
+lỡ trót hẹn rồi
+trót lọt qua cửa
+nắng rát mặt
+bỏng rát ngoài da
+mâm cỗ ngày giỗ
+nấu cỗ cưới
+ăn cỗ đầu làng
+dây chão buộc trâu
+rả rích suốt đêm
+mưa rả rích
+Việt Nam quê hương
+người Việt ở nước ngoài
+quang đãng sau mưa
+phong quang sạch đẹp
+hiến dâng cho đời
+dâng hương lên bàn thờ
+dan díu với nhau
+văng ra khỏi xe
+nói văng mạng
+sảng khoái tinh thần
+thôn xóm yên bình
+nông thôn mới
+thôn trên xóm dưới
+thanh niên trong xã
+niên vụ năm nay
+tổn thất nặng nề
+tổn thương rễ
+bang giao hai nước
+áng chừng ba ký
+rao vặt trên mạng
+tiếng rao đêm
+tri thức nhà nông
+tri ân khách hàng
+tri kỷ của tôi
+tụt huyết áp
+giá tụt mạnh
+tụt lại phía sau
+kẽ tay kẽ chân
+mọc ở kẽ lá
+tròng trắng trứng gà
+xoay xở đủ kiểu
+vài giây đồng hồ
+giây phút bình yên
+phụt tắt giữa chừng
+giáng một đòn mạnh
+giáng sinh an lành
+rạng sáng hôm sau
+rạng rỡ nụ cười
+dạn dày sương gió
+vật nuôi dạn người
+làn da mịn màng
+làn khói bếp chiều
+làn nước trong veo
+nặn bánh trôi
+nặn mụn không đúng cách
+ranh đất giữa hai nhà
+chơi ranh với nhau
+sợ cá sấu
+quảng cáo trung thực
+quảng bá nông sản
+tã lót cho bé
+kiêng cữ sau sinh
+ở cữ một tháng
+uống theo từng cữ
+cực khổ tột cùng
+đỉnh cao tột bậc
+mông má lại cái ghế
+chó cắn vào mông
+đi tót ra vườn
+cây lung lay
+lay gốc xem có chắc
+lay động lòng người
+chạy toáng lên
+hét toáng lên
+dời đô về Thăng Long
+di dời chuồng trại
+đổi dời theo năm tháng
+gọng kính bị gãy
+gọng vó bằng tre
+cáng đáng việc nhà
+giục khách nhận hàng
+thúc giục mãi mới đi
+mót lúa sau mùa
+lơ đãng nhìn ra sân
+bứt lá già bỏ đi
+bứt rứt không yên
+răn dạy con cháu
+lời răn của ông bà
+bưởi bị rám quả
+gót giày mòn vẹt
+gót chân đau
+bứt rứt khó chịu
+giương cung bắn
+giương mắt nhìn
+rương gỗ đựng quần áo
+lên nương hái ngô
+nương rẫy bậc thang
+nương tựa vào nhau
+son môi màu cam
+vợ chồng son
+sắt son một lòng
+át cả tiếng nói
+mùi hắc át mùi thơm
+tàng cây rợp bóng
+bảo tàng đồng quê
+hiện vật bảo tàng
+con dơi bay trong đêm
+vải quần chùng quá
+kéo chùng dây xuống
+con trăn quấn cành cây
+trăn trở nhiều đêm
+đi chầm chậm thôi
+bôn ba khắp nơi
+rận chó bám đầy
+gió lộng trên đê
+lặn xuống đáy ao
+mặt trời lặn
+mặt trời lặn sau rặng tre
+trạm y tế xã
+trạm bơm nước
+nhân sâm ngâm rượu
+gà hầm sâm
+tiếng mõ trâu
+gõ mõ tụng kinh
+rúc vào nách mẹ
+gà con rúc dưới cánh
+ru con ngủ
+lời ru của mẹ
+mẩu gỗ thừa
+mẩu chuyện vui
+chú cún con
+giật thót mình
+thót tim vì sợ
+an nhàn tuổi già
+công việc nhàn hạ
+chơi xổ số
+thuốc xổ cho gà
+hùn vốn làm ăn
+đau hông vì ngồi lâu
+vầng trăng tròn
+neo thuyền vào gốc cây
+tóc cắt ngắn, áo cộc tay
+con rết trong đống củi
+rò rỉ nước
+rò điện nguy hiểm
+đường ống bị rò
+gang thép
+mực ươn, tôm ươn
+đau háng vì đạp xe
+cái nôi của nghề đan lát
+đưa nôi ru cháu
+rắn lột, lốt rắn
+nốc cạn chén rượu
+rượu trâm bầu
+heo nái mang thai
+mồ mả tổ tiên
+tảo mả cuối năm
+reo hò cổ vũ
+thông reo vi vu
+xướng tên từng người
+nọc rắn độc
+nọc ong chữa bệnh
+bẹ tre cuộng rau
+hun đúc ý chí
+hun chuột trong hang
+gió thốc vào nhà
+lùn tịt một mẩu
+nấm lùn bảy chú
+đút cơm cho bé
+đút tay vào túi
+đút lò bánh mì
+rinh giải thưởng về
+trối trăng trước khi mất
+tâng bốc quá lời
+chinh phục đỉnh núi
+chằng néo cẩn thận
+bắt tréo chân
+chặng đường dài
+chặng cuối cùng
+điềm gở đầu năm
+
+# ===== Bài viết thử (23 bài) =====
+Sáng nay trời se lạnh, sương còn đọng trên lá, bố con tôi dắt nhau ra vườn sớm để kịp hái lứa măng đầu mùa. Đất sau mưa mềm, chỉ cần cầm thuổng xắn nhẹ một đường là búp măng rời gốc, trắng nõn. Măng vừa cắt lên phải đem vào bóng râm ngay, để ngoài nắng nửa tiếng là vỏ khô, ruột bắt đầu đắng.
+Tre Tứ Quý khác với tre làng ở chỗ ra măng gần như quanh năm. Mùa mưa một bụi có thể cho mười mấy búp, mùa khô thì ít hơn, nhưng nếu tưới đủ nước và tủ gốc kỹ thì vẫn có măng ăn đều. Nhiều bà con hỏi trồng bao lâu thì được thu, tôi thường trả lời rằng cây giống khỏe, trồng đúng cách thì khoảng mười hai đến mười tám tháng là bắt đầu có măng, còn muốn thu ổn định thì phải chờ sang năm thứ ba.
+Hố trồng nên đào trước ít nhất nửa tháng, mỗi chiều sáu mươi phân, bón lót phân chuồng hoai trộn với một ít vôi bột và lân. Đất đồi dốc thì đào theo đường đồng mức để giữ nước, đất trũng thì phải lên liếp cao, xẻ rãnh thoát nước, vì tre chịu hạn giỏi nhưng rất sợ ngập úng. Khi đặt cây xuống, nhớ rạch bỏ bầu ni lông, tránh làm vỡ bầu, lấp đất ngang mặt bầu rồi nén chặt tay, tưới đẫm nước.
+Tháng đầu tiên cứ hai ngày tưới một lần, những hôm nắng gắt thì tưới mỗi ngày vào sáng sớm hoặc chiều mát. Cây mới trồng chưa bám rễ, gió lớn dễ lay gốc, nên cắm thêm một cọc tre rồi buộc lại cho chắc. Cỏ dại quanh gốc phải nhổ sạch, lấy chính cỏ khô, rơm rạ, vỏ trấu tủ lại cho đất ẩm và tơi xốp.
+Sang năm thứ hai, mỗi bụi chỉ giữ lại bốn đến sáu cây mẹ khỏe, những cây còi cọc, cụt ngọn hay mọc chen giữa bụi thì chặt bỏ. Đừng tiếc, vì bụi thoáng thì nắng lọt được xuống gốc, măng mới mập và ít sâu bệnh. Sau mỗi đợt thu hoạch lại bón thúc một lần, dùng phân hữu cơ là chính, đạm chỉ cần rải mỏng quanh tán, cách gốc ba bốn chục phân.
+Rầy, rệp sáp và vòi voi là ba loại hay gặp nhất. Vòi voi đục vào búp non làm măng thối từ trong ra, nhìn bên ngoài chỉ thấy một chấm nhỏ. Cách rẻ tiền mà hiệu quả là bọc túi lưới cho búp măng ngay khi vừa nhú khỏi mặt đất, đồng thời bắt con trưởng thành vào lúc trời mát. Chúng tôi hạn chế phun thuốc, khi nào thật cần mới dùng chế phẩm sinh học.
+Tre lớn nhanh nên cần nhiều nước. Có lần cả tháng không mưa, giếng cạn trơ đáy, lá tre cuốn lại như chiếc lá chuối phơi nắng, cả nhà phải chở từng can nước từ suối về cứu vườn. Từ đó tôi đào thêm một ao nhỏ, lót bạt, vừa nuôi cá vừa trữ nước tưới. Người làm nông sợ nhất là chủ quan, trời đất đâu có báo trước cho mình.
+Bà con ở vùng Tây Nguyên, Đông Nam Bộ hay miền Trung đều trồng được giống tre này. Miền Bắc có mùa đông lạnh, cây sẽ chậm lớn trong mấy tháng rét, sang xuân lại bật chồi mạnh. Nếu vườn ở nơi có sương muối thì nên che chắn cho cây con năm đầu.
+
+Cách nấu bún măng vịt ngon như quán: chọn con vịt cỏ chừng một ký tám, thịt chắc, da vàng nhạt. Vịt làm sạch, xát muối hạt với gừng giã và rượu trắng cả trong lẫn ngoài để khử mùi hôi, rồi rửa lại, để ráo. Măng tươi luộc hai ba lần, mỗi lần đổ bỏ nước cũ, luộc tới khi nếm không còn vị đắng thì vớt ra xả nước lạnh, xé hoặc thái miếng vừa ăn.
+Phi thơm hành tím với ít dầu ăn, cho măng vào xào săn cùng nước mắm, một muỗng cà phê đường, chút hạt tiêu. Xương và đầu vịt cho vào nồi nước lạnh ninh nhỏ lửa, hớt bọt liên tục cho nước trong. Thịt vịt luộc riêng, chín tới thì vớt ra ngâm vào nước đá cho da giòn, chặt miếng xếp ra đĩa. Khi nước dùng đã ngọt thì trút măng xào vào, nêm lại cho vừa miệng, nấu sôi lăn tăn thêm mười lăm phút.
+Nước chấm là linh hồn của món này. Gừng già giã nhuyễn với ớt, tỏi, đường, vắt chanh, chế nước mắm ngon, khuấy tan. Lúc ăn, xếp bún vào tô, thêm rau răm, hành lá, bắp chuối bào, chan nước dùng thật nóng, ăn kèm rau sống và gỏi vịt. Ngày mưa mà có tô bún măng vịt bốc khói thì chẳng còn gì bằng.
+Măng khô thì công đoạn sơ chế lâu hơn. Măng khô ngâm nước vo gạo qua đêm, ngày hôm sau rửa sạch, thay nước rồi luộc ít nhất hai đến ba lần, mỗi lần chừng nửa tiếng, mở nắp nồi cho hơi bay đi. Luộc xong lại ngâm nước sạch, thay nước vài lần cho đến khi miếng măng nở mềm, màu vàng ươm, bẻ thấy dẻo mà không bở.
+Canh măng khô hầm chân giò là món không thể thiếu trong mâm cỗ ngày Tết của nhiều gia đình miền Bắc. Chân giò cạo sạch lông, chặt khúc, chần qua nước sôi cho hết bọt bẩn. Măng xào trước với mỡ hành cho ngấm gia vị, sau đó mới cho vào hầm chung với chân giò chừng một tiếng rưỡi. Khi miếng thịt mềm rục, măng béo ngậy, nước canh sánh lại thì tắt bếp, rắc hành hoa, mùi tàu.
+Còn món măng xào lòng gà, măng kho thịt ba chỉ, gỏi măng tôm thịt, vịt om măng, cá kho măng chua, lẩu măng cay… món nào cũng đưa cơm. Người ăn chay có thể xào măng với nấm rơm, đậu hũ chiên, thêm chút nước tương và tiêu xanh. Ai bị đau dạ dày, phụ nữ đang mang thai hoặc người có bệnh thận thì nên hỏi ý kiến bác sĩ trước khi ăn nhiều măng.
+Mẹo nhỏ để măng không bị thâm: gọt tới đâu ngâm ngay vào nước muối loãng tới đó. Măng luộc xong chưa dùng hết thì cho vào hộp kín, đổ ngập nước sôi để nguội, cất ngăn mát được năm đến bảy ngày, nhớ thay nước hằng ngày. Muốn để lâu hơn thì chia thành từng túi nhỏ, hút chân không rồi cấp đông.
+Măng ớt ngâm giấm: măng luộc kỹ thái lát mỏng, ớt hiểm rửa sạch bỏ cuống, tỏi bóc vỏ. Hũ thủy tinh trụng nước sôi phơi khô. Nấu giấm với đường, muối theo tỷ lệ vừa ăn, để nguội hẳn rồi mới đổ vào hũ. Chừng năm ngày sau là dùng được, măng giòn sần sật, vị chua cay chấm cùng thịt luộc hay ăn kèm phở, bún đều hợp.
+
+Chào cả nhà, hôm nay nông trại vừa thu xong gần hai trăm ký măng, ai cần đặt thì nhắn sớm giúp em nhé. Măng cắt lúc năm giờ sáng, đóng thùng xốp có đá gel, gửi xe khách chạy đêm, khách ở Sài Gòn sáng hôm sau là nhận được. Đơn dưới năm ký tính thêm phí ship, đơn từ mười ký trở lên được miễn phí trong bán kính ba chục cây số.
+Khách quen đều biết nhà mình làm ăn thật thà, hàng lỗi là đổi, không hài lòng thì hoàn tiền, không để ai phải thiệt. Có chị ở Đà Nẵng nhận hàng bị dập hai búp vì xe xóc, chụp hình gửi qua là em bù liền trong đơn sau. Buôn bán lâu dài cần chữ tín, lời ít một chút mà khách còn quay lại thì vẫn hơn.
+Cây giống tre Tứ Quý hiện còn khoảng sáu trăm bầu, cao từ bốn mươi đến bảy mươi phân, đã ra lá mới, rễ trắng quấn kín bầu. Mỗi bầu đều được chọn lọc kỹ trước khi giao, có hướng dẫn trồng và chăm sóc kèm theo. Bà con ở xa cứ yên tâm, cây được bó gốc, xếp đứng trong giỏ, đi ba bốn ngày đường vẫn tươi.
+Anh Tuấn ở Gia Lai viết: “Em nhận đủ năm chục cây, cây khỏe, chỉ có một cây hơi héo lá do nắng nóng, tưới hai hôm đã tươi lại. Cảm ơn anh chị đã gọi điện nhắc em cách tưới.” Chị Hương ở Bến Tre thì kể trồng từ tháng tư, đến giờ bụi nào cũng nhảy thêm hai ba nhánh, đất cát mà vẫn lên tốt.
+Bác Sáu, năm nay ngoài bảy mươi, trồng mười bụi quanh ao để lấy bóng mát, mỗi tuần cắt vài búp nấu canh. Bác bảo tuổi già có việc nhẹ nhàng mà làm, thấy cây cối xanh tươi là vui, con cháu cuối tuần kéo về có món sạch để ăn, chẳng mong gì hơn.
+Hỏi: Tre trồng gần nhà có sợ rễ phá nền không? Đáp: Tre Tứ Quý mọc cụm, thân ngầm ngắn, không bò lan như trúc quân tử, tuy vậy vẫn nên trồng cách tường nhà, đường ống nước ít nhất hai đến ba mét cho an toàn.
+Hỏi: Trồng trong chậu được không? Đáp: Được, nhưng măng sẽ nhỏ và ít, chỉ hợp làm cảnh. Muốn có măng ăn thì nên trồng xuống đất. Hỏi: Nhà em đất phèn, có trồng được không? Đáp: Đất phèn nhẹ thì được, bón vôi khử chua trước, đắp mô cao, tránh để nước phèn ngấm vào vùng rễ.
+Hỏi: Đặt hàng rồi mà đổi ý thì sao? Đáp: Khi chưa gửi hàng thì anh chị cứ báo, em hủy đơn và trả lại tiền cọc đầy đủ. Hỏi: Có bán sỉ không ạ? Đáp: Dạ có, bên em có chính sách riêng cho cửa hàng nông sản, quán ăn, nhà hàng lấy số lượng nhiều.
+Thông báo nghỉ Tết: nông trại nhận đơn đến hết ngày hai mươi lăm tháng Chạp, làm việc trở lại vào mùng sáu tháng Giêng. Những đơn đặt trước dịp nghỉ sẽ được ưu tiên gói gửi sớm. Chúc quý khách và gia đình một năm mới dồi dào sức khỏe, làm ăn phát đạt, vạn sự như ý.
+
+Ngoài tre, vườn nhà tôi còn nuôi đàn dê hơn ba chục con, vài chuồng thỏ và mấy thùng ong. Dê là loài ăn tạp, dễ nuôi nhưng phá phách, hở rào một chút là chui sang vườn hàng xóm gặm trụi luống rau. Sáng sớm cỏ còn ướt sương thì chưa thả, vì dê ăn cỏ ướt dễ bị chướng bụng, tiêu chảy, đợi nắng lên khô sương mới lùa đàn ra đồi.
+Chuồng dê làm sàn cao cách đất chừng tám tấc, khe hở vừa đủ cho phân lọt xuống mà chân dê không kẹt. Cứ hai ngày quét dọn một lần, phân gom lại ủ với vỏ trấu, men vi sinh, ba tháng sau thành phân hoai bón cho tre. Nước uống phải sạch, máng ăn cọ rửa thường xuyên. Dê cái chửa gần đến ngày đẻ thì nhốt riêng, lót rơm khô, treo bóng đèn sưởi khi trời trở rét.
+Thỏ thì hiền lành, ăn ít, nhưng sợ nóng, sợ ồn. Mùa hè nóng trên ba mươi lăm độ mà chuồng bí là thỏ thở dốc, bỏ ăn. Tôi lợp mái lá, trồng giàn chanh dây phía trên, treo thêm quạt, nhờ vậy cả đàn khỏe mạnh. Rau cho thỏ ăn phải rửa rồi hong ráo, tuyệt đối không cho ăn rau úa, rau dính thuốc.
+Ong là loài khó tính mà cũng nghĩa tình. Mùa hoa cà phê, hoa cao su, ong đi lấy mật từ tờ mờ sáng đến chiều tối. Quay mật xong phải để lại một phần cho đàn ong ăn qua những ngày mưa dầm, chứ vét sạch là ong bỏ tổ. Mật ong nguyên chất để ngăn mát có thể kết tinh, đó là chuyện bình thường, không phải mật pha đường như nhiều người lầm tưởng.
+Cây sung Mỹ trồng thử ba năm nay cũng bắt đầu cho trái đều. Trái chín mềm, vỏ tím sẫm, ruột đỏ hồng, ngọt đậm, ăn tươi hay sấy dẻo đều ngon. Cây ưa nắng, sợ úng, mỗi năm đốn đau một lần vào cuối đông để ra nhánh mới. Kiến và chim rất thích trái chín nên phải bọc lưới từ khi trái bắt đầu chuyển màu.
+Cuối tuần có mấy gia đình ở thành phố dẫn con về chơi. Bọn trẻ lần đầu thấy con dê con mới đẻ, đứa nào cũng tranh nhau bế, cười nắc nẻ. Chúng nó đội nón lá, xách xô đi tưới cây, chân lấm bùn mà mắt sáng rỡ. Người lớn thì ngồi dưới bóng tre uống nước chè xanh, ăn củ khoai lang nướng, nghe gió thổi xào xạc, quên hẳn chuyện công việc.
+Buổi trưa cả nhà quây quần bên mâm cơm giản dị: đĩa măng luộc chấm muối ớt, bát canh rau tập tàng, nồi cá kho tộ, vài quả cà pháo. Trẻ con ăn liền ba bát, mẹ chúng ngạc nhiên bảo ở nhà dỗ mãi chẳng chịu ăn. Tôi cười, nói đói thì ăn gì cũng ngon, mà vận động ngoài trời cả buổi thì sao không đói cho được.
+Chiều xuống, nắng nhạt dần sau rặng tre, khói bếp bay là là trên mái nhà. Tôi tiễn khách ra tận đường lớn, dúi vào tay mỗi nhà một bó măng và chai mật ong nhỏ. Có những người chỉ ghé một lần rồi thành thân quen, lâu lâu lại gọi hỏi thăm vườn tre dạo này ra sao, đàn dê sinh thêm được mấy con. Nghề nông vất vả thật, nhưng những điều nhỏ bé ấy giữ chân tôi ở lại với đất.
+
+Nhiều người hỏi tôi vì sao bỏ việc ở thành phố về quê trồng tre. Thật ra lúc đầu tôi cũng chẳng nghĩ xa xôi gì, chỉ thấy ba má già yếu, mảnh rẫy bỏ hoang cỏ mọc quá đầu gối, trong lòng xót ruột nên thu xếp đồ đạc rồi về. Năm đó tôi ba mươi hai tuổi, trong túi còn chưa đầy một trăm triệu, vợ mới sinh con gái đầu lòng.
+Vụ đầu tiên thất bại thảm hại. Tôi mua cây giống trôi nổi ngoài chợ, người bán thề sống thề chết là giống Tứ Quý, trồng hơn một năm mới biết là tre thường, măng ra lác đác lại đắng nghét. Hai trăm gốc phải đào bỏ, công sức đổ sông đổ biển. Bà con lối xóm người thì thương, người thì chê cười, bảo tôi học cho nhiều rồi về phá của.
+Không nản chí, tôi khăn gói đi học hỏi khắp nơi, từ Bình Phước, Đồng Nai cho tới Thanh Hóa, Nghệ An, gặp ai có kinh nghiệm là xin chỉ dạy. Tôi ghi chép từng chút một: cách chọn hom, cách giâm cành, độ ẩm, lượng phân, lịch cắt măng. Lần thứ hai làm lại, tôi chỉ trồng năm mươi gốc, theo dõi từng cây, cây nào chậm lớn thì tìm hiểu nguyên nhân cho ra lẽ.
+Đến mùa mưa năm sau, những búp măng đầu tiên trồi lên mập mạp, vỏ xanh nhạt phủ lớp phấn trắng. Vợ tôi luộc một nồi, cả nhà ăn thử, ngọt lịm, chẳng cần chấm gì. Má tôi rưng rưng nước mắt, nói vậy là đất không phụ người. Khoảnh khắc đó tôi nhớ mãi, nó tiếp sức cho tôi suốt những năm sau này, kể cả khi dịch bệnh, xe cộ không chạy, măng chất đống không bán được.
+Giờ đây khu vườn đã rộng hơn ba héc ta, tạo việc làm cho sáu, bảy lao động trong xóm. Tiền lời không quá lớn, nhưng đều đặn tháng nào cũng có. Tôi trích một phần làm đường bê tông vào rẫy, một phần mua thêm máy bơm, ống tưới, còn lại để dành cho con đi học. Ai muốn đến xem vườn, học cách trồng, tôi đều vui vẻ đón tiếp, không giấu nghề.
+Có bạn trẻ hỏi tôi khởi nghiệp nông nghiệp cần gì trước tiên. Tôi nghĩ là cần kiên nhẫn. Cây cối có nhịp sống riêng của nó, mình nóng vội cũng chẳng ép được. Thứ hai là phải biết ghi chép, tính toán, làm nông mà không biết lời lỗ ở đâu thì sớm muộn cũng bỏ cuộc. Thứ ba là giữ chữ tín, sản phẩm sạch thì nói sạch, còn chỗ nào chưa tốt cứ nói thẳng với khách.
+Trước khi trồng đại trà, bạn nên đi thăm vài vườn, trò chuyện với những người đã làm lâu năm, hỏi cả chuyện thất bại chứ đừng chỉ nghe chuyện thành công. Sau đó trồng thử một ít, xem đất nhà mình có hợp không, đầu ra bán cho ai, giá cả lên xuống thế nào. Khi đã nắm chắc trong tay thì mở rộng dần, mỗi năm thêm một khoảnh.
+Vay vốn ngân hàng cũng được, nhưng đừng vay quá sức. Tre là cây lâu năm, năm đầu gần như chưa có thu, phải có khoản dự phòng để trang trải phân bón, nước tưới, tiền công. Lấy ngắn nuôi dài, giữa các hàng tre lúc còn nhỏ có thể trồng xen đậu phộng, bí đỏ, sả, gừng, vừa có thu nhập vừa giữ ẩm cho đất, hạn chế cỏ dại.
+
+Tác dụng của măng tre đối với sức khỏe: măng chứa nhiều chất xơ, ít chất béo, ít năng lượng nên phù hợp với người muốn giữ dáng. Chất xơ giúp nhu động ruột tốt hơn, giảm táo bón. Trong măng còn có kali, một khoáng chất cần thiết cho tim mạch và huyết áp. Tuy vậy, măng chỉ là thực phẩm, không phải thuốc và không thay thế được thuốc chữa bệnh.
+Vì sao măng tươi phải luộc kỹ? Trong măng tươi có hợp chất sinh ra xyanua, chất này gây ngộ độc nếu ăn sống hoặc nấu chưa chín. Khi luộc trong nước sôi và mở nắp, phần lớn độc tố hòa tan vào nước và bay hơi theo hơi nước. Do đó phải đổ bỏ nước luộc măng, tuyệt đối không dùng nước đó để nấu canh hay uống. Dấu hiệu ngộ độc nhẹ gồm chóng mặt, buồn nôn, đau đầu, khi gặp thì phải ngưng ăn và đến cơ sở y tế gần nhất.
+Phân biệt măng sạch và măng tẩm hóa chất: măng sạch có màu trắng ngà hoặc vàng nhạt tự nhiên, mùi thơm nhẹ đặc trưng, khi ngâm nước không ra màu. Măng tẩm hóa chất thường trắng tinh hoặc vàng óng bất thường, sờ vào thấy nhớt, có mùi hắc, để ngoài trời nhiều ngày vẫn không hư. Nên mua ở nơi có địa chỉ rõ ràng, hỏi rõ ngày cắt, xin xem hình ảnh vườn nếu mua qua mạng.
+Bà bầu có ăn măng được không? Theo nhiều bác sĩ dinh dưỡng, phụ nữ mang thai nên hạn chế ăn măng, nhất là trong ba tháng đầu, vì cơ thể lúc này nhạy cảm và khó tiêu hơn bình thường. Nếu thèm thì ăn ít, măng phải được luộc nhiều lần thật kỹ. Trẻ nhỏ dưới ba tuổi cũng chưa nên ăn vì hệ tiêu hóa còn yếu, chất xơ thô dễ gây đầy bụng.
+Người bị gút, sỏi thận hay đau bao tử thì cân nhắc. Người đang uống thuốc aspirin cũng không nên ăn măng cùng lúc. Người khỏe mạnh mỗi tuần ăn hai, ba bữa măng là hợp lý, mỗi bữa khoảng một trăm đến hai trăm gam đã sơ chế, ăn kèm thịt, cá, rau xanh cho cân bằng.
+Bảo quản măng tươi sao cho lâu hư: măng còn nguyên vỏ, chưa rửa, bọc giấy báo rồi cho vào túi, để ngăn mát được khoảng một tuần. Càng để lâu, măng càng xơ và đắng hơn, vì vậy mua về nên luộc sớm. Không nên ngâm măng tươi trong nước lã nhiều ngày ở nhiệt độ thường, nước sẽ chua, măng nhớt và có mùi khó chịu.
+Làm măng khô tại nhà: chọn búp măng vừa, không quá già, luộc chín kỹ rồi xẻ đôi, xé sợi hoặc để nguyên lưỡi. Xếp măng lên phên tre, phơi nắng to từ ba đến năm ngày, tối đem vào nhà tránh sương. Những ngày mưa kéo dài thì sấy ở nhiệt độ chừng sáu mươi độ. Mười lăm ký măng tươi mới được một ký măng khô, bởi vậy măng khô thật không thể rẻ.
+Măng khô đạt chuẩn có màu nâu vàng, hơi trong, ngửi thơm mùi nắng, sờ khô ráo mà không giòn vụn. Cất trong túi kín, để nơi thoáng mát, thỉnh thoảng đem phơi lại cho khỏi mốc. Nếu thấy có đốm trắng, đốm đen hoặc mùi ẩm mốc thì phải bỏ, đừng tiếc của mà rước bệnh vào người.
+
+Hướng dẫn tưới nhỏ giọt cho vườn tre: hệ thống gồm bồn chứa đặt cao, bơm, bộ lọc, ống chính, ống nhánh và đầu nhỏ giọt. Mỗi gốc bố trí hai đến bốn đầu nhỏ giọt quanh tán, lưu lượng bốn lít một giờ. Mùa khô tưới hai tiếng mỗi ngày, chia làm hai đợt sáng và chiều. So với tưới dí truyền thống, cách này tiết kiệm gần một nửa lượng nước và đỡ tốn công.
+Bộ lọc phải được súc rửa hằng tuần, nếu không cặn bẩn sẽ làm nghẹt đầu tưới. Cuối mùa nên mở van xả hết nước trong đường ống. Chuột hay cắn ống nên thỉnh thoảng phải đi kiểm tra một vòng, thấy chỗ nào ướt bất thường thì vá lại ngay. Có thể hòa phân tan trong nước vào bồn để vừa tưới vừa bón, nhưng phải đúng liều, pha đặc quá cây sẽ bị xót rễ, cháy lá.
+Kỹ thuật ủ phân chuồng: chọn chỗ đất cao, nền nện chặt, rải một lớp rơm rạ dày hai tấc, đến một lớp phân, rắc thêm vôi bột, lân, tưới dung dịch men vi sinh. Cứ thế chồng lên nhau đến khi đống ủ cao hơn một mét thì dùng bạt phủ kín, xung quanh trát bùn hoặc chặn đất. Sau hai mươi ngày đảo trộn một lần cho đều. Khi phân tơi, màu nâu đen, không còn mùi hôi thì đem bón được.
+Phân chưa hoai mà đem bón sẽ sinh nhiệt làm thối rễ, lại mang theo mầm bệnh, trứng sâu và hạt cỏ. Tro trấu, tro bếp là nguồn kali rẻ tiền, rắc quanh gốc giúp cây cứng cáp, ít đổ ngã. Nhưng tro có tính kiềm, không nên trộn chung với phân đạm vì sẽ làm mất đạm.
+Cách chiết cành tre làm giống: chọn cành bánh tẻ, có mắt cua, rễ khí sinh lú ra ở gốc cành. Cưa hai phần ba chỗ cành tiếp giáp với thân mẹ, bó bầu bằng xơ dừa trộn bùn ao, quấn ni lông buộc chặt hai đầu. Chừng hai mươi lăm ngày thấy rễ chuyển từ trắng sang vàng nâu thì cưa rời, đem ươm trong bầu đất, che lưới giảm nắng khoảng năm mươi phần trăm.
+Thời gian ươm từ ba đến bốn tháng. Trong lúc ươm phải giữ ẩm đều, nhặt cỏ, phun ngừa nấm khi thời tiết ẩm ướt kéo dài. Cây xuất vườn đạt chuẩn có ít nhất một thế hệ măng mới, lá xanh, bộ rễ khỏe, không sâu bệnh, bầu đất không bị vỡ. Trước khi đem trồng nên dỡ bớt lưới che cho cây quen dần với nắng.
+Mật độ trồng: thuần măng thì cách nhau bốn mét, khoảng sáu trăm hai mươi lăm bụi một héc ta. Trồng lấy bóng mát, chắn gió quanh ranh đất thì cách ba mét. Đất tốt, chủ động nước có thể trồng thưa hơn để bụi phát triển lâu dài. Trồng quá dày thì vài năm sau các bụi giao tán, thiếu sáng, măng nhỏ dần và khó đi lại chăm sóc, thu hái.
+Chi phí đầu tư ban đầu cho một sào gồm tiền cây giống, công đào hố, phân lót, ống tưới. Từ năm thứ hai trở đi chỉ còn công chăm sóc, phân bón và điện nước. Giá măng lên xuống theo mùa, chính vụ rẻ, trái vụ cao gấp đôi, gấp ba. Vì vậy ai chủ động được nguồn nước tưới trong mùa khô thì sẽ có lợi thế lớn.
+
+Tre trong đời sống người Việt. Từ thuở nhỏ ai mà chẳng từng nằm nôi tre, chơi diều khung tre, chống gậy tre, ngồi chõng tre nghe bà kể chuyện cổ tích. Cây tre gầy guộc, lá mong manh mà sao nên lũy nên thành, câu thơ ấy đã theo bao thế hệ học trò. Làng quê Bắc Bộ xưa có lũy tre xanh bao bọc, vừa chắn gió bão, vừa làm hàng rào ngăn trộm cướp.
+Từ cây tre, bàn tay khéo léo của người thợ đan ra rổ, rá, nong, nia, thúng, mủng, giỏ, lờ, đó; vót đũa, chẻ lạt, làm cần câu, bắc cầu khỉ. Đòn gánh tre oằn trên vai mẹ qua những phiên chợ sớm. Ống tre tươi nướng cơm lam dẻo thơm, ống nứa đựng nước đi rừng. Đến lúc nhắm mắt xuôi tay, người ta vẫn nằm trên chiếc giường tre quen thuộc.
+Ngày nay, tre được ép thành ván sàn, bàn ghế, ống hút, bàn chải thay cho đồ nhựa. Sợi tre dệt khăn, vớ mềm mại và thấm hút tốt. Than tre khử mùi trong tủ lạnh, phòng ngủ, xe hơi. Khách nước ngoài rất chuộng những món đồ thủ công này, nhiều làng nghề nhờ vậy mà sống lại, thanh niên không còn phải bỏ xứ đi làm thuê.
+Về môi trường, tre lớn nhanh, bộ rễ chằng chịt giữ đất ven sông, sườn đồi khỏi xói mòn, sạt lở. Lá rụng dày thành lớp mùn, nuôi giun dế, giữ ẩm cho đất. Rừng tre hấp thụ khí cacbonic, trả lại không khí trong lành. Trồng tre là cách dễ làm nhất để phủ xanh những khoảnh đất trống, đồi trọc.
+Trồng tre làm cảnh thì nên chọn trúc quân tử, trúc đùi gà, tre vàng sọc xanh. Trồng tre lấy măng thì có Bát Độ, Điền Trúc, Lục Trúc, Mạnh Tông, Tứ Quý. Mỗi giống có ưu điểm riêng: Bát Độ búp to, nặng có khi bốn năm ký, hợp làm măng khô; Lục Trúc nhỏ mà ngọt, ăn tươi rất ngon; Tứ Quý ra măng rải đều nhiều tháng, hợp với hộ gia đình và người bán lẻ.
+Theo quan niệm dân gian, trồng tre, trúc trước ngõ mang lại may mắn, gia đạo bình an, con cháu ngay thẳng. Có người kỹ tính còn xem hướng, xem ngày rồi mới trồng. Tôi thì nghĩ đơn giản, cây xanh tốt là nhờ đất lành và tay người chăm, còn phong thủy cứ xem như một niềm vui.
+Mùa lễ hội, sân đình dựng cây nêu cao vút, treo đèn lồng, thổi khèn, đánh trống, nhảy sạp. Trẻ con chạy theo đoàn múa lân, tiếng trống thùng thình vang khắp xóm. Các cụ ngồi uống rượu, chuyện trò rôm rả. Bên bếp lửa, nồi bánh chưng sôi lục bục suốt đêm, mùi lá dong quyện với khói tre, nhớ đến nao lòng.
+Tôi hay nói với các con: sống như cây tre, lúc nhỏ thì mềm mại, lớn lên thì cứng cỏi, gió bão cúi mình mà không gãy, trong ruột rỗng nên không kiêu căng, đứng thành bụi thành lũy để nương tựa nhau. Đi đâu, làm gì, giàu hay nghèo, các con cũng đừng quên gốc gác của mình.
+
+Lịch chăm sóc vườn tre theo từng tháng. Tháng Giêng, tháng Hai trời hanh khô, việc chính là tưới và tủ gốc, chỗ nào đất nứt nẻ thì xới nhẹ rồi phủ rơm. Tháng Ba tỉa bỏ cành khô, cây chết, dọn lá mục gom vào hố ủ. Tháng Tư đón những cơn mưa đầu mùa, bón phân lót đợt một, kiểm tra rãnh thoát nước. Tháng Năm, tháng Sáu măng bắt đầu rộ, sáng nào cũng phải rảo một vòng để cắt cho kịp, trễ một ngày là măng già.
+Tháng Bảy, tháng Tám mưa nhiều, độ ẩm cao, nấm bệnh dễ phát sinh, nhớ giữ vườn thông thoáng, không để nước đọng. Tháng Chín, tháng Mười có bão, chằng chống cây mẹ, chặt bớt ngọn cho đỡ nặng đầu. Tháng Mười Một thu những búp măng cuối vụ, để lại vài búp mập nhất làm cây mẹ thay thế. Tháng Chạp nghỉ ngơi, vệ sinh dụng cụ, sửa sang nhà kho, tính lại sổ sách cả năm.
+Dụng cụ cần có: cuốc bàn, xà beng, dao quắm, cưa tay, kéo cắt cành, bình phun mười sáu lít, xe rùa, găng tay, ủng cao su. Dao phải mài thật bén, vết cắt ngọt thì gốc mau lành, ít nhiễm khuẩn. Dùng xong rửa sạch, lau khô, bôi chút dầu chống gỉ rồi treo lên giá. Đồ nghề để bừa bãi vừa mau hỏng vừa nguy hiểm cho trẻ nhỏ.
+An toàn khi làm vườn: mặc áo dài tay, đội mũ rộng vành, đi ủng vì trong bụi tre hay có rắn, rết, kiến lửa, ong vò vẽ. Trước khi thò tay vào bụi nên lấy cây khua một lượt. Lông tơ trên bẹ măng gây ngứa rát, lỡ dính thì đừng gãi, rửa bằng nước ấm pha muối. Trời có sấm sét phải vào nhà ngay, không đứng dưới tán cây hay cầm vật kim loại.
+So sánh tre Tứ Quý với tre Bát Độ. Bát Độ cho búp lớn, năng suất mỗi vụ cao, nhưng chỉ ra măng từ tháng năm tới tháng mười, còn lại nghỉ. Tứ Quý búp nhỏ hơn, bù lại ra rải rác suốt năm, mùa trái vụ bán được giá. Nhà ít đất, muốn có tiền chợ hằng ngày thì trồng Tứ Quý; nhà nhiều đất, làm măng khô, măng chua số lượng lớn thì nghiêng về Bát Độ. Cũng có người trồng cả hai để bổ trợ cho nhau.
+Đất trồng lý tưởng là đất thịt pha cát, tầng canh tác dày, độ pH từ năm phẩy năm đến sáu phẩy năm. Đất quá chua thì rải vôi trước khi trồng hai tuần. Muốn biết đất chua hay không, có thể mua giấy quỳ hoặc máy đo cầm tay giá vài trăm nghìn. Đơn giản hơn thì nhìn cỏ: nơi nhiều sim, mua, ràng ràng thường là đất chua, nghèo dinh dưỡng.
+Trồng tre trên đất đỏ bazan rất hợp vì đất tơi, giữ ẩm tốt, thoát nước nhanh. Vùng đất cát ven biển phải bón nhiều phân hữu cơ, che gió mặn, tưới thường xuyên hơn. Đất bạc màu, sỏi đá, sau vài năm được lá tre rụng xuống bồi đắp cũng dần màu mỡ trở lại, giun xới tung, cỏ non mọc xanh.
+Thu hoạch măng đúng cách: cắt khi búp nhô khỏi mặt đất từ hai đến ba tấc, lúc còn bẹ ôm sát. Bới nhẹ lớp đất quanh gốc, đặt dao sát chỗ phình to rồi ấn mạnh, nghe một tiếng rắc giòn tan. Lấp đất lại ngay để bảo vệ mắt ngủ. Mỗi lứa chừa lại một hai búp nằm phía ngoài bụi để làm cây mẹ, tránh giữ búp ở giữa vì bụi sẽ dồn vào nhau.
+
+Chính sách đổi trả của nông trại: khách nhận hàng vui lòng quay video khi mở thùng. Nếu măng bị dập nát, chua, hư hỏng quá mười phần trăm, báo trong vòng hai mươi bốn giờ, shop sẽ gửi bù hoặc chuyển khoản hoàn lại số tiền tương ứng. Trường hợp giao trễ do bên vận chuyển, bên em cũng chịu trách nhiệm tới cùng, không đùn đẩy cho ai.
+Hình thức thanh toán: chuyển khoản trước hoặc trả tiền mặt khi nhận hàng. Với đơn trên một triệu đồng, xin quý khách đặt cọc trước ba mươi phần trăm. Thông tin tài khoản sẽ được nhắn riêng, mong mọi người cảnh giác, không chuyển tiền vào những tài khoản lạ mạo danh nông trại. Mọi thắc mắc cứ gọi thẳng vào số điện thoại ghi trên trang web.
+Bảng giá có thể thay đổi theo mùa, mong khách thông cảm. Mua càng nhiều càng được giảm, khách sỉ xin liên hệ trực tiếp để có giá tốt. Mỗi tuần nông trại livestream một buổi vào tối thứ bảy, vừa giới thiệu vườn vừa trả lời câu hỏi, có quà tặng là măng khô, mật ong, sung sấy cho những ai tương tác nhiều.
+Đánh giá của khách: “Măng tươi rói, gọt ra trắng phau, luộc hai nước là hết đắng, nấu canh cua ngọt lắm. Shop tư vấn nhiệt tình, gọi lúc nào cũng nghe máy.” “Giao nhanh hơn dự kiến, đóng gói cẩn thận, có tờ giấy hướng dẫn cách luộc, lần sau mình sẽ ủng hộ tiếp.” “Cây về hơi rụng lá nhưng mười ngày sau đã nhú chồi, sống đủ hai mươi cây, xứng đáng năm sao.”
+Có khách khó tính chê măng nhỏ, tôi giải thích đầu mùa búp chưa lớn, hẹn giữa tháng gửi loại to hơn. Khách nghe xong vui vẻ đồng ý. Làm dịch vụ là vậy, cứ bình tĩnh lắng nghe, đặt mình vào vị trí của người mua thì chuyện gì cũng giải quyết được. Cãi nhau hơn thua, được một câu mà mất một mối thì có ích chi.
+Tuyển cộng tác viên bán hàng: không cần bỏ vốn, không ôm hàng, chỉ cần điện thoại có mạng và chịu khó. Nông trại cung cấp hình ảnh, nội dung, video thật tại vườn. Hoa hồng từ mười đến hai mươi phần trăm mỗi đơn, thanh toán vào cuối tuần. Ưu tiên các mẹ bỉm sữa, sinh viên muốn kiếm thêm thu nhập, bà con nông dân đã từng mua giống tại trại.
+Hướng dẫn đặt hàng trên trang web: bước một, chọn sản phẩm và quy cách; bước hai, bấm nút thêm vào giỏ; bước ba, điền họ tên, số điện thoại, địa chỉ nhận hàng; bước bốn, kiểm tra lại rồi bấm đặt hàng. Trong vòng ba mươi phút sẽ có người gọi xác nhận. Ai không quen dùng web thì nhắn Zalo hoặc gọi trực tiếp, nói chuyện với người thật chứ không phải máy trả lời tự động.
+Vì sao giá măng của trại cao hơn ngoài chợ vài nghìn? Bởi mỗi búp đều được cắt đúng tuổi, không ngâm hóa chất, không trộn hàng cũ hàng mới. Nhân công cắt từ ba bốn giờ sáng, soi đèn pin mà làm, lưng áo ướt đẫm mồ hôi lẫn sương đêm. Khách ăn thấy ngon, thấy yên tâm, rồi giới thiệu cho bạn bè, đó là phần thưởng lớn nhất đối với chúng tôi.
+
+Hôm qua ngồi dọn lại ngăn tủ, tôi bắt gặp cuốn sổ cũ bìa da nâu của ông nội. Nét chữ nghiêng nghiêng, mực đã phai, ghi chép từ năm bảy mươi mấy: ngày nào gieo mạ, ngày nào mua trâu, ai mượn mấy giạ lúa, ai trả rồi, ai còn thiếu. Cuối trang có câu: “Thật thà là cha quỷ quái, làm ăn gian dối chẳng bền.” Tôi đọc mà cay sống mũi.
+Ông tôi mất năm tôi mười tuổi. Trong trí nhớ non nớt ngày ấy, ông là người cao gầy, da ngăm, lúc nào cũng quấn chiếc khăn rằn, tay cầm con dao rựa. Ông ít nói, nhưng thương cháu, đi rẫy về thế nào cũng có trái ổi, trái sim, con dế than bỏ trong ống tre. Bụi tre gai sau nhà là do chính tay ông trồng, đến nay đã hơn sáu mươi năm, vẫn xanh um, kẽo kẹt đưa võng mỗi trưa hè.
+Bà nội thì khéo tay, đan lát, may vá, nấu nướng gì cũng giỏi. Hũ măng chua của bà cả xóm đều biết tiếng. Bà chỉ dùng măng tre gai non, thái mỏng, xả nước nhiều lần, ém chặt trong khạp với muối hột và nước cơm. Mở nắp ra là thơm lừng, chua dịu, đem nấu canh với cá lóc đồng, thêm nắm rau ngổ, trái ớt sừng, ăn hoài không ngán.
+Ngày giỗ ông, con cháu ở xa đều gắng sắp xếp về đông đủ. Người lớn lo mâm cỗ, đám nhỏ chạy nhảy ngoài sân, cãi nhau chí chóe rồi lại làm hòa. Cô Út xào đĩa lòng gà với măng, chú Tư nướng cá, thím Năm gói bánh ít. Khói hương lãng đãng, chuyện cũ được khơi lại, có người cười ra nước mắt, có người lặng lẽ quay đi giấu đôi mắt đỏ hoe.
+Đêm xuống, tôi trải chiếu ngoài hiên nằm ngắm trăng. Gió từ phía rặng tre thổi về mát rượi, mang theo mùi đất ẩm, mùi hoa cau. Tiếng dế rỉ rả, tiếng ếch ộp oạp ngoài ao, xa xa vẳng lại tiếng chó sủa. Con trai tôi gối đầu lên tay ba, hỏi vì sao tre lại rỗng ruột. Tôi bảo để nó nhẹ, nó dẻo, gió thổi thì ngả nghiêng mà không gãy, con à.
+Rồi tôi kể cho con nghe chuyện Thánh Gióng nhổ tre đánh giặc, chuyện cây tre trăm đốt, chuyện ông cố ngày xưa vót chông giữ làng. Thằng bé nghe say sưa, mắt tròn xoe, lát sau thiếp ngủ lúc nào không hay. Tôi kéo tấm chăn mỏng đắp cho con, chợt nghĩ mai này khi mình già yếu, liệu nó có còn nhớ những đêm như thế này.
+Đời người ngắn ngủi, thoáng cái đã qua nửa chặng đường. Danh lợi rồi cũng như mây khói, thứ ở lại sau cùng là tình thân, là mảnh vườn, là nếp nhà. Tôi không mong con làm ông này bà nọ, chỉ mong con lớn lên tử tế, khỏe mạnh, biết yêu lao động, biết quý từng hạt gạo, từng búp măng mà cha mẹ làm ra bằng mồ hôi, nước mắt.
+Sáng mai còn phải dậy sớm. Đơn hàng của khách đã xếp đầy trên bàn, xe tải hẹn năm giờ rưỡi tới lấy. Tôi khép cuốn sổ lại, đặt ngay ngắn vào chỗ cũ, tắt đèn. Ngoài kia, đâu đó trong bụi tre, những búp măng đang lặng lẽ đội đất nhô lên.
+
+Mười sai lầm khiến vườn tre chết dần mà ít ai để ý. Thứ nhất, trồng quá sâu. Nhiều người nghĩ đặt cây xuống sâu thì cây đứng vững, thực ra rễ tre cần không khí, chôn sâu quá nửa mét là rễ ngộp, thối, lá vàng úa rồi rụng. Chỉ cần lấp ngang cổ rễ, nén nhẹ rồi cắm cọc giữ là đủ.
+Thứ hai, bón phân hóa học sát gốc. Phân gặp nước tan nhanh, nồng độ muối tăng cao, rễ non bị cháy. Muốn bón thì đào rãnh nông theo hình chiếu của tán, rải đều, lấp đất và tưới nhẹ. Nên chia nhỏ ra nhiều đợt thay vì đổ một lần cho xong việc.
+Thứ ba, chặt hết măng đầu mùa đem bán. Lứa đầu là lứa khỏe nhất, phải chừa lại để nuôi thành cây mẹ, tham bát bỏ mâm thì năm sau bụi tre còi cọc, búp nhỏ như ngón tay cái. Thứ tư, để bụi quá rậm, nắng không lọt vào được, rệp và nấm mốc có chỗ trú ngụ.
+Thứ năm, tưới theo ý thích, hôm thì ngập lênh láng, hôm thì bỏ khô cả tuần. Cây cối cũng như con người, ăn uống thất thường thì sinh bệnh. Hãy đặt lịch tưới cố định, thò ngón tay xuống đất chừng một đốt, thấy khô mới tưới tiếp. Thứ sáu, mua cây giống rẻ không rõ nguồn gốc, về trồng vài năm mới vỡ lẽ là giống tạp.
+Thứ bảy, đốt lá dọn vườn. Lá tre khô bắt lửa rất nhanh, gió thổi tàn lửa bay sang nhà hàng xóm như chơi, đó là chưa kể lớp mùn quý giá bị thiêu rụi. Thứ tám, thả trâu bò, dê vào vườn khi cây còn nhỏ. Chúng gặm sạch đọt non, giẫm nát mặt luống, cọ sừng làm tróc vỏ thân.
+Thứ chín, dùng dao cùn cắt măng. Vết cắt nham nhở, dập nát khiến gốc lâu lành, nước mưa đọng lại làm thối mắt ngủ bên cạnh. Thứ mười, không ghi chép. Trồng hôm nào, bón gì, cắt được bao nhiêu ký, bán cho ai, giá mấy nghìn, nếu chỉ nhớ trong đầu thì cuối năm ngồi tính lời lỗ sẽ rối như canh hẹ.
+Tránh được chừng ấy lỗi là vườn đã hơn hẳn mặt bằng chung. Phần còn lại phụ thuộc vào sự chăm chỉ. Tôi quen một chú ngoài tám mươi tuổi, lưng đã còng, vậy mà mỗi sáng vẫn chống gậy đi thăm từng bụi tre, bụi nào có măng non chú cười móm mém khoe với cả xóm.
+
+Vịt om măng tươi, món ngon cho ngày cuối tuần. Nguyên liệu gồm một con vịt xiêm khoảng hai ký, nửa ký măng tươi đã luộc, hành tím, tỏi, gừng, sả, ớt, nước cốt dừa, rau ngò gai, bún tươi. Vịt chặt miếng to, ướp với nước mắm, đường, tiêu, bột nghệ, sả băm trong ba mươi phút cho thấm.
+Bắc chảo lên bếp, cho ít dầu, phi thơm tỏi gừng, trút thịt vịt vào đảo lửa lớn đến khi săn lại, da xém cạnh vàng thơm. Cho măng vào xào chung, rưới nước dừa xâm xấp mặt thịt, đậy nắp, hạ nhỏ lửa om chừng bốn mươi phút. Khi thịt mềm, nước sánh lại, cho nước cốt dừa vào khuấy nhẹ tay, sôi bùng lên lần nữa thì tắt bếp.
+Múc ra tô, rắc hành ngò, ăn nóng với bún hay bánh mì đều hấp dẫn. Thịt vịt béo mà không ngấy, măng giòn ngọt thấm đẫm vị đậm đà của nước cốt. Nhà có trẻ nhỏ thì giảm bớt ớt, hoặc để ớt riêng ra chén cho ai thích cay thì chan thêm.
+Muốn khử mùi hôi của vịt, trước khi chặt bạn bóp với rượu gừng hoặc chanh muối, bỏ phần phao câu. Khi chọn vịt, xem ức có đầy đặn không, da cổ và da bụng dày, lông đã mọc đủ, sờ cánh thấy chéo vào nhau là vịt vừa tới. Vịt quá non thì nhiều lông măng, thịt nhão, còn vịt già quá thì dai, phải hầm lâu.
+Măng còn dư đem trộn gỏi. Xé măng thành sợi, vắt ráo, trộn với tôm luộc bóc nõn, thịt ba rọi thái chỉ, cà rốt bào sợi, rau thơm. Nước trộn pha chua ngọt: hai muỗng đường, hai muỗng nước cốt chanh, một muỗng rưỡi nước mắm, tỏi ớt băm. Trộn nhanh tay để rau khỏi ra nước, rắc đậu phộng rang giã dập, thế là có đĩa gỏi mát rượi, cả nhà tranh nhau gắp.
+Chị em bận rộn có thể sơ chế măng từ hôm trước. Luộc xong chia từng phần vừa đủ một bữa, cho vào túi, dán nhãn ghi ngày rồi cất tủ đông. Hôm nào lười đi chợ chỉ việc lấy ra rã đông, nấu một loáng là có mâm cơm tươm tất. Ăn uống lành mạnh đâu cần cầu kỳ, quan trọng là nguyên liệu sạch và cái tâm của người đứng bếp.
+Bố chồng tôi ngày xưa đi bộ đội, sống trong rừng Trường Sơn, bữa nào cũng măng rừng chấm muối. Giờ sung túc rồi ông vẫn thèm cái vị nhẫn nhẫn ấy. Mỗi lần tôi nấu, ông ăn chậm rãi, kể đi kể lại chuyện hành quân, chuyện sốt rét, chuyện người bạn nằm lại bên bờ suối. Bát canh măng thành ra chở cả một thời tuổi trẻ.
+
+Nông trại mở cửa đón khách tham quan từ tám giờ sáng đến năm giờ chiều, tất cả các ngày trong tuần, trừ những hôm mưa lớn. Đường vào trại đổ bê tông, xe bảy chỗ chạy thoải mái, xe lớn hơn thì đậu ngoài lộ rồi đi bộ chừng ba trăm mét. Đoàn trên mười người xin báo trước một ngày để chúng tôi chuẩn bị nước uống và bữa trưa.
+Đến đây, bạn được tự tay bới đất cắt măng, học cách phân biệt măng non măng già, cho dê ăn lá, cho thỏ ăn cà rốt, nghe kể chuyện nuôi ong. Trẻ em thích nhất là trò bắt cá trong mương cạn, đứa nào đứa nấy lấm lem từ đầu đến chân mà cười giòn tan. Nhớ mang theo quần áo để thay, giày dép đế thấp, mũ nón và kem chống muỗi.
+Chiều về, mỗi gia đình sẽ được tặng một phần quà nhỏ. Ai muốn mua măng, mật ong, cây giống đem về trồng thì trại bán đúng giá niêm yết, không ép mua. Khách ở lại đêm có thể dựng lều dưới tán tre, đốt lửa, nướng bắp, nghe tiếng côn trùng rả rích, sáng dậy thấy sương giăng trắng xóa mặt hồ.
+Chúng tôi mong khách giữ gìn vệ sinh chung, bỏ rác đúng nơi quy định, không bẻ măng, không hái trái khi chưa hỏi, trông chừng con nhỏ gần ao hồ. Vật nuôi mang theo phải xích lại, tránh làm dê thỏ hoảng sợ. Thuốc lá chỉ hút ở khu vực cho phép vì mùa khô rất dễ cháy.
+Vì sao trại không bán vé vào cổng? Bởi mục đích ban đầu chỉ là để khách tận mắt thấy cây trồng ra sao, tin rồi thì mua. Dần dà người này rủ người kia, cuối tuần có hôm đông cả trăm khách, lúc đó mới nảy ra chuyện nấu cơm, dựng chòi. Tiền ăn uống thu vừa đủ chi, còn lại lời lãi vẫn nằm ở cây giống và măng tươi.
+Có lần một nhóm sinh viên trường nông lâm xuống thực tập hai tháng. Các em chịu khó, dậy sớm thức khuya, đo từng búp măng mỗi ngày cao thêm mấy phân, ghi vào bảng tính, vẽ biểu đồ. Nhờ số liệu ấy tôi mới biết măng lớn nhanh nhất vào ban đêm, có hôm vọt lên hơn hai chục phân. Kiến thức sách vở cộng với kinh nghiệm tay lấm chân bùn, hai thứ bổ sung cho nhau, ai cũng có cái để học.
+Sắp tới trại dự định làm thêm nhà trưng bày các vật dụng từ tre và lớp dạy đan giỏ cho người lớn tuổi. Kế hoạch còn dang dở vì thiếu người, thiếu vốn, song cứ từng bước mà đi. Ai có ý tưởng hay, xin mời góp ý, chúng tôi luôn sẵn lòng lắng nghe.
+
+Mật ong rừng tràm nhà nuôi, quay hồi đầu tháng, mỗi chai một lít, nút bần kín, dán nhãn ghi rõ ngày quay. Mật mùa này màu vàng sậm, thơm mùi bông tràm, để lâu trong tủ lạnh thì đóng đường dưới đáy, đó là chuyện bình thường, ngâm chai vào thau nước ấm chừng mười lăm phút là tan lại như cũ. Ai hay ho, sáng dậy pha một muỗng với nước ấm và vài lát chanh uống cho dễ chịu, còn trẻ dưới một tuổi thì tuyệt đối không cho uống mật ong.
+Bầy vịt xiêm nuôi thả dưới mương, ăn lúa với rau muống, chân đen thịt chắc. Con trống nặng hơn ba ký, con mái khoảng hai ký rưỡi. Khách ở gần có thể ghé vườn bắt tại chỗ, nhà tôi làm sạch lông, mổ sẵn, bỏ vô thùng xốp có đá. Khách ở xa thì gửi xe khách buổi tối, sáng hôm sau nhận ở bến. Tiền xe khách trả, tiền thùng tôi chịu.
+Rau trong vườn không nhiều loại, mùa nào thức nấy. Tháng này có bầu sao, mướp hương, đậu rồng, rau dền, rau lang, lá lốt và mấy luống hành. Tôi cắt rau từ lúc trời còn mờ sương, rửa qua một nước, để ráo rồi cột từng bó bằng dây chuối. Mua từ năm bó trở lên thì tặng thêm nắm rau thơm.
+Gà ta thả vườn, nuôi đủ sáu tháng mới bán, ban ngày bới đất ăn trùn, chiều về cho thêm bắp xay. Da giòn, thịt dai vừa phải, luộc chấm muối tiêu chanh là hết sẩy. Nếu nhà có người lớn tuổi thì nên chọn con gà mái tơ cho mềm.
+Ai đặt hàng thì nhắn tên, số điện thoại, địa chỉ và giờ nhận. Hàng tới tay mà dập nát, chết hay thiếu ký, bà con chụp hình gửi lại, tôi bù đủ, không cãi một lời. Buôn bán ở quê cốt giữ chữ tín, mất một lần thì khó lấy lại lắm.
+
+Năm ngoái giếng nhà tôi cạn sớm, mới giữa tháng hai đã phải thòng ống xuống sát đáy. Tôi bàn với vợ đào một cái ao trữ nước ở góc đất thấp, lót bạt, chứa được chừng hai trăm khối. Mùa mưa nước từ mái nhà và rãnh thoát dồn hết về đó, tới mùa nắng chỉ việc bơm lên tưới. Tính ra tiền đào ao, mua bạt, đặt máy bơm hết gần ba mươi triệu, nhưng hai mùa khô rồi tôi không phải mua một xe nước nào.
+Tưới thì tôi chia vườn thành bốn khu, mỗi khu một van riêng. Sáng mở khu một và khu hai, chiều mở hai khu còn lại, mỗi lần nửa tiếng. Đầu béc nào nghẹt thì tháo ra ngâm giấm, lấy cây kim thông lỗ, đừng dùng dây kẽm vì dễ làm rộng miệng béc, nước phun không đều. Lọc phải súc mỗi tuần, nhất là khi nước ao có rong.
+Gốc cây tôi tủ rơm dày một gang tay, chừa quanh thân một khoảng cho thoáng để khỏi thối cổ rễ. Dưới lớp rơm đất lúc nào cũng mát, trùn đùn lên từng đống nhỏ, cỏ cũng khó mọc. Cuối mùa rơm mục thành phân, chỉ cần xới nhẹ rồi tủ lớp mới.
+Sâu bệnh thì tôi đi thăm vườn mỗi sáng. Thấy lá có đốm lạ, chồi héo rũ hoặc búp bị đục là cắt ngay đem đốt, không để lây sang bụi khác. Rệp sáp bám nách lá thì pha nước rửa chén thật loãng, xịt mạnh vào chỗ rệp bu, làm liền ba bốn ngày. Mối gặm rễ thì tìm cho ra tổ rồi đào bỏ. Mấy năm nay tôi không phải dùng tới thuốc hóa học, chim chóc về làm tổ nhiều, sâu cũng bớt hẳn.
+Có người hỏi trồng nhiều vậy có cực không. Cực chứ, nhưng quen tay thì việc nào cũng có giờ của nó. Sáng tưới, trưa nghỉ, chiều dọn cỏ, tối ngồi ghi sổ xem hôm nay thu chi bao nhiêu. Ghi đều thì cuối năm mới biết mình lời hay lỗ, chỗ nào nên bớt, chỗ nào nên đầu tư thêm.
+
+Chủ nhật tuần rồi, hai mươi mấy em học sinh lớp bốn theo cô giáo tới tham quan nông trại. Xe vừa dừng ngoài cổng là tụi nhỏ ùa xuống, đứa ôm nón, đứa đeo bình nước, líu lo như bầy chim sẻ. Tôi dắt cả đoàn đi một vòng, chỉ cho các em phân biệt cây tre với cây trúc, lá non với lá già, rồi cho mỗi em thử đào một búp măng.
+Ban đầu em nào cũng hăng hái, nhưng cầm cuốc được một lúc thì tay đỏ, mồ hôi nhễ nhại. Có em đào trật, cuốc trúng rễ, măng gãy làm đôi, mặt buồn thiu. Tôi an ủi rằng ngày xưa tôi học nghề cũng làm gãy cả chục búp, bị cha rầy hoài. Nghe vậy em cười, xin đào lại lần nữa, lần này được một búp nguyên vẹn, giơ lên khoe khắp vườn.
+Trưa đến, mấy cô trong bếp dọn cơm ra bàn dài dưới tán cây xoài. Có canh măng nấu gà, đậu hũ chiên sả, trứng luộc, dưa leo chấm kho quẹt và một nồi chè đậu xanh. Bữa cơm giản dị mà em nào cũng ăn hai ba chén. Cô giáo nói ở trường có em không chịu ăn rau, vậy mà hôm nay gắp măng lia lịa.
+Ăn xong, các em ngồi vòng tròn nghe kể chuyện ông Gióng nhổ tre đánh giặc, rồi tập đan một cái giỏ nhỏ bằng nan tre vót sẵn. Đứa khéo tay thì đan đều, đứa vụng về thì nan xiên nan lệch, nhưng cái nào cũng được cất kỹ vào cặp mang về tặng mẹ.
+Trước khi lên xe, một em chạy lại hỏi tôi rằng cây tre sống được bao nhiêu năm. Tôi trả lời một thân tre chỉ sống khoảng mười năm, nhưng cả bụi thì đời này nối đời kia, chăm tốt có thể sống lâu hơn cả người trồng nó. Em gật gù, nói lớn lên con cũng muốn có một vườn tre. Xe chạy khuất rồi mà tiếng hát còn vọng lại trên con đường đất đỏ.
+
+Kinh nghiệm nuôi trùn quế bằng phân bò ở hộ gia đình
+Nhà có vài con bò mà để phân chất đống ngoài trời thì vừa hôi vừa phí. Mấy năm trước chúng tôi cũng vậy, sau này học được cách nuôi trùn quế mới thấy tiếc. Một luống trùn nhỏ, rộng chừng một mét, dài ba mét, đặt dưới mái che là đủ xử lý hết phân của hai con bò trưởng thành.
+Trước hết phải ủ phân cho bớt nóng. Phân tươi mới hốt về còn sinh nhiệt, thả trùn vào ngay là chúng bò đi hết. Cách làm rất đơn giản: gom phân lại thành đống, tưới nước cho ướt đều, phủ bạt kín, bảy đến mười ngày đảo một lần. Khi bốc lên tay không còn mùi khai, sờ vào thấy mát thì dùng được.
+Luống nuôi có thể xây bằng gạch, đóng bằng ván cũ hoặc đơn giản là quây bằng tấm bạt. Đáy luống cần thoát nước, vì trùn thở qua da, nước đọng lâu là chết ngạt. Rải một lớp phân đã ủ dày khoảng mười phân, thả sinh khối trùn lên trên rồi đậy lại bằng bao bố ẩm. Trùn sợ ánh sáng, ban đêm mới ngoi lên ăn, nên luống phải tối.
+Mỗi ngày tưới một lần cho đủ ẩm, trời nắng gắt thì hai lần. Muốn biết ẩm vừa hay chưa, bốc một nắm phân bóp nhẹ, nước rịn ra kẽ tay mà không nhỏ thành giọt là vừa. Cứ ba ngày cho ăn một lần, đổ phân loãng thành từng vệt, chừa chỗ trống ở giữa để trùn còn có đường tránh khi phân nóng.
+Kẻ thù lớn nhất của trùn là kiến, cóc, chuột và gà. Chung quanh luống nên đào rãnh chứa nước để chặn kiến, bên trên căng lưới. Nhà nào nuôi gà thả vườn càng phải để ý, chỉ cần quên đậy một buổi là gà bới tung cả luống.
+Sau khoảng hai tháng thì thu được mẻ phân đầu tiên. Phân trùn màu đen nâu, tơi như bã cà phê, không hôi. Đem bón cho rau, cho cây con trong bầu đều tốt, bón nhiều một chút cũng không sợ cháy rễ. Trùn thịt thì trộn vào cám cho gà vịt ăn, con nào con nấy lông mượt, đẻ sai.
+Điều cần nhớ là đừng cho trùn ăn phân gà còn tươi, vỏ cam chanh, đồ mặn hay thức ăn thừa có dầu mỡ. Những thứ ấy làm đất chua, trùn bỏ ăn rồi gầy dần. Phân heo dùng được nhưng phải ủ thật kỹ, xả nước nhiều lần cho bớt mặn.
+Ai mới bắt đầu thì chỉ nên mua vài ký sinh khối về nuôi thử. Khi đã quen tay, tự nhân luống ra dần, khỏi tốn tiền mua thêm. Nuôi trùn không cực, cái chính là đều đặn, hôm nào cũng ghé qua ngó một chút.
+
+Nhà em mới thu xong lứa sầu riêng cuối mùa, còn lại hơn ba trăm trái, trái nào cũng già đủ ngày mới cắt. Cam kết không nhúng thuốc, chín tự nhiên, bao ăn từng trái. Trái nào sượng, sâu hoặc cơm nhão thì chụp hình gửi lại, em đổi trái khác hoặc hoàn tiền, không hỏi lý do.
+Giá tại vườn: loại một tám mươi nghìn một ký, loại hai sáu mươi lăm nghìn. Mua từ hai chục ký trở lên em bớt thêm năm nghìn mỗi ký. Khách trong huyện em chạy xe máy đem tới tận nhà. Khách ở tỉnh khác thì gửi xe đò, tiền cước hai bên chia đôi.
+Ngoài sầu riêng, vườn còn có ít hàng quê gửi kèm cho đỡ tốn công ship:
+- Mật ong hoa cà phê, quay hồi tháng ba, đựng chai thủy tinh nửa lít.
+- Tiêu sọ phơi nắng, xay sẵn hoặc để nguyên hạt tùy ý.
+- Cà phê rang mộc, không tẩm bơ, không pha bắp hay đậu nành.
+- Măng khô xé sợi, luộc rồi phơi trên giàn tre, không xông lưu huỳnh.
+- Trứng gà ta thả rẫy, mỗi vỉ mười quả, bể quả nào đền quả đó.
+Cách đặt hàng: nhắn tên, số điện thoại, địa chỉ và số lượng cần lấy. Em gọi lại xác nhận rồi mới đóng thùng. Hàng tươi thì lót rơm, chèn xốp, dán kín, ghi rõ chữ dễ vỡ. Thường gửi chiều hôm trước, sáng hôm sau xe tới bến. Ai nhận hàng thấy thùng móp, ướt hay bung keo thì khoan ký, gọi em liền.
+Có chị hỏi sao sầu riêng nhà em gai nhỏ, cuống ngắn mà cơm lại dày. Dạ tại giống này ghép trên gốc cũ hơn chục năm, đất đỏ, trồng xen cà phê nên cây khỏe. Em bón phân bò ủ hoai là chính, mỗi năm chỉ rải thêm ít kali trước khi cắt trái một tháng cho ngọt.
+Cũng có anh chê đắt, nói ngoài chợ bán có năm chục. Em không dám nói xấu ai, chỉ xin mời anh mua thử một trái về bổ ra so. Buôn bán lâu dài nhờ khách quen, em mà gian dối thì năm sau biết bán cho ai.
+Mấy hôm nay mưa liên tục, đường vào vườn trơn lắm, cô chú nào muốn ghé hái tận tay thì đợi nắng lên hãy đi. Nhớ mang ủng, đội nón, đem theo áo mưa. Trẻ nhỏ phải có người lớn đi kèm vì gốc cao, trái rụng nguy hiểm.
+Cảm ơn bà con đã ủng hộ nhà em suốt bốn mùa trái vừa rồi. Ai lấy số lượng lớn để biếu Tết thì báo sớm trước rằm tháng Chạp, em còn sắp xếp chọn trái, đan giỏ, gắn nơ cho đẹp.
+
+Bún măng vịt của má
+Hồi còn nhỏ, cứ gần tới giỗ ông nội là má lại dặn ba bắt con vịt xiêm béo nhất đàn nhốt riêng, cho ăn lúa thêm mấy bữa. Sáng sớm ngày giỗ, cả nhà dậy từ lúc gà chưa gáy. Ba mài dao, cắt tiết, nhổ lông ngoài sân giếng. Má lấy rượu với gừng giã nhuyễn chà khắp mình vịt cho bớt hôi, rồi rửa lại bằng nước muối loãng.
+Măng thì ngâm trước đó hai ngày, ngày nào cũng thay nước. Tới sáng má đem luộc thêm hai dạo nữa, mở nắp nồi cho hơi bay ra, đổ hết nước vàng, vắt ráo, xé theo thớ. Chị Hai ngồi lặt rau răm, bào bắp chuối, ngâm vào thau nước có vắt chanh cho khỏi thâm. Tôi được giao việc canh lửa, thấy sôi là phải vớt bọt liền tay, nước mới trong.
+Vịt luộc chín tới thì vớt ra, nhúng vào thau nước nguội cho da căng, không bị sẫm màu. Nồi nước luộc thả thêm củ hành nướng, vài lát gừng, bỏ măng vào hầm riu riu. Má nêm mắm muối vừa miệng, không bao giờ cho nhiều đường. Bà nói đồ nấu bằng măng khô mà ngọt gắt là hư cả nồi.
+Chén nước mắm gừng mới là linh hồn của món này. Gừng già, tỏi, ớt đâm chung trong cối đá, thêm đường, vắt chanh, chế nước mắm ngon vào khuấy tan. Phải sánh, phải cay, chấm miếng thịt vịt vào nghe thơm tới mũi. Thằng Út lần nào cũng xin thêm chén nữa để chan bún.
+Khách khứa trong xóm kéo tới từ chín giờ. Mấy bác ngồi bàn tròn trước hiên, uống trà, nói chuyện mùa màng, chuyện con cái học hành. Đám con nít chạy giỡn quanh bụi tre sau hè, đứa trốn, đứa tìm, cười vang cả góc vườn. Người lớn la hoài không được, đành mặc kệ.
+Bữa cơm dọn ra lúc trưa, mỗi mâm một tô bún lớn, một dĩa thịt chặt miếng đều tăm tắp, một rổ rau sống xanh mướt. Ông Tư gắp miếng đầu tiên, gật gù khen nước lèo đậm đà. Má đứng dưới bếp nghe lén, cười tủm tỉm, tay vẫn không ngừng múc.
+Giờ má lớn tuổi, chân yếu, không còn đứng bếp lâu được. Năm nào về quê, tôi cũng giành phần nấu, còn má ngồi ghế bên cạnh nhắc từng chút. Muối nhiều quá con. Măng chưa mềm đâu, để thêm lát nữa. Coi chừng khét đáy nồi. Nghe má rầy mà thấy ấm lòng, như được quay lại những ngày còn bé xíu.
+Ai muốn thử thì cứ làm theo cách trên, chẳng có bí quyết gì ghê gớm. Chỉ cần măng sạch, vịt ngon và chịu khó ngồi canh nồi nước suốt buổi sáng. Phần còn lại là tình cảm của người nấu dành cho người ăn.
+
+Tre giống Tứ Quý bầu lớn. Cây cao từ tám tấc tới một mét hai, bầu đất nặng khoảng bốn ký, rễ đã ăn kín bầu. Trồng xuống là bén rễ nhanh, ít phải dặm lại. Phù hợp với vùng đất đỏ, đất xám, đất thịt pha cát. Mỗi gốc nên cách nhau bốn mét, hàng cách hàng năm mét để sau này còn có lối đi bẻ măng.
+Măng khô sợi loại đặc biệt. Chỉ lấy phần ngọn non, xé tay, phơi dưới nắng ba ngày liền rồi hong lại trên bếp than. Sợi nhỏ đều, màu vàng cánh gián, thơm mùi nắng. Trước khi nấu ngâm nước ấm qua đêm, luộc hai ba dạo, thay nước mỗi lần. Một ký măng khô nở ra được chừng bảy tám ký măng tươi, đủ cho cả nhà ăn trong mấy ngày Tết.
+Măng chua ngâm hũ thủy tinh. Măng xắt lát mỏng, muối theo kiểu cổ truyền với nước, muối hột, tỏi và ớt hiểm. Không phẩm màu, không hàn the. Mở hũ rồi thì cất tủ lạnh, dùng hết trong hai tuần. Hợp nhất là nấu canh chua cá lóc, xào lòng gà hoặc kho với cá đồng.
+Mật ong rừng tràm. Mật đặc vừa, màu hổ phách, để lâu có thể kết tinh dưới đáy chai, ngâm vào nước ấm là tan. Trẻ dưới một tuổi không nên dùng mật ong. Người bị tiểu đường cần hỏi ý kiến bác sĩ trước khi ăn.
+Phân bò ủ hoai đóng bao hai mươi lăm ký. Phân được ủ với trấu và men vi sinh trong ba tháng, đảo đều mỗi tuần, đã hết mùi, không còn hạt cỏ. Bón lót cho cây ăn trái, rau màu, hoa kiểng đều được. Để bao nơi khô ráo, tránh mưa tạt.
+Gùi tre đan tay. Mỗi chiếc mất trọn hai ngày công của thợ lớn tuổi trong buôn. Nan được chẻ từ tre già, gác bếp cho chắc rồi mới đan. Quai gùi bện bằng vỏ cây, đeo êm vai. Có ba cỡ nhỏ, vừa, lớn. Đựng rau, đựng củi hay trang trí quán cà phê đều hợp.
+Đũa tre vót tay, bó mười đôi. Tre già sáu năm, luộc với muối rồi sấy khô nên không mốc, không cong. Lần đầu dùng nên ngâm nước giấm loãng, rửa sạch, phơi nắng. Tránh ngâm lâu trong chậu nước xà phòng.
+
+Hỏi: Tôi ở Cà Mau, đất nhiễm phèn, có trồng tre lấy măng được không?
+Đáp: Được, nhưng phải lên liếp cao, bón vôi khử phèn trước ít nhất hai tuần và chừa mương thoát nước. Tre không ưa ngập úng. Mùa nước nổi mà gốc bị ngâm quá năm ngày là vàng lá, thối rễ. Bác nên trồng thử vài gốc ở chỗ cao nhất trong vườn, qua một mùa mưa thấy ổn rồi hãy nhân rộng.
+Hỏi: Cây gửi xe đò hai ngày mới tới thì có sao không?
+Đáp: Không sao đâu ạ. Trước khi đi, bên em tưới đẫm, bó bầu bằng bao dứa, tỉa bớt lá cho đỡ mất nước. Tới nơi anh chị mở bao ra ngay, để chỗ râm mát, phun sương lên lá, chờ hai ba hôm cây tỉnh hẳn mới đem trồng. Lá có héo hoặc rụng bớt cũng là chuyện thường, chừng nào thân còn xanh thì cây vẫn sống.
+Hỏi: Bao lâu thì được bẻ măng?
+Đáp: Trồng bầu lớn, chăm kỹ thì khoảng mười tám tháng có lứa bói. Lứa này chỉ nên bẻ tỉa, giữ lại những mụt to khỏe để nuôi thành cây mẹ. Từ năm thứ ba trở đi mới thu rộ, mỗi bụi cho vài chục ký một năm, tùy đất và nước tưới. Con số này chỉ để tham khảo, vườn nào chăm giỏi thì hơn, bỏ bê thì kém.
+Hỏi: Măng mua về chưa kịp nấu thì giữ sao cho khỏi đắng?
+Đáp: Măng tươi càng để lâu càng đắng và xơ. Tốt nhất là luộc ngay trong ngày, nhớ mở vung, luộc xong vớt ra xả nước lạnh rồi cất ngăn mát, dùng trong ba bốn hôm. Muốn trữ lâu thì chia từng túi nhỏ, hút chân không, bỏ ngăn đông. Tuyệt đối không ăn măng sống vì trong măng tươi có chất gây ngộ độc.
+Hỏi: Nếu cây chết thì có được đền không?
+Đáp: Trong vòng bảy ngày kể từ lúc nhận, cây chết do vận chuyển thì bên em gửi bù, anh chị chỉ cần chụp hình cả bầu lẫn ngọn. Sau thời gian đó mà cây chết vì thiếu nước, vì sâu hay vì trâu bò giẫm thì bên em không bảo hành, nhưng vẫn hướng dẫn cách cứu tận tình.
+Hỏi: Trồng tre quanh nhà có lo rễ làm nứt móng không?
+Đáp: Tre Tứ Quý mọc cụm, rễ chùm, không bò lan như trúc cảnh, nên ít ảnh hưởng. Dù vậy vẫn nên cách tường ba mét trở lên, vừa thoáng, vừa tiện quét lá, mà mùa gió bão cành cũng không quẹt vào mái tôn.
+Hỏi: Có hỗ trợ kỹ thuật sau khi mua không ạ?
+Đáp: Dạ có. Anh chị nhắn Zalo, gửi hình chụp lá, gốc và mặt đất, bên em xem rồi trả lời trong ngày. Vụ nào khó quá thì gọi video, đứng ngay tại vườn mà chỉ cho dễ hình dung.
+
+Một ngày ở nông trại cùng tụi nhỏ
+Sáng thứ bảy, xe vừa rẽ vào con đường đất đỏ là hai đứa nhỏ đã thò đầu ra cửa sổ ríu rít. Hai bên đường tre rợp bóng, gió lùa qua nghe xào xạc như có ai thì thầm. Bác chủ trại đội nón lá, xắn quần tới gối, đứng chờ sẵn ở cổng với nụ cười hiền.
+Việc đầu tiên là cho dê ăn. Mỗi đứa được phát một bó lá, giơ lên là cả bầy ùa tới, chen lấn, kêu be be. Bé Na nhát, nấp sau lưng mẹ, một hồi thấy vui cũng rón rén bước ra. Con dê con trắng muốt liếm tay làm nó cười nắc nẻ.
+Kế đó bác dẫn cả đoàn đi xem chuồng thỏ, ao cá và đàn vịt xiêm. Thằng Tí hỏi luôn miệng: sao vịt không ướt lông, sao cá rô lên bờ được, sao bò nhai hoài mà chưa nuốt. Bác trả lời từ tốn, câu nào bí thì gãi đầu nói để bữa sau bác hỏi lại ông nội. Cả nhà ôm bụng cười.
+Gần trưa, mọi người ra vườn tre học bẻ măng. Bác chỉ cách nhìn mụt măng nhú khỏi mặt đất chừng gang rưỡi, moi nhẹ lớp đất chung quanh, đặt lưỡi thuổng sát gốc rồi ấn một cái dứt khoát. Tôi thử ba lần, hai lần gãy ngang, lần thứ ba mới được mụt măng nguyên vẹn, nặng gần ký rưỡi. Mồ hôi nhễ nhại mà lòng thấy sướng.
+Bữa trưa dọn dưới chòi lá: cơm gạo mới, măng luộc chấm mắm nêm, gà nướng muối ớt, canh bí nấu tép đồng. Đồ ăn chẳng cầu kỳ, nhưng ai cũng xới thêm chén thứ hai, thứ ba. Tụi nhỏ ở phố vốn kén ăn, hôm ấy ngồi gặm đùi gà ngon lành, dính mỡ đầy mép.
+Buổi chiều trời dịu nắng, bác bày cho cả nhóm đan con cào cào bằng lá dừa. Nhìn thì đơn giản mà làm hoài không xong, lá cứ bung ra. Bé Na kiên nhẫn nhất, cuối cùng cũng xếp được một con, tuy hơi méo nhưng nâng niu như báu vật.
+Lúc chia tay, bác dúi cho mỗi nhà một túi măng tươi với nải chuối chín cây, dặn về luộc liền kẻo đắng. Trên xe, hai đứa ngủ gục, tay còn nắm chặt con cào cào xanh. Tôi ngoái lại nhìn bụi tre nhòe dần trong nắng chiều, tự hứa mùa măng sang năm sẽ trở lại.
+Kinh nghiệm cho gia đình muốn đi: nên tới trước tám giờ cho mát, mang giày thể thao, đem dư một bộ đồ để thay cho bé. Thuốc chống muỗi, nước uống và mũ rộng vành là ba thứ không được quên. Đi đông trên mười người thì gọi báo trước hai hôm để nhà bếp còn chuẩn bị.

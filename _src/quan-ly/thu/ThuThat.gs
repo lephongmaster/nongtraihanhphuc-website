@@ -78,12 +78,27 @@ function thuThat() {
     var tt = don[0].status; TRANG_THAI.forEach(function (x) { datTrangThaiDon_(don[0].id, x); });
     dung('đổi trạng thái đơn', docDon_()[0].status === 'Hủy'); datTrangThaiDon_(don[0].id, tt);
 
+    // Bài viết: trang tính BaiViet tự có, sản phẩm và đơn hàng không bị đụng tới
+    var bai = function () { CacheService.getScriptCache().remove('bai'); return JSON.parse(doGet({ parameter: { bai: '1' } }).getContent()); };
+    var boBai = function () { var s = trangBai_(), d = s ? dongBai_(s, 'BVTHU') : 0; if (d) s.deleteRow(d); };
+    boBai();
+    var soBai = bai().tong, noiDung = '<p>Đoạn một, có <strong>chữ đậm</strong>.</p><p>=1+1</p><p>' + new Array(8001).join('măng ') + '</p>';
+    var bv = luuBai_({ id: 'BVTHU', tieuDe: '=Bài viết thử', nhom: 'Chăm sóc', tomTat: 'Bài này chỉ để thử máy chủ trên bản sao của bảng tính, thử xong thì xóa.', diaChi: '2026-12', html: noiDung, bia: url, show: true });
+    var ds1 = bai(), b1 = ds1.posts.filter(function (x) { return x.id === 'BVTHU'; })[0];
+    dung('có trang tính BaiViet', trangBai_().getRange(1, 1, 1, BV_COT.length).getValues()[0].join('|') === BV_COT.join('|'), 'trang thứ ' + trangBai_().getIndex() + ' trên ' + SS_.getNumSheets());
+    dung('đăng bài viết, chữ giữ nguyên', bv.dang > 0 && ds1.tong === soBai + 1 && b1 && b1.html === noiDung && b1.tieuDe === '=Bài viết thử' && b1.diaChi === '2026-12' && b1.bia === url, noiDung.length + ' ký tự');
+    dung('ẩn bài viết', !hienBai_('BVTHU', false).show && !bai().posts.some(function (x) { return x.id === 'BVTHU'; }));
+    dung('hiện lại, ngày đăng như cũ', hienBai_('BVTHU', true).dang === bv.dang);
+    dung('xóa bài viết', xoaBai_('BVTHU', true).deleted && !bai().posts.some(function (x) { return x.id === 'BVTHU'; }));
+    boBai();
+    dung('gỡ bài thử', bai().tong === soBai);
+
     dung('chưa đăng nhập thì bị chặn', goi({ action: 'ds' }).auth === true && goi({ action: 'luu', token: new Array(65).join('x'), product: {} }).auth === true);
     dung('mã đăng nhập sai bị từ chối', goi({ action: 'dangNhap', code: '123456' }).ok === false);
     dung('cuối cùng TQ01 vẫn như cũ', cotCu() === a && giaCu() === g);
     don1(); Drive.Files.update({ trashed: true }, maTep);
   } catch (e) { kq.push('LỖI  ' + e.message + ' ' + (e.stack || '')); }
   if (cuId) props_().setProperty('SHEET_ID', cuId);
-  SS_ = null; CacheService.getScriptCache().remove('sp');
+  SS_ = null; CacheService.getScriptCache().removeAll(['sp', 'bai']);
   console.log(kq.join('\n'));
 }

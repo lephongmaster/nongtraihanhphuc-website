@@ -3,7 +3,7 @@
 - Chỉ đọc (GET). Đọc lỗi, danh sách rỗng hoặc dữ liệu lạ thì thoát mã khác 0 (loi_nguon), tu_dong.py bỏ mọi thứ nguồn đó vừa ghi, web giữ bản cũ.
 - Dữ liệu không đổi thì không ghi tệp nào.
 - Có đổi thì in mỗi thay đổi một dòng bắt đầu bằng "* ", dòng đó thành ghi chú trong lịch sử của web."""
-import json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import json, os, re, subprocess, sys, time, unicodedata, urllib.error, urllib.request
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOC = os.path.dirname(SRC)
@@ -36,6 +36,14 @@ def ghi(ten, chu):
     if os.path.exists(f) and open(f, encoding="utf-8").read() == chu: return False
     with open(f, "w", encoding="utf-8") as o: o.write(chu)
     return True
+
+def link_quan_ly():
+    """Link máy chủ của trang quản lý. SP_LINK: máy chủ giả để chạy thử."""
+    return os.environ.get("SP_LINK") or re.search(r'SHOP_ADMIN_API = "([^"]+)"', open(os.path.join(SRC, "shop-config.js"), encoding="utf-8").read())[1]
+
+def slug(t):
+    t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
+    return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in t if not unicodedata.combining(c))).strip("-")
 
 def ma_video(link):
     m = re.search(r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|embed/|live/)|youtu\.be/)([\w-]{11})", link)
