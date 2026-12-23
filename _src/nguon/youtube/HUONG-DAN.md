@@ -28,7 +28,7 @@ Máy tự cập nhật (`_src/nguon/tu_dong.py`) chạy `video.py` ở mỗi lư
 
 ## Nối lần đầu (Ngài đăng nhập tài khoản Google giữ kênh)
 
-Bước 1 và 2 đã làm xong ngày 23/12/2026. Bước 3 đang chờ Ngài bấm cho phép.
+Đã nối xong ngày 24/12/2026, đọc đủ 265 video công khai, 2 video dành cho hội viên không lọt ra. Các bước dưới đây để dành khi phải nối lại từ đầu, ví dụ đổi tài khoản Google.
 
 1. Trên kênh, tạo 8 danh sách phát **công khai** đúng tên trong `_src/nhom_video.py`, xếp các video đang có trên web vào. Tạo thêm danh sách "Tre Tứ Quý: Không lên web", để **không công khai**, để trống. Chép mã từng danh sách (`PL...`, ngắn hay dài đều được) vào `_src/nhom_video.py`.
 2. Vào script.google.com, tạo **Dự án mới**, đặt tên "Đọc kênh YouTube". Trong **Cài đặt dự án**, tích "Hiển thị tệp kê khai appsscript.json", rồi thêm **Thuộc tính của tập lệnh** tên `DANH_SACH`, giá trị là mã của cả 9 danh sách phát, cách nhau một dấu cách (YouTube chỉ kể danh sách không công khai cho đúng chủ kênh, có mã thì luôn hỏi được). Dán `DocKenh.gs` và `appsscript.json`.

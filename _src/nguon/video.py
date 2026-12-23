@@ -20,7 +20,7 @@ import anh, chu_de, nhom_video
 from content import GALLERY
 
 # Link /exec của dự án Apps Script "Đọc kênh YouTube" (nguon/youtube). Link này chỉ trả về thông tin công khai của kênh.
-LINK = ""
+LINK = "https://script.google.com/macros/s/AKfycbydXLKLAoprZ8f4hSh6C3j4TEFv6kEjrkoHKKFl0BZbDkLNsZ7IwbJIP-GFey7mtnn1Pg/exec"
 TEP = os.path.join(SRC, "video.json")
 TU_NGAY = "2026-12-21T11:00:31Z"             # video mới nhất đã xếp nhóm bằng tay. Đăng sau lúc này thì máy tự xếp
 MOI_LUOT = 15                                # số ảnh bìa làm mỗi lượt, để lượt nào cũng xong trong vài phút
