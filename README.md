@@ -26,6 +26,8 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 
 ## Máy tự cập nhật
 
+**Lịch đang tắt, chỉ chạy khi bấm tay**, chờ chủ web cho phép tự chạy lâu dài (23/12/2026).
+
 `.github/workflows/tu-dong.yml` chạy khoảng 10 phút một lần, miễn phí vì kho mã công khai. GitHub đông việc thì chạy trễ hoặc bỏ lượt, đừng hứa đúng phút.
 
 1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
