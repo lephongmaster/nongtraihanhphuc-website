@@ -33,7 +33,7 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 3. **Đưa lên**: ghi vào `main`, gọi GitHub Pages dựng lại, mở web thật xem đã đổi chưa.
 
 - Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow. Chạy tay từng nguồn: `python3 _src/nguon/san_pham.py`. Thử cả quy trình không cần mạng: `python3 _src/thu/thu-may.py`.
-- Trục trặc thì máy mở một issue "Máy tự cập nhật web cần xem lại" (GitHub gửi email cho chủ web), hết lỗi thì tự đóng. Lỗi đọc nhất thời chỉ báo vào khoảng 7 giờ sáng nếu lúc đó vẫn chưa đọc được.
+- Cần người xem thì máy mở một issue "Máy tự cập nhật web cần xem lại" (GitHub gửi email cho chủ web), hết lỗi thì tự đóng. Báo ngay: dữ liệu mới không đạt bài kiểm tra, web không khớp mã nguồn, hoặc hơn 6 phút không mở được web thật. Google hay GitHub bận nhất thời thì lượt sau tự thử lại, chỉ báo nếu tới khoảng 7 giờ sáng vẫn chưa được.
 - Sản phẩm chủ web tự đăng được máy đặt địa chỉ theo tên, giữ nguyên dù sau này đổi tên. Tiêu đề và mô tả cho Google theo quy tắc trong `_src/seo-chung.js`. Muốn viết riêng thì thêm vào `SP_SEO` (`content.py`) với `trang` đúng địa chỉ đang có trong `_src/sp_tu_dong.json`.
 - Ẩn hoặc xóa sản phẩm thì trang của nó không còn, hiện lại thì trang trở lại địa chỉ cũ. Riêng `san-pham.html` luôn còn, báo tạm hết hàng.
 - Thêm nguồn mới: viết `_src/nguon/<tên>.py` theo quy ước ở đầu `chung.py`, thêm tên vào `NGUON` trong `tu_dong.py`. Không thêm lịch chạy thứ hai.
