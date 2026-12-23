@@ -109,10 +109,26 @@ def doi_song():
     c.luot([n] + goc, [m] + goc); assert not c.moi and "đang sửa dở" in c.ra, c.ra
     c.luot([n] + goc); assert c.moi and "Đổi tên, giá, hết hàng" in c.ra and c.co(T) and not c.co("mang-luoc-hu.html") and "Tạm hết hàng" not in c.doc("san-pham.html"), c.ra
     assert c.ld(T)["hasVariant"][1]["offers"]["price"] == 88000 and "OutOfStock" in c.ld(T)["hasVariant"][0]["offers"]["availability"] and "tạm hết hàng" in c.doc(T)
-    c.luot(goc[1:]); s = c.doc("san-pham.html")  # ẩn cả sản phẩm mới lẫn sản phẩm chính
+    con = [p for p in goc if p["id"] != "TQ01"] + [sp("SP90", "Dưa măng chua")]
+    c.luot(con); s = c.doc("san-pham.html")  # ẩn cả sản phẩm mới lẫn sản phẩm chính
     assert c.moi and not c.co(T) and not c.that(T) and not c.co(f"assets/img/{a1}.webp") and not c.co(f"assets/img/240/{a2}.webp") and "tạm hết hàng" in s and T not in c.doc("dat-hang.html") and "san-pham.html" not in re.findall(r'<h3><a href="([^"]+)', c.doc("dat-hang.html")), c.ra
-    c.luot(goc[1:]); assert not c.moi, c.ra
+    c.luot(con); assert not c.moi, c.ra
     c.luot(goc + [m]); assert c.moi and c.co(T) and c.co(f"assets/img/{a1}.webp") and "tạm hết hàng" not in c.doc("san-pham.html"), c.ra
+    c.dep()
+
+def viet_tay():
+    """Chủ web sửa đủ kiểu hai sản phẩm có trang viết riêng (cây giống, măng khô): chữ viết sẵn, ảnh, dữ liệu cho Google vẫn khớp, mọi bài kiểm tra vẫn đạt."""
+    c = CuaHang(); c.anh(ANH1); T = "mang-kho-tu-quy.html"; tq = c.sp["TQ01"]
+    mk = sp("MK01", "Măng khô Tứ Quý phơi nắng tự nhiên", unit="", cat="Măng", variants=[{"name": "Túi 500g", "tiers": [{"min": 1, "price": 175000}]}, {"name": "Hộp 1kg", "tiers": [{"min": 1, "price": 340000}]}])
+    loai = lambda **k: [{"name": n, "tiers": [{"min": a, "price": g} for a, g in ds]} for n, ds in k.items()]
+    if "MK01" not in c.sp: c.luot([tq, mk]); assert c.moi and c.co(T) and T in c.doc("index.html") and len(c.ld(T)["hasVariant"]) == 2, c.ra
+    a = {**tq, "name": "Giống tre lấy măng", "unit": "bầu", "soldOut": True, "desc": ""}
+    b = {**mk, "variants": loai(GóiNửaKý=[(2, 170000), (10, 160000)]), "price": 160000, "priceMax": 170000, "image": DRIVE.format(ANH1), "desc": ""}
+    c.luot([b, a]); assert c.moi and c.ld(T)["@type"] == "Product" and "xem bảng giá" in c.doc(T) and "OutOfStock" in c.doc("san-pham.html"), c.ra
+    a = {**tq, "variants": loai(CâyLớn=[(5, 90000)], CâyNhỏ=[(10, 30000), (50, 25000)]), "price": 25000, "priceMax": 90000, "image": ""}
+    b = {**mk, "variants": [], "price": 0, "priceMax": 0, "image": "", "unit": "kg"}
+    c.luot([a, b]); assert c.moi and c.ld(T) is None and "liên hệ" in c.doc(T) and len(c.ld("san-pham.html")["hasVariant"]) == 2, c.ra
+    c.luot([a]); assert c.moi and not c.co(T) and not any(T in x for x in re.findall(r'href="([^"]+)', c.doc("index.html") + c.doc("dat-hang.html") + "".join(c.doc("kien-thuc/" + f) for f in os.listdir(c.t + "/web/kien-thuc")))), c.ra
     c.dep()
 
 def ten_la():
@@ -153,7 +169,7 @@ def truc_trac():
     c.dep()
 
 if __name__ == "__main__":
-    NHOM = {f.__name__: f for f in (doi_song, ten_la, truc_trac)}
+    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, truc_trac)}
     with concurrent.futures.ThreadPoolExecutor() as ex:
         viec = {n: ex.submit(NHOM[n]) for n in sys.argv[1:] or NHOM}
         hong = 0

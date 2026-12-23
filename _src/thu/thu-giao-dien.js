@@ -191,7 +191,7 @@ async function seo(b){ // địa chỉ Google đọc; giá đổi thì mọi ch�
   A.equal(await g1.locator('.pd-ctl .chip.on').count(),0);const F=g1.locator('#pd-order-form');A(/Chọn phân loại/.test(await F.locator('.form-hint').textContent()));await g1.click('.pd-ctl .chip >> nth=0');A(/Còn thiếu họ tên/.test(await F.locator('.form-hint').textContent()))}
  list=KHO();const SP=list.find(p=>p.id==='TQ01');
  // hết hàng đúng lúc khách đang mở trang: nút mua và thanh mua biến mất, trang không báo lỗi
- SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.locator('.pd-now').scrollIntoViewIfNeeded();
+ SP.soldOut=true;await quen();await g1.goto(U+'san-pham.html');await g1.evaluate(()=>document.querySelector('.pd-now').scrollIntoView());
  await g1.waitForSelector('.pd-out');await g1.waitForTimeout(250);A.equal(await g1.locator('.pd-now,.pd-bar.on').count(),0);SP.soldOut=false;await quen();
  // biểu mẫu nói rõ thiếu gì, sai gì
  await g1.goto(U+'san-pham.html');const F=g1.locator('#pd-order-form'),h=()=>F.locator('.form-hint').textContent(),i=n=>F.locator('[name='+n+']');
