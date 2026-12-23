@@ -9,7 +9,7 @@
   window.BAI_VIET = function (q) {
     var S = q.S, app = q.app, $ = q.$, esc = q.esc;
     // BAI_TU_LEN: chủ web có cho máy tự đưa bài lên web theo lịch không (BAI_VIET_TU_LEN trong _src/content.py)
-    var tuLen = q.DEMO || window.BAI_TU_LEN, WEB_DOI = q.DEMO ? 'Đây là bản xem thử, web thật không đổi.' : tuLen ? 'Web sẽ đổi theo, thường mất 10–30 phút.' : 'Nhắn Claude “Đưa bài viết mới lên web” thì web mới đổi.';
+    var tuLen = q.DEMO || window.BAI_TU_LEN, WEB_DOI = q.DEMO ? 'Đây là bản xem thử, web thật không đổi.' : tuLen ? 'Web sẽ đổi theo, thường trong khoảng 1 giờ.' : 'Nhắn Claude “Đưa bài viết mới lên web” thì web mới đổi.';
     var E = null, soan = null, bang = null, co = {}, web = [], loc = 'all', tu = '', dangTai = false; // E: bài đang soạn; web: các bài đang có trên web; co: cỡ thật của ảnh bìa
 
     function taiWeb() { return fetch('assets/bai-viet.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (a) { web = a; }).catch(function () {}); }

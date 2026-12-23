@@ -184,7 +184,7 @@ async function bai(b){ // mục Bài viết: viết một bài từ trống tớ
  const py=require('child_process').spawnSync('python3',['-B','-c','import sys;sys.path.insert(0,sys.argv[1]);import bai_viet as B;h=sys.stdin.read();print(B.viet(B.Doc(h).ks,{B.khoa(k["src"]):k["src"].replace("&","&amp;") for k in B.Doc(h).ks if k["the"]=="figure"}),end="")',D+'_src/nguon'],{input:d.html,encoding:'utf8'});A.equal(py.stdout,d.html,py.stderr);
  // trang quản lý biết bài đã lên web chưa
  web=[{diaChi:d.diaChi,tieuDe:d.tieuDe,tomTat:d.tomTat,nhom:d.nhom,anh:'x',id:d.id,luc:d.capNhat},...web];await c.addInitScript(tuLen,true);await g.reload();await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện trên web');
- await g.click('.row .row-t');await g.waitForSelector('.so-b figure');await g.click('.so-b p');await g.keyboard.type('Thêm. ');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện, bản sửa đang chờ lên');A(/^Đã lưu\. Web sẽ đổi theo, thường mất 10–30 phút\./.test(await g.textContent('#toast')));A.equal(await g.textContent('#cho'),'');
+ await g.click('.row .row-t');await g.waitForSelector('.so-b figure');await g.click('.so-b p');await g.keyboard.type('Thêm. ');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện, bản sửa đang chờ lên');A(/^Đã lưu\. Web sẽ đổi theo, thường trong khoảng 1 giờ\./.test(await g.textContent('#toast')));A.equal(await g.textContent('#cho'),'');
  await g.click('.row .sw input');await g.waitForFunction(()=>/đang chờ gỡ/.test(document.querySelector('.rows .row-t span').textContent));A.equal(m.ql.get({bai:'1'}).posts.length,0);
  console.log('bai OK');await c.close();
 }

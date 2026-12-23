@@ -240,7 +240,7 @@
   }
   function share(p, luon) {
     if (!DEMO && !TRANG[p.id] && !luon) {
-      toast('Trang riêng của sản phẩm này đang được tạo, thường mất 10–30 phút sau khi đăng. Gửi link lúc này thì Zalo, Facebook chưa hiện ảnh và tên sản phẩm.', 'Vẫn gửi', function () { share(p, true); });
+      toast('Trang riêng của sản phẩm này đang được tạo, thường xong trong khoảng 1 giờ sau khi đăng. Gửi link lúc này thì Zalo, Facebook chưa hiện ảnh và tên sản phẩm.', 'Vẫn gửi', function () { share(p, true); });
       return;
     }
     guiLink(p.name, p.name + ' – ' + priceText(p), linkOf(p));
