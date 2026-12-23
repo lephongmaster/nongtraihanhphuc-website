@@ -5,6 +5,8 @@ import concurrent.futures, copy, datetime, glob, html, io, json, os, re, shutil,
 from PIL import Image
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, GOC + "/_src")
+from content import BAI_VIET_TU_LEN
 MANG_GIA = '''
 import io, json, os, re, shutil, subprocess, time, urllib.error, urllib.request
 G = os.environ["GIA"]
@@ -83,7 +85,7 @@ class CuaHang:
         open(s.g + "/bai", "w", encoding="utf-8").write(bai if isinstance(bai, str) else tho([]) if bai is None else json.dumps({"ok": True, "tong": len(bai), "posts": bai}, ensure_ascii=False))
         shutil.rmtree(s.t + "/web", ignore_errors=True); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
         truoc = s.git("rev-parse", "HEAD"); open(s.g + "/github", "w"); ra = ""
-        m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", **mt}
+        m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", "DUA_BAI_VIET": "true", **mt}
         for b in [b for b in ("doc", "dung", "dua-len") if b not in bo]:
             if giua and b == "dua-len": giua()
             r = subprocess.run([sys.executable, s.t + "/web/_src/nguon/tu_dong.py", b], cwd=s.t, env=m, capture_output=True, text=True, encoding="utf-8"); ra += r.stdout + r.stderr
@@ -181,6 +183,8 @@ def bai_viet():
     con = [f for f in c.git("ls-files").splitlines() if f not in dau]; assert c.moi and not con and not c.that(T) and "* Gỡ bài viết: Ngâm măng khô nhanh mềm" in c.ra, (con, c.ra)
     for f in ("index.html", DS, "assets/bai-viet.json", "_src/bai_viet.json"): assert c.doc(f) == open(c.t + "/goc/" + f, encoding="utf-8").read(), f
     c.luot(goc, bai=[sua]); assert c.moi and c.that(T), c.ra
+    # lượt chạy theo lịch: chủ web chưa cho bài viết tự lên web thì đăng, sửa, ẩn đều chờ
+    c.luot(goc, bai=[moi], DUA_BAI_VIET=""); assert c.moi == c.co("kien-thuc/mang-kho-kho-thit.html") == (not c.co(T)) == BAI_VIET_TU_LEN and ("bỏ qua" in c.ra) != BAI_VIET_TU_LEN, c.ra
     c.dep()
 
 def bai_la():

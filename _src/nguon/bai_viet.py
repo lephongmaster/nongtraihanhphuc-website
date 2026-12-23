@@ -4,12 +4,13 @@
 - assets/img: ảnh trong bài, ảnh bìa, ảnh bìa video.
 Bài bị ẩn hoặc xóa thì trang của nó không còn, hiện lại thì trang trở lại đúng địa chỉ cũ.
 Một bài có gì chưa ổn (ảnh chưa chép được, thiếu nội dung) thì chỉ bài đó giữ bản đang có trên web, các bài khác và sản phẩm vẫn lên bình thường.
-Chạy tay: python3 _src/nguon/bai_viet.py"""
-import datetime, html, json, re, sys, time, unicodedata
+Chủ web chưa cho bài viết tự lên web (BAI_VIET_TU_LEN trong content.py) thì phải có DUA_BAI_VIET=true mới đọc.
+Chạy tay: DUA_BAI_VIET=true python3 _src/nguon/bai_viet.py"""
+import datetime, html, json, os, re, sys, time, unicodedata
 from html.parser import HTMLParser
 from chung import SRC, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, slug, tai
 sys.path.insert(0, SRC)
-from content import ARTICLES
+from content import ARTICLES, BAI_VIET_TU_LEN
 
 VN = datetime.timezone(datetime.timedelta(hours=7))
 CHO_ANH = 3600   # giây. Bài vừa lưu mà ảnh chưa chép được thì chờ các lượt sau; quá lâu thì đăng bài, bỏ ảnh hỏng
@@ -168,6 +169,7 @@ def ke(cu, moi):
     for ma in a.keys() - b.keys(): print("* Gỡ bài viết:", a[ma]["title"])
 
 def main():
+    if not BAI_VIET_TU_LEN and os.environ.get("DUA_BAI_VIET") != "true": return print("Chủ web chưa cho bài viết tự lên web, bỏ qua")
     kho = doc_json("bai_viet.json", {"bai": [], "anh": {}}); cu = kho["bai"]
     ds = tai_ds(cu)
     if ds is None: return print("Máy chủ quản lý chưa có phần bài viết")

@@ -1078,7 +1078,7 @@ def build_misc():
 def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
-    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop()).replace("<!--PHONG-->\n", phong_links()))
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};").replace("<!--PHONG-->\n", phong_links()))
 
 def ve_san():
     """Chụp lại phần sản phẩm do shop.js vẽ và đặt vào HTML của san-pham.html, dat-hang.html: Google và khách thấy ngay tên, giá, ảnh,
