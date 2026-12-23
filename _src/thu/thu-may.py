@@ -99,7 +99,7 @@ class CuaHang:
         s.nhac = [json.loads(x) for x in open(s.g + "/nhac")]; ra += r.stdout + r.stderr
         s.ra = ra; s.goi = [json.loads(x) for x in open(s.g + "/github")]
         s.moi = s.git("--git-dir", s.g + "/kho.git", "rev-parse", "main", o="") != truoc
-        shutil.rmtree(s.t + "/web"); s.git("clone", "-q", "--depth", "1", "file://" + s.g + "/kho.git", s.t + "/web", o="")
+        shutil.rmtree(s.t + "/web"); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")  # lấy đủ lịch sử để xem lượt vừa rồi đổi gì
         return ra
     def co(s, f): return os.path.exists(f"{s.t}/web/{f}")
     def doc(s, f): return open(f"{s.t}/web/{f}", encoding="utf-8").read()

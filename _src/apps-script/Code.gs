@@ -251,24 +251,26 @@ function guiThongBaoThu() {
   SpreadsheetApp.getUi().alert(kq.length ? kq.join('\n') : 'Chưa cài email hoặc Telegram trong trang tính CaiDat.');
 }
 
-/** Menu 2: tự tìm Chat ID sau khi bạn đã nhắn 1 tin bất kỳ cho bot. */
+/** Menu 2: tự tìm Chat ID. Ai cũng nhắn cho bot được, nên chỉ nhận cuộc trò chuyện có gửi đúng số vừa hiện trên bảng tính,
+ *  nếu không đơn hàng và mã đăng nhập trang quản lý có thể bị gửi nhầm cho người lạ. */
 function layTelegramChatId() {
   var ui = SpreadsheetApp.getUi();
-  var c = caiDatGiaTri_();
-  var token = c['Telegram Bot Token'];
+  var token = caiDatGiaTri_()['Telegram Bot Token'];
   if (!token) { ui.alert('Hãy dán Telegram Bot Token vào trang tính CaiDat (ô B3) trước.'); return; }
-  var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates', { muteHttpExceptions: true });
+  var so = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 900000 + 100000);
+  if (ui.alert('Lấy Telegram Chat ID', 'Mở Telegram, vào bot của bạn, bấm Bắt đầu (Start), rồi gửi cho bot đúng số này:\n\n' + so + '\n\nGửi xong thì quay lại đây bấm OK.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates?offset=-100', { muteHttpExceptions: true });
   var data = JSON.parse(r.getContentText());
   if (!data.ok) { ui.alert('Token chưa đúng. Telegram trả lời: ' + (data.description || r.getContentText())); return; }
-  var chatId = '', ten = '';
+  var chat = null;
   (data.result || []).forEach(function (u) {
-    var m = u.message || u.channel_post || u.my_chat_member;
-    if (m && m.chat) { chatId = String(m.chat.id); ten = m.chat.title || m.chat.first_name || ''; }
+    var m = u.message || u.channel_post;
+    if (m && m.chat && String(m.text || '').replace(/\D/g, '') === so) chat = m.chat;
   });
-  if (!chatId) { ui.alert('Chưa thấy tin nhắn nào. Mở Telegram, vào bot của bạn, bấm Bắt đầu (Start) và gửi chữ "xin chào", rồi chạy lại mục này.'); return; }
-  var cd = SpreadsheetApp.getActive().getSheetByName(SHEET_CD);
-  cd.getRange('B4').setNumberFormat('@').setValue(chatId);
-  ui.alert('Đã điền Chat ID ' + chatId + (ten ? ' (' + ten + ')' : '') + ' vào trang tính CaiDat. Giờ hãy chạy mục 3 để gửi thử.');
+  if (!chat) { ui.alert('Chưa thấy ai gửi số ' + so + ' cho bot. Chạy lại mục này, sẽ có số mới, rồi gửi số đó.'); return; }
+  var ten = chat.title || chat.first_name || '';
+  SpreadsheetApp.getActive().getSheetByName(SHEET_CD).getRange('B4').setNumberFormat('@').setValue(String(chat.id));
+  ui.alert('Đã điền Chat ID ' + chat.id + (ten ? ' (' + ten + ')' : '') + ' vào trang tính CaiDat. Giờ hãy chạy mục 3 để gửi thử.');
 }
 
 /* ------------------------------------------------------------------ */

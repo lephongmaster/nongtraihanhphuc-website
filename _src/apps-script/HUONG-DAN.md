@@ -47,8 +47,8 @@ Trang tính **CaiDat**, ô B2 đã điền sẵn Gmail của anh/chị. Muốn g
    - Tên đăng nhập bot (phải kết thúc bằng `bot`): ví dụ `donhang_nongtrai_bot` (nếu trùng thì thêm số).
 4. BotFather trả về một **mã token** dạng `123456789:ABCdef...`. Copy mã này. **Không chia sẻ mã này cho ai.**
 5. Dán token vào trang tính **CaiDat**, ô **B3**.
-6. Trong Telegram, bấm vào đường link bot mà BotFather gửi (`t.me/ten_bot_cua_ban`) → bấm **Bắt đầu / Start** → gửi chữ `xin chào`.
-7. Quay lại Google Sheets, bấm menu **🛒 Cửa hàng → 2. Lấy Telegram Chat ID**. Ô B4 tự điền số.
+6. Trong Telegram, bấm vào đường link bot mà BotFather gửi (`t.me/ten_bot_cua_ban`) → bấm **Bắt đầu / Start**.
+7. Quay lại Google Sheets, bấm menu **🛒 Cửa hàng → 2. Lấy Telegram Chat ID**. Bảng tính hiện một số có 6 chữ số: gửi đúng số đó cho bot, xong bấm **OK**. Ô B4 tự điền. *(Ai cũng nhắn cho bot được, nhờ số này bảng tính chỉ nhận đúng Telegram của anh/chị, không gửi nhầm đơn hàng cho người lạ.)*
 8. Bấm **🛒 Cửa hàng → 3. Gửi thông báo thử**. Điện thoại sẽ nhận email và tin Telegram thử. ✅
 
 ## Phần D. Thêm / sửa sản phẩm (làm thường xuyên)
