@@ -44,8 +44,8 @@ def mo(q, timeout=0):
             shutil.rmtree(G + "/that", ignore_errors=True); subprocess.run(["git", "clone", "-q", G + "/kho.git", G + "/that"], check=True)
         elif d == "commits/main": ra = {"sha": subprocess.run(["git", "-C", G + "/kho.git", "rev-parse", "main"], capture_output=True, text=True).stdout.strip()}
         elif cach == "GET": ra = ds
-        elif d == "issues": ds.append({"number": 7, "title": than["title"]}); json.dump(ds, open(G + "/issue", "w"))
-        elif cach == "PATCH": json.dump([], open(G + "/issue", "w"))
+        elif d == "issues": ds.append({"number": 7, "title": than["title"], "body": than["body"]}); json.dump(ds, open(G + "/issue", "w"))
+        elif cach == "PATCH": json.dump([] if than.get("state") == "closed" else [{**ds[0], **than}], open(G + "/issue", "w"))
         return Tra(json.dumps(ra).encode(), "application/json")
     raise urllib.error.HTTPError(u, 404, "ngoai danh sach thu", {}, None)
 urllib.request.urlopen = mo
@@ -77,12 +77,12 @@ class CuaHang:
     def luot(s, ds, ds2=None, lan_dau=1, bo=(), giua=None, bai=None, **mt):
         """Một lượt chạy của máy: lấy mã mới nhất về rồi doc, dung, dua-len, trừ các bước trong bo. giua: việc xảy ra ngay trước dua-len. HONG: thứ đang hỏng. ds: danh sách sản phẩm, hoặc chữ thô máy chủ trả về;
         đọc quá lan_dau lần thì trả ds2. bai: các bài viết đang hiện, hoặc chữ thô; None là máy chủ bản cũ, chưa có phần bài viết."""
-        tho = lambda x: x if isinstance(x, str) else json.dumps({"ok": True, "products": [{"cat": "", "old": 0, "soldOut": False, "badge": "", **p} for p in x]}, ensure_ascii=False)
+        tho = lambda x: x if isinstance(x, str) else json.dumps({"ok": True, "products": [{"cat": "", "old": 0, "soldOut": False, "badge": "", **p} for p in x]})
         for f in (s.g + "/ds2", s.g + "/da_doc", s.t + "/tu-dong.json"):
             if os.path.exists(f): os.remove(f)
         open(s.g + "/ds", "w", encoding="utf-8").write(tho(ds))
         if ds2 is not None: open(s.g + "/ds2", "w", encoding="utf-8").write(tho(ds2))
-        open(s.g + "/bai", "w", encoding="utf-8").write(bai if isinstance(bai, str) else tho([]) if bai is None else json.dumps({"ok": True, "tong": len(bai), "posts": bai}, ensure_ascii=False))
+        open(s.g + "/bai", "w", encoding="utf-8").write(bai if isinstance(bai, str) else tho([]) if bai is None else json.dumps({"ok": True, "tong": len(bai), "posts": bai}))
         shutil.rmtree(s.t + "/web", ignore_errors=True); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
         truoc = s.git("rev-parse", "HEAD"); open(s.g + "/github", "w"); ra = ""
         m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", "DUA_BAI_VIET": "true", **mt}
@@ -98,6 +98,11 @@ class CuaHang:
     def doc(s, f): return open(f"{s.t}/web/{f}", encoding="utf-8").read()
     def that(s, f): return os.path.exists(f"{s.g}/that/{f}")
     def ld(s, f): return next((json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s.doc(f), re.S) if '"@type":"Product' in x), None)
+    def ghi(s): return [x for x in s.goi if x[0] != "GET"]  # những gì máy đã ghi lên GitHub ở lượt vừa rồi, không tính git push
+    def sua(s, f, a, b):
+        """Có người sửa mã nguồn rồi gộp vào main."""
+        d = s.t + "/goc/" + f; t = open(d, encoding="utf-8").read(); assert a in t; open(d, "w", encoding="utf-8").write(t.replace(a, b, 1))
+        s.git("commit", "-qam", "sua", o="/goc"); s.git("push", "-q", "-f", s.g + "/kho.git", "main", o="/goc")
     def dep(s): shutil.rmtree(s.t)
 
 def sp(ma, ten, gia=45000, **k):
@@ -194,10 +199,11 @@ def bai_la():
     xau = """<h1 onclick="alert(1)">Một</h1><script>alert(1)</script><p onmouseover=x>Chữ <iframe src="https://x.vn"></iframe><a href="javascript:alert(1)">xấu</a> &lt;/script&gt;&lt;!-- <img src=x onerror=alert(1)> </p><img src="https://x.vn/a.jpg"><style>*{display:none}</style><p><b>không đóng"""
     ds = [bv("B1", "Kỹ thuật trồng tre Tứ Quý lấy măng", "bai-1", bia=bia("a")), bv("B2", '<b>Măng</b> & "nháy" </script><!--<script>', "bai-2", xau, bia=bia("b")), bv("B3", "🎋🎋", "bai-3", bia=bia("c")), bv("B4", "Bài có tiêu đề rất dài " * 7, "bai-4", video="https://youtube.com/shorts/AAAAAAAAAAA?si=x"),
           bv("B5", "Tóm tắt giống nhau", "bai-5", video="https://www.youtube.com/watch?v=CCCCCCCCCCC", tomTat="Hai bài này có tóm tắt giống hệt nhau từng chữ một, từ đầu tới cuối câu."), bv("B6", "Tóm tắt giống nhau", "bai-6", video="https://youtu.be/CCCCCCCCCCC", tomTat="Hai bài này có tóm tắt giống hệt nhau từng chữ một, từ đầu tới cuối câu."),
-          bv("B7", "Măng muối chua", "bai-7", nhom="chăm sóc", bia=bia("a"), tomTat="Rất dài. " * 33), bv("B8", "Không có ảnh nào", "bai-8", nhom="Ăn & uống", dang=0), bv("B9", "Ảnh chỉ có trong bài", "bai-9", f'<p>Một</p><figure><img src="{bia("b")}" alt=""></figure>', video="https://youtu.be/ZZZZZZZZZZZ")]
+          bv("B7", "Măng muối chua", "bai-7", nhom="chăm sóc", bia=bia("a"), tomTat="Rất dài. " * 33), bv("B8", "Không có ảnh nào", "bai-8", nhom="Ăn & uống", dang=0), bv("B9", "Ảnh chỉ có trong bài", "bai-9", f'<p>Một</p><figure><img src="{bia("b")}" alt=""></figure>', video="https://youtu.be/ZZZZZZZZZZZ"),
+          bv("B10", "Chữ dính liền " + "Đâylàchữrấtdài" * 9 + "\ud83c", "bai-10", f'<h2>{"Đâylàchữrấtdài" * 20}</h2><p class="note"><a href="https://x.vn/{"a" * 300}">https://x.vn/{"a" * 300}</a> 🎋\ud83c</p>', tomTat="Đâylàchữrấtdài" * 21)]  # \ud83c: máy chủ cắt chữ trúng giữa một biểu tượng
     hong = [bv("C1", "Trùng địa chỉ bài viết tay", "cach-dao-ho-trong-tre"), bv("C2", "Địa chỉ lạ", "index"), bv("C3", "Địa chỉ lạ", "../x"), bv("C4", "Thiếu tóm tắt", "c-4", tomTat="ngắn"), bv("C5", "Không có chữ", "c-5", "<p> </p>"), bv("C6", "Giờ lạ", "c-6", capNhat="hôm qua"), bv("B1", "Trùng mã", "c-7"), bv("", "Không mã", "c-8"), {"id": "C9"}, bv("C10", "Trùng địa chỉ", "bai-1")]
     c.luot(goc, bai=ds + hong); assert c.moi and "KHÔNG ĐẠT" not in c.ra, c.ra
-    tu = json.loads(c.doc("_src/bai_viet.json")); co = sorted(f for f in os.listdir(c.t + "/web/kien-thuc") if f.startswith(("bai-", "c-"))); assert co == [f"bai-{i}.html" for i in range(1, 10)] and tu["bai"][0]["id"] == "B8", co  # B8 không ghi ngày đăng thì tính từ lúc máy thấy
+    tu = json.loads(c.doc("_src/bai_viet.json")); co = sorted(f for f in os.listdir(c.t + "/web/kien-thuc") if f.startswith(("bai-", "c-"))); assert co == sorted(f"bai-{i}.html" for i in range(1, 11)) and tu["bai"][0]["id"] == "B8", co  # B8 không ghi ngày đăng thì tính từ lúc máy thấy
     ten = lambda i: html.unescape(re.search("<title>(.*?)</title>", c.doc(f"kien-thuc/bai-{i}.html"))[1])
     assert ten(1) == "Kỹ thuật trồng tre Tứ Quý lấy măng (Chế biến măng)" and ten(7) == "Măng muối chua (Chăm sóc)" and {ten(5), ten(6)} == {"Tóm tắt giống nhau – Nông Trại Hạnh Phúc", "Tóm tắt giống nhau (Chế biến măng)"} and len(ten(4)) <= 100, [ten(i) for i in range(1, 10)]
     t = than(c, "kien-thuc/bai-2.html"); assert not re.search(r"<script|<iframe|<style|onclick|onmouseover|onerror=|javascript:|x\.vn", re.sub("&lt;.*?&gt;", "", t)) and "<h2>Một</h2>" in t and "<strong>không đóng</strong></p>" in t, t
@@ -228,10 +234,10 @@ def ten_la():
     ds = [sp("SP01", "Phân <b>tre</b> & </script><!--<script>", 0, desc=m + "\n\n- " + m, image="https://anh.test/khongco.jpg"),
           sp("SP02", "Rượu măng " + "rất dài " * 17, image="https://anh.test/nho.jpg, spare_n6_cooked"), sp("SP03", "🎋"), sp("SP04", "Đất trộn", unit="bao" * 15, desc="Xem https://www.facebook.com/nongtraihanhphuc/posts/pfbid0abcdefghijklmnopqrstuvwxyz1234567890"), sp("SP05", "Đất trộn", cat="Đất & phân"),
           sp('SP "6"', "Google", desc="", unit=""), sp("DONG9", "Xơ dừa", image="https://youtu.be/BBBBBBBBBBB"), sp("SP08", "Hai loại trùng tên", variants=[{"name": "Loại 1", "tiers": [{"min": 1, "price": 5000}]}, {"name": "loại-1", "tiers": [{"min": 2, "price": 7000}]}]),
-          sp("SP10", "Phân bón NaNo", image="khong-co-anh-nay", variants=[{"name": "Chai", "tiers": [{"min": 1, "price": 90000}, {"min": 10, "price": 80000}, {"min": 50, "price": 70000}]}, {"name": "Can 5 lít", "tiers": [{"min": 1, "price": 400000}]}])]
+          sp("SP10", "Phân bón NaNo", image="khong-co-anh-nay", variants=[{"name": "Chai", "tiers": [{"min": 1, "price": 90000}, {"min": 10, "price": 80000}, {"min": 50, "price": 70000}]}, {"name": "Can 5 lít", "tiers": [{"min": 1, "price": 400000}]}]), sp("SP11", "Tre cảnh \ud83c")]
     c.luot(goc + ds); assert c.moi, c.ra
     tr = json.loads(c.doc("assets/sp-trang.json")); tu = json.loads(c.doc("_src/sp_tu_dong.json"))
-    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html", "phan-bon-nano.html"], tr
+    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html", "phan-bon-nano.html", "tre-canh.html"], tr
     assert list(tu["anh"]) == ["https://anh.test/nho.jpg"] and "Chưa chép được ảnh https://anh.test/khongco.jpg" in c.ra and "Chưa chép được ảnh https://youtu.be/BBBBBBBBBBB" in c.ra, tu
     assert c.ld(tr["SP01"]) is None and "image" not in c.ld(tr["SP03"]) and c.ld(tr["SP08"])["offers"] == {**c.ld(tr["SP08"])["offers"], "@type": "AggregateOffer", "lowPrice": 5000, "highPrice": 7000, "offerCount": 2}
     assert len({re.search("<title>(.*?)</title>", c.doc(t))[1] for t in tr.values()}) == len(tr)
@@ -245,7 +251,7 @@ def ten_la():
 
 def truc_trac():
     """Google, GitHub, web thật hỏng, dữ liệu lạ, mã nguồn chưa dựng lại, có người gộp cùng lúc: web giữ nguyên, báo chủ web đúng một lần rồi tự đóng khi khỏi."""
-    c = CuaHang(); goc = list(c.sp.values()); moi = [sp("SP01", "Măng luộc")] + goc; ghi = lambda: [x for x in c.goi if x[0] != "GET"]
+    c = CuaHang(); goc = list(c.sp.values()); moi = [sp("SP01", "Măng luộc")] + goc; ghi, sua = c.ghi, c.sua
     for hong in ("mat mang", "<html>lỗi</html>", '{"ok":false}', '{"ok":true,"products":[]}', [{"id": "A", "name": "Thiếu giá"}], goc + goc[:1]):
         c.luot(hong); assert not c.moi and "lượt sau thử lại: {'san_pham'" in c.ra and not c.goi, c.ra
     c.luot("mat mang", goc, 3, BAO_NGAY="1"); assert "Sản phẩm không đổi" in c.ra and "lượt sau thử lại" not in c.ra and not ghi(), c.ra  # 5 phút sau đọc được
@@ -255,9 +261,6 @@ def truc_trac():
     c.luot("mat mang", BAO_NGAY="1"); assert not ghi(), c.goi
     c.luot(goc); assert [x[:2] for x in ghi()] == [["POST", "issues/7/comments"], ["PATCH", "issues/7"]], c.goi
     # mã nguồn đã sửa mà chưa dựng lại web: không được lẳng lặng đưa lên cùng sản phẩm mới
-    def sua(f, a, b):
-        d = c.t + "/goc/" + f; t = open(d, encoding="utf-8").read(); assert a in t; open(d, "w", encoding="utf-8").write(t.replace(a, b, 1))
-        c.git("commit", "-qam", "sua", o="/goc"); c.git("push", "-q", "-f", c.g + "/kho.git", "main", o="/goc")
     gop = lambda: sua("README.md", "# Website", "# Trang web"); c.luot(moi, giua=gop); assert "để lượt sau" in c.ra and not ghi() and not c.co("mang-luoc.html") and "# Trang web" in c.doc("README.md"), c.ra
     sua("_src/content.py", "Dễ trồng:", "Rất dễ trồng:"); c.luot(moi); assert not c.moi and "không khớp mã nguồn" in c.ra and [x[1] for x in ghi()] == ["issues"] and not c.co("mang-luoc.html"), c.ra
     # đã ghi vào main mà web thật chưa đổi: chờ 15 phút, lượt sau gọi Pages lại, vẫn không được thì báo một lần, được thì đóng
@@ -265,11 +268,36 @@ def truc_trac():
     c.luot(moi, HONG="github"); assert c.moi and "lượt sau thử lại: {'dua-len'" in c.ra and not c.that("mang-luoc.html"), c.ra
     c.luot(moi, HONG="pages"); assert not c.moi and viec() == ["issues/7/comments", "issues/7"], c.goi
     c.luot(moi, HONG="pages", TRE=TRE); assert viec() == ["pages/builds", "issues"] and "không đưa bản mới" in ghi()[1][2]["body"], c.goi
+    c.luot(moi, HONG="web", TRE=TRE); assert viec() == ["pages/builds", "issues/7", "issues/7/comments"] and "Web không vào được, xem giúp" in ghi()[1][2]["body"] and "<details>" not in ghi()[1][2]["body"], c.goi  # chuyện khác thì viết lại thư
     c.luot(moi, HONG="web", TRE=TRE); assert viec() == ["pages/builds"] and "không mở được web thật" in c.ra, c.goi
     c.luot(moi, TRE=TRE); assert viec() == ["issues/7/comments", "issues/7"] and c.that("mang-luoc.html"), c.goi
     c.luot(moi, HONG="web", TRE=TRE); assert viec() == ["pages/builds", "issues"] and "Web không vào được, xem giúp" in ghi()[1][2]["body"] and "Khách vẫn" not in ghi()[1][2]["body"], c.goi
     # kho mã im ắng lâu: tự ghi một dòng để GitHub không tắt lịch chạy
     c.luot(moi, TRE=str(46 * 86400)); assert c.moi and c.co("_src/nhat-ky-may.json") and "vẫn chạy" in c.git("log", "-1", "--format=%s"), c.ra
+    c.dep()
+
+def tach_muc():
+    """Một bài hay một sản phẩm không đạt bài kiểm tra: chỉ mục đó để nguyên như cũ, mọi thứ khác vẫn lên. Chủ web được báo đúng tên mục, sửa xong thì mục đó tự lên và thư báo tự đóng."""
+    c = CuaHang(); goc = list(c.sp.values()); co = lambda *ds: [c.co(f"{x}.html") for x in ds]; than_thu = lambda: ghi()[0][2]["body"]; ghi = c.ghi
+    # cho bài kiểm tra trượt ở trang nào có chữ XHỎNGX, và trượt đúng một lần khi có tệp chap_chon
+    c.sua("_src/thu/so-seo.py", "    for l in loi: print", """    loi.extend(f"{p}: link hỏng thu.html" for p in D if "XHỎNGX" in D[p]["chu"])
+    if os.path.exists(os.environ["GIA"] + "/chap_chon"): os.remove(os.environ["GIA"] + "/chap_chon"); loi.append("chập chờn")
+    for l in loi: print""")
+    s1, s2 = sp("SP01", "Măng luộc"), sp("SP02", "Dưa măng @ai <b>", desc="XHỎNGX"); b1, b2, b3 = bv("BV1", "Bài một để thử", "bai-1"), bv("BV2", "Bài hai để thử", "bai-2", "<p>XHỎNGX</p>"), bv("BV3", "Bài ba để thử", "bai-3")
+    c.luot([s1, s2] + goc, bai=[b1, b2, b3]); assert c.moi and co("mang-luoc", "dua-mang-ai-b", "kien-thuc/bai-1", "kien-thuc/bai-2", "kien-thuc/bai-3") == [True, False, True, False, True] and "SP02" not in c.doc("_src/sp_snapshot.json"), c.ra
+    assert c.that("mang-luoc.html") and "3 thay đổi" in c.git("log", "-1", "--format=%s") and "SP02" not in c.git("log", "-1", "--format=%b") and [x[1] for x in ghi()] == ["pages/builds", "issues"], (c.goi, c.ra)
+    t = ghi()[1][2]["body"]; assert "- Sản phẩm “Dưa măng ai b”: có link tới trang không còn trên web.\n- Bài “Bài hai để thử”: có link" in t and "Bài một" not in t.split("<details>")[0] and "gửi câu này" not in t, t
+    c.luot([s1, s2] + goc, bai=[b1, b2, b3]); assert not c.moi and not ghi() and "Chưa đạt, để nguyên như cũ: Sản phẩm “Dưa măng ai b”, Bài “Bài hai để thử”" in c.ra, (c.goi, c.ra)
+    # sửa bài hai thì bài lên; bài một đang có trên web mà bản sửa hỏng thì khách vẫn thấy bản cũ
+    b2["html"], b1x = "<p>Đã sửa.</p>", {**b1, "html": "<p>Bản sửa XHỎNGX</p>", "capNhat": b1["capNhat"] + 60000}
+    c.luot([s1, s2] + goc, bai=[b1x, b2, b3]); assert c.moi and co("kien-thuc/bai-2") == [True] and "Bản sửa" not in c.doc("kien-thuc/bai-1.html") and [x[:2] for x in ghi()] == [["POST", "pages/builds"], ["PATCH", "issues/7"], ["POST", "issues/7/comments"]], (c.goi, c.ra)
+    t = ghi()[1][2]["body"]; assert "“Bài một để thử”" in t and "Bài hai" not in t.split("<details>")[0] and "<details>" not in ghi()[2][2]["body"], t
+    # ẩn bài một, sửa sản phẩm: hết chuyện thì thư báo tự đóng. Trượt một lần do máy chập chờn thì không phiền tới chủ web
+    open(c.g + "/chap_chon", "w"); s2["desc"] = "Đã sửa."; c.luot([s1, s2] + goc, bai=[b2, b3])
+    assert c.moi and "CẢ MẺ KHÔNG ĐẠT" in c.ra and co("dua-mang-ai-b", "kien-thuc/bai-1") == [True, False] and [x[:2] for x in ghi()][1:] == [["POST", "issues/7/comments"], ["PATCH", "issues/7"]], (c.goi, c.ra)
+    # bài kiểm tra trượt cả với web đang chạy: lỗi ở máy, không đổ cho bài hay sản phẩm nào, chỉ báo nếu tới 7 giờ sáng vẫn chưa hết
+    c.sua("_src/thu/so-seo.py", 'if os.path.exists(os.environ["GIA"] + "/chap_chon")', "if 1: loi.append('trượt hết')\n    if 0"); c.git("fetch", "-q", o="/web"); c.luot([s1] + goc, bai=[b3]); assert not c.moi and "lỗi ở máy chạy" in c.ra and not ghi(), (c.goi, c.ra)
+    c.luot([s1] + goc, bai=[b3], BAO_NGAY="1"); assert not c.moi and [x[1] for x in ghi()] == ["issues"] and "không tự sửa được" in than_thu(), (c.goi, c.ra)
     c.dep()
 
 def kenh_video():
@@ -302,7 +330,7 @@ def kenh_video():
     c.dep()
 
 if __name__ == "__main__":
-    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, truc_trac, kenh_video)}
+    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, truc_trac, tach_muc, kenh_video)}
     with concurrent.futures.ThreadPoolExecutor() as ex:
         viec = {n: ex.submit(NHOM[n]) for n in sys.argv[1:] or NHOM}
         hong = 0

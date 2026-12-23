@@ -1153,7 +1153,7 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
   // Ba chữ liền nhau viết đúng, trong đó có hai chữ trông như cụm viết sai: "tăng vẻ sinh động" không phải "vệ sinh"
   var BA_CHU = 'vợ nên chồng|vẻ sinh động|về sinh hoạt|về sinh sống|về sinh lý|dải phân cách|chất bao quát|công tắc điện|công tắc đèn|sự dùng dằng|gió heo may|từ nhiên liệu|rất ích kỷ|mạnh tổng hợp|mạnh tổng lực|màu sặc sỡ|đặt quyền lợi|sống trung thực|sống trung thành|tế bào đảm|hai lòng đỏ|hai lòng trắng|hai lòng bàn|bàn trải một|bàn trải khăn|bàn trải tấm|bàn trải chiếu|chúng thực sự|chúng thực ra|chúng thực chất|cung cấp tốt|nâng cấp tốt|dải nhiệt độ|dễ sâu bệnh|dễ sâu răng|dễ phụ thuộc|giá đổ buôn|giá đổ sỉ|giá đổ đống|hàng củ quả|hàng củ cải|thường chú ý|thường chú trọng|thường chú tâm|để giành chiến|để giành giải|để giành lấy|để giành lại|để giành được|cây che bóng|cây che nắng|cây che phủ|con mắc bệnh|rễ chịu úng|rễ chịu ngập|rễ chịu hạn|dao cho sắc|dao cho bén|dao trong người';
   // Sai cả vần, các cách trên không bắt được
-  var SAI_CUM = { 'giăm cành': 'giâm cành', 'giam cành': 'giâm cành', 'thăm quan': 'tham quan', 'chuẩn đoán': 'chẩn đoán', 'đọc giả': 'độc giả', 'như dậy': 'như vậy', 'vì dậy': 'vì vậy' };
+  var SAI_CUM = { __proto__: null, 'giăm cành': 'giâm cành', 'giam cành': 'giâm cành', 'thăm quan': 'tham quan', 'chuẩn đoán': 'chẩn đoán', 'đọc giả': 'độc giả', 'như dậy': 'như vậy', 'vì dậy': 'vì vậy' };
 
   // Các bảng tra lập từ dữ liệu trên, chỉ lập khi chấm lần đầu để không làm chậm lúc mở trang.
   // HIEM: chữ hiếm. DUNG: cặp viết đúng. LAN: khóa nghe giống -> các cặp để gợi ý. THUONG: chữ hay dùng. CUM: cụm không dấu -> các cách viết để gợi ý. BA: ba chữ viết đúng.
@@ -1180,7 +1180,7 @@ xông > lưu khói hơi nhà đất mũi muỗi sinh diêm vào lên ra tới h�
   }
 
   /* ---------- gợi ý cách viết ---------- */
-  var VIET_TAT = { ko: 'không', hok: 'không', 'đc': 'được', dc: 'được', ntn: 'như thế nào', ib: 'nhắn tin', inb: 'nhắn tin' };
+  var VIET_TAT = { __proto__: null, ko: 'không', hok: 'không', 'đc': 'được', dc: 'được', ntn: 'như thế nào', ib: 'nhắn tin', inb: 'nhắn tin' };
   // Vần cuối p, t, c, ch chỉ đi với dấu sắc hoặc nặng. Gõ thiếu dấu mà một cách viết thông dụng hơn hẳn thì chọn luôn cách đó, còn lại để chủ web chọn.
   var HAY_GAP = tap('nước được đất rất tốt một hết biết chất thật luộc tiết kết quyết tiếp bắt cắt đặc chắc sắc sắp nắp gấp tập thấp hấp tất cốc gốc sốt bột cột hột thước ngược sức lực cực vực chức hợp lớp bớt ớt diệt hiệp xếp ' +
     'xuất trước nhiệt bước việc nghiệp bếp nếp dược lược vượt ướt chiếc suất luật thuật khuất buộc suốt ruột duyệt khuyết tuyệt liệt thiệp diệp phức rực dứt bứt mứt tết');
