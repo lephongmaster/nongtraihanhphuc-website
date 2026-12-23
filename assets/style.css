@@ -539,7 +539,7 @@ html.pg-lock .pd-gallery{position:relative;z-index:1000}
 .price-tip b{color:var(--g600)}
 .vsel{display:block;font-size:.85rem;font-weight:700;color:var(--g900);margin:0 0 .8rem}
 .vsel select{display:block;width:100%;margin-top:.3rem;font:inherit;font-weight:500;padding:.6em .8em;border:2px solid #dfe8e1;border-radius:12px;background:var(--cream)}
-.vsel select.need{border-color:#d9534f;background:#fff7f6;animation:shake .35s}
+.vsel select.need{border-color:#d9534f;background-color:#fff7f6;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .pd-pricebox{background:linear-gradient(90deg,#fff,#f6fbf4);border-radius:16px;padding:.9rem 1.1rem;margin:0 0 1.1rem;border:1px solid #e3eee2}
 .pd-pricebox .pd-price{margin:0}
@@ -639,9 +639,12 @@ html.pg-lock .pd-gallery{position:relative;z-index:1000}
 .sp-search{position:relative;display:block}
 .sp-search .ic{position:absolute;left:14px;top:12px;color:var(--muted)}
 .sp-search input,.sp-tools select{width:100%;height:48px;border:0;border-radius:999px;background:#fff;font:inherit;color:var(--ink);padding:0 1.1em}
-.sp-search input{padding-left:46px}
+.sp-search input{padding-left:46px;padding-right:.2em;text-overflow:ellipsis}
 .linkbtn{background:none;border:0;font:inherit;font-weight:700;color:var(--g600);text-decoration:underline;cursor:pointer;min-height:44px}
 .order-form input,.order-form textarea,.vsel select{border:1.5px solid var(--line);background:var(--cream);font-size:1rem}
+/* Ô phân loại, ô sắp xếp: tự vẽ mũi tên, vì mũi tên có sẵn của trình duyệt đè lên chữ khi ô hẹp */
+.vsel select,.sp-tools select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23113a24' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75em center;background-size:1em;padding-right:2em;text-overflow:ellipsis}
+.sp-tools select{padding-left:1em}
 .qty,.chip{border-color:var(--line)}
 .qty button{min-width:44px;height:44px}.qty.sm button{min-width:36px;height:40px}
 .rm{min-width:36px;min-height:44px}
