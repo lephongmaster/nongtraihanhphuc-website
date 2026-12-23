@@ -2,13 +2,17 @@
 # Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow.
 # Đây là lịch duy nhất được ghi vào main. Nguồn mới thì thêm vào NGUON trong _src/nguon/tu_dong.py, đừng thêm lịch thứ hai.
 name: Tự cập nhật web
-# Lịch của GitHub hay trễ nhiều giờ, nên xong mỗi lượt máy tự hẹn lượt sau: gọi chính nó, lượt mới nằm chờ 10 phút ở bước "cho" rồi mới chạy.
+# Lịch của GitHub giãn ra khoảng 45 phút một lượt, có lúc trễ nhiều giờ, nên xong mỗi lượt máy tự hẹn lượt sau: gọi chính nó, lượt mới nằm chờ 10 phút ở bước "cho" rồi mới chạy.
 # Lịch chỉ còn để nối lại khi chuỗi hẹn bị đứt. Muốn dừng hẳn: tab Actions > Tự cập nhật web > dấu ba chấm > Disable workflow.
 on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
     inputs:
+      bai_viet:
+        description: Đưa cả bài viết trong trang quản lý lên web
+        type: boolean
+        default: false
       hen:
         description: "Để trống. Máy tự điền khi hẹn lượt sau"
         required: false
@@ -60,6 +64,8 @@ jobs:
       - name: Đọc sản phẩm, bài viết, video
         id: doc
         continue-on-error: true
+        env:
+          DUA_BAI_VIET: ${{ inputs.bai_viet }} # chạy theo lịch thì trống, khi đó theo BAI_VIET_TU_LEN trong _src/content.py
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install -q --only-binary :all: -r _src/nguon/requirements.txt

@@ -7,7 +7,7 @@ Sản phẩm bị ẩn hoặc xóa thì trang của nó không còn (khách mở
 Riêng sản phẩm chính (san-pham.html) cả web dẫn link tới nên bị ẩn thì trang vẫn còn, báo tạm hết hàng.
 Chạy tay: python3 _src/nguon/san_pham.py"""
 import glob, json, os, re, sys, time
-from chung import GOC, SRC, doc_json, ghi, khoa_anh, loi_nguon, ma_video, seo_chung, tai
+from chung import GOC, SRC, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, seo_chung, tai
 sys.path.insert(0, SRC)
 from content import SP_TRANG
 
@@ -15,8 +15,7 @@ TRANG_CHINH = "san-pham.html"
 
 def tai_ds():
     """Danh sách sản phẩm đang bán, bỏ các trường trống để so được với bản đang có."""
-    link = os.environ.get("SP_LINK") or re.search(r'SHOP_ADMIN_API = "([^"]+)"', open(os.path.join(SRC, "shop-config.js"), encoding="utf-8").read())[1]
-    try: d = json.loads(tai(link)[0])
+    try: d = json.loads(tai(link_quan_ly())[0])
     except (OSError, ValueError) as e: loi_nguon(f"không đọc được danh sách sản phẩm: {e}")
     ds = d.get("products") if isinstance(d, dict) and d.get("ok") else None
     if not isinstance(ds, list) or not ds: loi_nguon("danh sách sản phẩm trống hoặc máy chủ báo lỗi")
