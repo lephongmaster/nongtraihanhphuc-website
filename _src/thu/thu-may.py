@@ -9,6 +9,7 @@ MANG_GIA = '''
 import io, json, os, re, shutil, subprocess, time, urllib.error, urllib.request
 G = os.environ["GIA"]
 time.sleep = lambda giay: None  # khỏi chờ thật giữa hai lần thử lại
+gio = time.time; time.time = lambda: gio() + float(os.environ.get("TRE", 0))  # chạy như thể đã qua thêm từng này giây
 class Tra(io.BytesIO):
     def __init__(s, b, kieu): super().__init__(b); s.kieu = kieu; s.headers = s
     def get_content_type(s): return s.kieu
@@ -27,12 +28,15 @@ def mo(q, timeout=0):
     m = re.match(r"https://i\\.ytimg\\.com/vi/(\\w+)/(\\w+)\\.jpg$", u)
     if m: return tep(f"{G}/anh/{m[1]}-{m[2]}", u, "image/jpeg")
     if u == "https://kenh.test/exec": return tep(G + "/kenh", u, "application/json")
-    if u.startswith("https://nongtraihanhphuc.com/"): return tep(G + "/that/" + u[29:].split("?")[0], u, "text/html")
+    if u.startswith("https://nongtraihanhphuc.com/"):
+        if os.environ.get("HONG") == "web": raise urllib.error.URLError("web sap")
+        return tep(G + "/that/" + u[29:].split("?")[0], u, "text/html")
     if u.startswith("https://api.github.com/repos/chu/web/"):
+        if os.environ.get("HONG") == "github": raise urllib.error.HTTPError(u, 503, "ban", {}, None)
         d = u[37:]; than = json.loads(q.data or b"null"); assert q.headers["Authorization"] == "Bearer khoa-gia"
         with open(G + "/github", "a") as f: f.write(json.dumps([cach, d, than]) + "\\n")
         ds = json.load(open(G + "/issue")); ra = None
-        if d == "pages/builds":
+        if d == "pages/builds" and os.environ.get("HONG") != "pages":
             shutil.rmtree(G + "/that", ignore_errors=True); subprocess.run(["git", "clone", "-q", G + "/kho.git", G + "/that"], check=True)
         elif d == "commits/main": ra = {"sha": subprocess.run(["git", "-C", G + "/kho.git", "rev-parse", "main"], capture_output=True, text=True).stdout.strip()}
         elif cach == "GET": ra = ds
@@ -59,8 +63,8 @@ class CuaHang:
         return subprocess.run(["git", "-c", "user.name=thu", "-c", "user.email=thu@thu", *a], cwd=s.t + o, capture_output=True, text=True, check=True).stdout.strip()
     def anh(s, ten, rong=1050, cao=1400, mau="#3a7"):
         im = Image.new("RGB", (rong, cao), mau); im.paste("#fc3", (rong // 4, cao // 4, rong // 2, cao // 2)); im.save(f"{s.g}/anh/{ten}", "JPEG")
-    def luot(s, ds, ds2=None, lan_dau=1, bo=(), **mt):
-        """Một lượt chạy của máy: lấy mã mới nhất về rồi doc, dung, dua-len, trừ các bước trong bo. ds: danh sách sản phẩm, hoặc chữ thô máy chủ trả về;
+    def luot(s, ds, ds2=None, lan_dau=1, bo=(), giua=None, **mt):
+        """Một lượt chạy của máy: lấy mã mới nhất về rồi doc, dung, dua-len, trừ các bước trong bo. giua: việc xảy ra ngay trước dua-len. HONG: thứ đang hỏng. ds: danh sách sản phẩm, hoặc chữ thô máy chủ trả về;
         đọc quá lan_dau lần thì trả ds2."""
         tho = lambda x: x if isinstance(x, str) else json.dumps({"ok": True, "products": [{"cat": "", "old": 0, "soldOut": False, "badge": "", **p} for p in x]}, ensure_ascii=False)
         for f in (s.g + "/ds2", s.g + "/da_doc", s.t + "/tu-dong.json"):
@@ -71,6 +75,7 @@ class CuaHang:
         truoc = s.git("rev-parse", "HEAD"); open(s.g + "/github", "w"); ra = ""
         m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", **mt}
         for b in [b for b in ("doc", "dung", "dua-len") if b not in bo]:
+            if giua and b == "dua-len": giua()
             r = subprocess.run([sys.executable, s.t + "/web/_src/nguon/tu_dong.py", b], cwd=s.t, env=m, capture_output=True, text=True, encoding="utf-8"); ra += r.stdout + r.stderr
             assert r.returncode == 0, ra[-3000:]
         s.ra = ra; s.goi = [json.loads(x) for x in open(s.g + "/github")]
@@ -151,11 +156,11 @@ def ten_la():
     c.dep()
 
 def truc_trac():
-    """Google hỏng, dữ liệu lạ, mã nguồn chưa dựng lại, có người gộp cùng lúc: web giữ nguyên, báo chủ web đúng một lần rồi tự đóng khi khỏi."""
+    """Google, GitHub, web thật hỏng, dữ liệu lạ, mã nguồn chưa dựng lại, có người gộp cùng lúc: web giữ nguyên, báo chủ web đúng một lần rồi tự đóng khi khỏi."""
     c = CuaHang(); goc = list(c.sp.values()); moi = [sp("SP01", "Măng luộc")] + goc; ghi = lambda: [x for x in c.goi if x[0] != "GET"]
     for hong in ("mat mang", "<html>lỗi</html>", '{"ok":false}', '{"ok":true,"products":[]}', [{"id": "A", "name": "Thiếu giá"}], goc + goc[:1]):
-        c.luot(hong); assert not c.moi and "Chưa đọc được: {'san_pham'" in c.ra and not c.goi, c.ra
-    c.luot("mat mang", goc, 3, BAO_NGAY="1"); assert "Sản phẩm không đổi" in c.ra and "Chưa đọc được" not in c.ra and not ghi(), c.ra  # 5 phút sau đọc được
+        c.luot(hong); assert not c.moi and "lượt sau thử lại: {'san_pham'" in c.ra and not c.goi, c.ra
+    c.luot("mat mang", goc, 3, BAO_NGAY="1"); assert "Sản phẩm không đổi" in c.ra and "lượt sau thử lại" not in c.ra and not ghi(), c.ra  # 5 phút sau đọc được
     c.luot(moi, bo=["dung"]); assert not c.moi and "chưa cài được trình duyệt" in c.ra and not ghi(), c.ra
     c.luot(moi, bo=["doc", "dung"]); assert not c.moi and "chưa cài được phần mềm" in c.ra and not ghi(), c.ra
     c.luot("mat mang", BAO_NGAY="1"); assert [x[1] for x in ghi()] == ["issues"] and ghi()[0][2]["assignees"] == ["chu"] and "Khách vẫn xem" in ghi()[0][2]["body"], c.goi
@@ -165,8 +170,18 @@ def truc_trac():
     def sua(f, a, b):
         d = c.t + "/goc/" + f; t = open(d, encoding="utf-8").read(); assert a in t; open(d, "w", encoding="utf-8").write(t.replace(a, b, 1))
         c.git("commit", "-qam", "sua", o="/goc"); c.git("push", "-q", "-f", c.g + "/kho.git", "main", o="/goc")
+    gop = lambda: sua("README.md", "# Website", "# Trang web"); c.luot(moi, giua=gop); assert "để lượt sau" in c.ra and not ghi() and not c.co("mang-luoc.html") and "# Trang web" in c.doc("README.md"), c.ra
     sua("_src/content.py", "Dễ trồng:", "Rất dễ trồng:"); c.luot(moi); assert not c.moi and "không khớp mã nguồn" in c.ra and [x[1] for x in ghi()] == ["issues"] and not c.co("mang-luoc.html"), c.ra
-    sua("_src/content.py", "Rất dễ trồng:", "Dễ trồng:"); c.luot(moi); assert c.moi and c.that("mang-luoc.html") and ["PATCH", "issues/7"] in [x[:2] for x in ghi()], c.ra
+    # đã ghi vào main mà web thật chưa đổi: chờ 15 phút, lượt sau gọi Pages lại, vẫn không được thì báo một lần, được thì đóng
+    sua("_src/content.py", "Rất dễ trồng:", "Dễ trồng:"); viec = lambda: [x[1] for x in ghi()]; TRE = "1000"
+    c.luot(moi, HONG="github"); assert c.moi and "lượt sau thử lại: {'dua-len'" in c.ra and not c.that("mang-luoc.html"), c.ra
+    c.luot(moi, HONG="pages"); assert not c.moi and viec() == ["issues/7/comments", "issues/7"], c.goi
+    c.luot(moi, HONG="pages", TRE=TRE); assert viec() == ["pages/builds", "issues"] and "không đưa bản mới" in ghi()[1][2]["body"], c.goi
+    c.luot(moi, HONG="web", TRE=TRE); assert viec() == ["pages/builds"] and "không mở được web thật" in c.ra, c.goi
+    c.luot(moi, TRE=TRE); assert viec() == ["issues/7/comments", "issues/7"] and c.that("mang-luoc.html"), c.goi
+    c.luot(moi, HONG="web", TRE=TRE); assert viec() == ["pages/builds", "issues"] and "Web không vào được, xem giúp" in ghi()[1][2]["body"] and "Khách vẫn" not in ghi()[1][2]["body"], c.goi
+    # kho mã im ắng lâu: tự ghi một dòng để GitHub không tắt lịch chạy
+    c.luot(moi, TRE=str(46 * 86400)); assert c.moi and c.co("_src/nhat-ky-may.json") and "vẫn chạy" in c.git("log", "-1", "--format=%s"), c.ra
     c.dep()
 
 def kenh_video():
@@ -194,7 +209,7 @@ def kenh_video():
     assert f'data-type="cham-soc" data-vid="{S}"' in k and tv.count(f'data-vid="{S}"') == 1 and f'data-type="delivery" data-vid="{S}"' in tv and "Tên trên YouTube" not in k + tv, c.ra  # video có sẵn trong thư viện: đúng nhóm, giữ tên soạn tay, không lặp
     del v[S]; kenh(v, thu_hoach=[A], delivery=[B]); c.luot(goc, **K); assert c.moi and "* Chuyển nhóm video" in c.ra and f'data-type="thu-hoach" data-vid="{A}"' in c.doc("kien-thuc/index.html"), c.ra
     open(c.g + "/kenh", "w").write('{"ok":false,"loi":"quota"}'); c.luot([sp("SP01", "Măng luộc")] + goc, **K)  # nguồn video hỏng, sản phẩm mới vẫn lên
-    assert c.moi and c.co("mang-luoc.html") and "Chưa đọc được: {'video'" in c.ra and A in c.doc("kien-thuc/index.html"), c.ra
+    assert c.moi and c.co("mang-luoc.html") and "lượt sau thử lại: {'video'" in c.ra and A in c.doc("kien-thuc/index.html"), c.ra
     v[A]["hoiVien"] = True; kenh(v, thu_hoach=[A], delivery=[B]); c.luot([sp("SP01", "Măng luộc")] + goc, **K); assert c.moi and "* Gỡ video" in c.ra and A not in c.doc("kien-thuc/index.html"), c.ra
     c.dep()
 
