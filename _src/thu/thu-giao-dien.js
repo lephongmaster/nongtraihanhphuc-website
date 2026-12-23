@@ -235,6 +235,7 @@ const nghin=n=>n.toLocaleString('vi-VN');
 // Chữ, ảnh, link trong một phần của trang. Ảnh không có trên web thì shop.js thay bằng ảnh khác tùy lúc, chỉ ghi là ảnh ngoài
 async function lay(g,s){const v=await g.locator(s).evaluate(e=>({chu:e.textContent.replace(/\s+/g,' ').trim(),anh:[...e.querySelectorAll('img')].map(i=>[i.getAttribute('src'),i.alt,+i.dataset.f>0]),link:[...e.querySelectorAll('a')].map(a=>a.getAttribute('href'))}));
  v.anh=v.anh.map(([x,alt,thay])=>(!thay&&fs.existsSync(D+x)?x:'ảnh ngoài')+'|'+alt);return v}
+const SOT=/\{gia|\{toi_thieu|\bundefined\b|\bNaN\b/; // chỗ chưa điền, lỗi mã lộ ra chữ (bỏ qua nếu chính chủ web gõ chữ đó)
 async function trang(b){ // mọi trang có sản phẩm, danh sách nào cũng phải đạt (máy tự cập nhật chạy bài này trước khi đưa lên web): HTML vẽ sẵn giống hệt bản shop.js vẽ, không lỗi, không tràn ngang, ảnh nào cũng hiện
  const U='https://nongtraihanhphuc.com/',list=KHO(),hien=list.filter(p=>!p.an),viec=[['dat-hang.html'],...list.filter(p=>TRANG[p.id]).map(p=>[TRANG[p.id],p])],link=p=>TRANG[p.id]||'sp.html?id='+encodeURIComponent(p.id);
  const tran=async(g,ten)=>{const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],ten+' tràn ngang '+w)};
@@ -247,14 +248,15 @@ async function trang(b){ // mọi trang có sản phẩm, danh sách nào cũng 
    for(const g of[g0,g1])await tran(g,trang);await g1.setViewportSize({width:1366,height:800});await tran(g1,trang);
    if(!p){A.deepEqual([...new Set((await lay(g0,'#sp-grid')).link)],hien.map(link));continue}
    A.equal(await g0.locator('h1').count(),1);const t=(await lay(g0,'#pd-main')).chu;A(t.includes(p.name.replace(/\s+/g,' ').trim()),trang+' thiếu tên');
-   if(!p.soldOut)p.variants.forEach(v=>v.tiers.forEach(x=>A(t.includes(nghin(x.price)),trang+' thiếu giá '+x.price)));A(await g0.locator('.pg-slide img').first().isVisible());
+   // một phân loại: hiện cả bảng giá; nhiều phân loại: mỗi nút phân loại ghi giá thấp nhất và cao nhất của loại đó
+   if(!p.soldOut)p.variants.forEach(v=>{const g=v.tiers.map(x=>x.price);(p.variants.length>1?[Math.min(...g),Math.max(...g)]:g).forEach(x=>A(t.includes(nghin(x)),trang+' thiếu giá '+x))});A(await g0.locator('.pg-slide img').first().isVisible());
    for(const x of await g0.locator('[data-toi-thieu]').allTextContents())A.equal(x,nghin(p.variants[0].tiers[0].min),trang+' số lượng tối thiểu');
    A.equal(await g0.locator('#pd-related').isVisible(),hien.some(x=>x.id!==p.id));A.equal(await g0.locator('#dat-hang-ngay').isVisible(),!p.soldOut);
-   A(!/\{gia|\{toi_thieu|undefined|NaN/.test(await g0.evaluate(()=>document.documentElement.outerHTML.replace(/<script(?! type="application)[\s\S]*?<\/script>/g,''))),trang+' còn chỗ chưa điền');
+   A(SOT.test(JSON.stringify(list))||!SOT.test(await g0.evaluate(()=>document.documentElement.outerHTML.replace(/<script(?! type="application)[\s\S]*?<\/script>/g,''))),trang+' còn chỗ chưa điền');
    // ô ảnh nào trong thư viện cũng phải có ảnh thật (ảnh xám của YouTube rộng 120)
    const hong=await g1.evaluate(async()=>{const ds=[...document.querySelectorAll('.pg-slide img')];document.querySelectorAll('.pg-slide').forEach(x=>x.classList.add('nap'));ds.forEach(x=>x.loading='eager');
     for(let i=0;i<60&&ds.some(x=>!x.complete||x.naturalWidth<=120);i++)await new Promise(k=>setTimeout(k,100));return ds.filter(x=>x.naturalWidth<=120).map(x=>x.src)});
-   A.deepEqual(hong,[],trang+' có ô ảnh hỏng')}
+   A(!hong.length,trang+' có ô ảnh hỏng: '+hong)}
   await g0.context().close();await g1.context().close()};
  await Promise.all([mot(),mot(),mot()]);console.log('trang OK');
 }

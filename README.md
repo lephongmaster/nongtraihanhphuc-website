@@ -7,7 +7,7 @@ Mọi trang đều do máy dựng từ thư mục `_src`, **không sửa tay** c
 
 ```
 git fetch origin main
-git checkout origin/main -- _src/ngay-cap-nhat.json _src/sp_snapshot.json _src/sp_tu_dong.json _src/bai_viet.json
+git checkout origin/main -- _src/ngay-cap-nhat.json _src/sp_snapshot.json _src/sp_tu_dong.json _src/bai_viet.json _src/video.json
 python3 _src/build.py /tmp/web && cp -a /tmp/web/. .
 ```
 
@@ -20,6 +20,7 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 | Bài viết mới | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
+| Video mới | Đăng lên YouTube và chọn danh sách phát "Tre Tứ Quý: ...". `_src/nguon/video.py` tự lấy về, cách nối kênh ở `_src/nguon/youtube/HUONG-DAN.md`. Nhóm video: `_src/nhom_video.py` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 
@@ -29,8 +30,8 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 
 `.github/workflows/tu-dong.yml` chạy khoảng 10 phút một lần, miễn phí vì kho mã công khai. GitHub đông việc thì chạy trễ hoặc bỏ lượt, đừng hứa đúng phút.
 
-1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`, bài viết: `bai_viet.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
-2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py` và `thu-giao-dien.js trang chu`. Không đạt thì bỏ hết, web giữ nguyên.
+1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`, bài viết: `bai_viet.py`, video YouTube: `video.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
+2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py`, `thu-giao-dien.js trang chu` và `thu-video.js web`. Không đạt thì bỏ hết, web giữ nguyên.
 3. **Đưa lên**: ghi vào `main`, gọi GitHub Pages dựng lại, mở web thật xem đã đổi chưa.
 
 - Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow. Chạy tay từng nguồn: `python3 _src/nguon/san_pham.py`. Thử cả quy trình không cần mạng: `python3 _src/thu/thu-may.py`.
@@ -48,4 +49,5 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 - Mỗi sản phẩm đang bán có trang tĩnh riêng. Sản phẩm có mục trong `SP_SEO` (`content.py`) thì trang viết riêng: `san-pham.html`, `mang-kho-tu-quy.html`… Chữ quanh bài mô tả nằm ở `SP_KHUNG`, bài mô tả soạn sẵn ở `SP_CHI_TIET`, đều khóa theo mã sản phẩm. Trong đó `{gia}`, `{gia:<phân loại>}`, `{toi_thieu}` do máy điền theo bảng giá, đừng viết số. `?loai=<tên phân loại bỏ dấu>` mở thẳng một phân loại. Sản phẩm vừa đăng, máy chưa kịp dựng trang thì mở ở `sp.html?id=<mã>`, tiêu đề và dữ liệu cho Google do `shop.js` ghi.
 - Ảnh hiện khi gửi link qua Zalo, Facebook là bản JPG trong `assets/img/chia-se`, lúc dựng web tự tạo từ ảnh `.webp` cùng tên (sản phẩm: ảnh đại diện ở giữa, hai ảnh phụ hai bên) và tự bỏ bản không còn dùng.
 - Bảng "Chuẩn SEO" trong khung đăng sản phẩm và bài viết: luật chấm ở `_src/quan-ly/seo.js`, phần vẽ ở `seo-bang.js`, chạy ngay trong trình duyệt, không gửi gì ra ngoài. Mỗi mục phải có căn cứ (link tới tài liệu Google hoặc Luật Quảng cáo), con số nào Google không công bố thì ghi là ước lượng. Thêm luật thì chạy `node _src/thu/thu-seo.js`: 15 bài đang có trên web không được bị báo nhầm chỗ nào.
+- Soi chính tả trong bảng đó ở `_src/quan-ly/chinh-ta.js`, không dùng dịch vụ ngoài: chữ không có trong tiếng Việt, và hai chữ đứng cạnh nhau nghe giống một cụm viết đúng ("dao hàng" → "giao hàng"). Máy không hiểu nghĩa cả câu nên còn sót khoảng một hai phần mười lỗi gõ lẫn. Báo nhầm hay bắt sót chữ nào thì sửa theo hướng dẫn ở đầu tệp, rồi chạy `node _src/thu/thu-chinh-ta.js`.
 - Trước khi gộp: `python3 _src/thu/so-seo.py` phải in `SEO OK`. Các bài kiểm tra khác ở `_src/thu/README.md`.

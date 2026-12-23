@@ -29,6 +29,7 @@ def mo(q, timeout=0):
     if m: return tep(f"{G}/anh/{m[1]}", u, "image/jpeg")
     m = re.match(r"https://i\\.ytimg\\.com/vi/(\\w+)/(\\w+)\\.jpg$", u)
     if m: return tep(f"{G}/anh/{m[1]}-{m[2]}", u, "image/jpeg")
+    if u == "https://kenh.test/exec": return tep(G + "/kenh", u, "application/json")
     if u.startswith("https://nongtraihanhphuc.com/"):
         if os.environ.get("HONG") == "web": raise urllib.error.URLError("web sap")
         return tep(G + "/that/" + u[29:].split("?")[0], u, "text/html")
@@ -82,7 +83,7 @@ class CuaHang:
         open(s.g + "/bai", "w", encoding="utf-8").write(bai if isinstance(bai, str) else tho([]) if bai is None else json.dumps({"ok": True, "tong": len(bai), "posts": bai}, ensure_ascii=False))
         shutil.rmtree(s.t + "/web", ignore_errors=True); s.git("clone", "-q", s.g + "/kho.git", s.t + "/web", o="")
         truoc = s.git("rev-parse", "HEAD"); open(s.g + "/github", "w"); ra = ""
-        m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), **mt}
+        m = {**os.environ, "GIA": s.g, "PYTHONPATH": s.g, "PYTHONDONTWRITEBYTECODE": "1", "RUNNER_TEMP": s.t, "GITHUB_REPOSITORY": "chu/web", "GH_TOKEN": "khoa-gia", "CHO_GIAY": "0", "BAO_NGAY": "0", "LAN_DAU": str(lan_dau), "VIDEO_LINK": "", **mt}
         for b in [b for b in ("doc", "dung", "dua-len") if b not in bo]:
             if giua and b == "dua-len": giua()
             r = subprocess.run([sys.executable, s.t + "/web/_src/nguon/tu_dong.py", b], cwd=s.t, env=m, capture_output=True, text=True, encoding="utf-8"); ra += r.stdout + r.stderr
@@ -218,18 +219,22 @@ def viet_tay():
 
 def ten_la():
     """Tên, mô tả, mã, ảnh lạ: trang vẫn dựng đúng, đạt mọi bài kiểm tra, chữ của chủ web không chạy thành mã."""
-    c = CuaHang(); goc = list(c.sp.values()); c.anh("nho", 800, 600); c.anh("be", 320, 240)
+    c = CuaHang(); goc = list(c.sp.values()); c.anh("nho", 800, 600)
     m = "<!--<script>x</script> \"nháy\" & 'đơn' </script><img src=x onerror=alert(1)>"
     ds = [sp("SP01", "Phân <b>tre</b> & </script><!--<script>", 0, desc=m + "\n\n- " + m, image="https://anh.test/khongco.jpg"),
-          sp("SP02", "Rượu măng " + "rất dài " * 17, image="https://anh.test/nho.jpg, spare_n6_cooked"), sp("SP03", "🎋"), sp("SP04", "Đất trộn", image="https://anh.test/be.jpg"), sp("SP05", "Đất trộn", cat="Đất & phân"),
-          sp('SP "6"', "Google", desc="", unit=""), sp("DONG9", "Xơ dừa", image="https://youtu.be/BBBBBBBBBBB"), sp("SP08", "Hai loại trùng tên", variants=[{"name": "Loại 1", "tiers": [{"min": 1, "price": 5000}]}, {"name": "loại-1", "tiers": [{"min": 2, "price": 7000}]}])]
+          sp("SP02", "Rượu măng " + "rất dài " * 17, image="https://anh.test/nho.jpg, spare_n6_cooked"), sp("SP03", "🎋"), sp("SP04", "Đất trộn", unit="bao" * 15, desc="Xem https://www.facebook.com/nongtraihanhphuc/posts/pfbid0abcdefghijklmnopqrstuvwxyz1234567890"), sp("SP05", "Đất trộn", cat="Đất & phân"),
+          sp('SP "6"', "Google", desc="", unit=""), sp("DONG9", "Xơ dừa", image="https://youtu.be/BBBBBBBBBBB"), sp("SP08", "Hai loại trùng tên", variants=[{"name": "Loại 1", "tiers": [{"min": 1, "price": 5000}]}, {"name": "loại-1", "tiers": [{"min": 2, "price": 7000}]}]),
+          sp("SP10", "Phân bón NaNo", image="khong-co-anh-nay", variants=[{"name": "Chai", "tiers": [{"min": 1, "price": 90000}, {"min": 10, "price": 80000}, {"min": 50, "price": 70000}]}, {"name": "Can 5 lít", "tiers": [{"min": 1, "price": 400000}]}])]
     c.luot(goc + ds); assert c.moi, c.ra
     tr = json.loads(c.doc("assets/sp-trang.json")); tu = json.loads(c.doc("_src/sp_tu_dong.json"))
-    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html"], tr
-    assert list(tu["anh"]) == ["https://anh.test/nho.jpg", "https://anh.test/be.jpg"] and "Chưa chép được ảnh https://anh.test/khongco.jpg" in c.ra and "Chưa chép được ảnh https://youtu.be/BBBBBBBBBBB" in c.ra, tu
+    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html", "phan-bon-nano.html"], tr
+    assert list(tu["anh"]) == ["https://anh.test/nho.jpg"] and "Chưa chép được ảnh https://anh.test/khongco.jpg" in c.ra and "Chưa chép được ảnh https://youtu.be/BBBBBBBBBBB" in c.ra, tu
     assert c.ld(tr["SP01"]) is None and "image" not in c.ld(tr["SP03"]) and c.ld(tr["SP08"])["offers"] == {**c.ld(tr["SP08"])["offers"], "@type": "AggregateOffer", "lowPrice": 5000, "highPrice": 7000, "offerCount": 2}
     assert len({re.search("<title>(.*?)</title>", c.doc(t))[1] for t in tr.values()}) == len(tr)
     c.luot(goc + ds); assert not c.moi, c.ra
+    c.anh("be", 320, 240); c.anh("dai", 2400, 200); c.anh("cao", 200, 2400); c.anh("vuong", 900, 900); Image.new("CMYK", (700, 700)).save(c.g + "/anh/muc", "JPEG"); Image.new("P", (700, 700)).save(c.g + "/anh/trong", "GIF", transparency=0)
+    c.luot(goc + [sp("A" + x, "Ảnh " + x, image=f"https://anh.test/{x}.jpg") for x in ("be", "dai", "cao", "vuong", "muc", "trong")]); assert c.moi, c.ra  # ảnh cỡ nào cũng ra ảnh chia sẻ đúng khung
+    for x in ("be", "dai", "cao", "vuong", "muc", "trong"): assert 'og:image:width" content="1200"' in c.doc(f"anh-{x}.html") and 'og:image:height" content="630"' in c.doc(f"anh-{x}.html"), x
     dong = [{**p, "id": "DONG10"} if p["id"] == "DONG9" else p for p in ds] + [sp("DONG9", "Vỏ trấu")]  # chèn một dòng trong Sheet, mã theo số dòng bị dời
     c.luot(goc + dong); tr = json.loads(c.doc("assets/sp-trang.json")); assert tr["DONG10"].startswith("xo-dua") and tr["DONG9"] == "vo-trau.html", tr
     c.dep()
@@ -263,8 +268,37 @@ def truc_trac():
     c.luot(moi, TRE=str(46 * 86400)); assert c.moi and c.co("_src/nhat-ky-may.json") and "vẫn chạy" in c.git("log", "-1", "--format=%s"), c.ra
     c.dep()
 
+def kenh_video():
+    """Ngài đăng video lên YouTube: video vào đúng nhóm trên ba trang, đổi nhóm, video hội viên không lên, YouTube hỏng thì web giữ nguyên."""
+    c = CuaHang(); goc = list(c.sp.values()); K = {"VIDEO_LINK": "https://kenh.test/exec"}; A, B = "VVVVVVVVVV1", "VVVVVVVVVV2"
+    f = c.t + "/goc/_src/nhom_video.py"; t = open(f, encoding="utf-8").read(); m = {}
+    exec(t, m); nhom = {n[0]: n[4] or "PLgia-" + n[0] for n in m["NHOM"]}
+    for k, pl in nhom.items(): t = re.sub(rf'(\("{k}",.*)"[^"]*"\),', rf'\1"{pl}"),', t)
+    open(f, "w", encoding="utf-8").write(t); os.remove(c.t + "/goc/_src/video.json") if os.path.exists(c.t + "/goc/_src/video.json") else None
+    subprocess.run([sys.executable, "_src/build.py", c.t + "/dung"], cwd=c.t + "/goc", check=True, capture_output=True); shutil.copytree(c.t + "/dung", c.t + "/goc", dirs_exist_ok=True)
+    c.git("add", "-A", o="/goc"); c.git("commit", "-qm", "noi kenh", o="/goc"); c.git("push", "-q", c.g + "/kho.git", "main", o="/goc")
+    for v in (A, B): c.anh(v + "-oar2", 1080, 1920)
+    c.anh("CCCCCCCCCCC-maxres2", 1280, 720)
+    def kenh(video, **xep):
+        v = lambda ten, **k: {"ten": ten, "dang": "2026-12-01T03:00:00Z", "kenh": m["KENH"], "trucTiep": "none", "trangThai": "public", "taiLen": "processed", "nhung": True, "dai": "PT50S", "tuoi": False, "rong": 405, "cao": 720, "congKhai": True, "hoiVien": False, **k}
+        open(c.g + "/kenh", "w", encoding="utf-8").write(json.dumps({"ok": True, "kenh": m["KENH"], "tong": 9, "video": {k: v(**x) for k, x in video.items()}, "moi": list(video), "nhom": [{"id": pl, "ten": k, "video": xep.get(k.replace("-", "_"), [])} for k, pl in nhom.items()]}))
+    kenh({}); c.luot(goc, **K); assert not c.moi or "Thêm video" not in c.ra, c.ra
+    v = {A: {"ten": "CÁCH TỦ GỐC TRE <b>& giữ ẩm</b> #tretuquy"}, B: {"ten": "Giao 300 cây về Đắk Lắk"}, "CCCCCCCCCCC": {"ten": "Nuôi dê", "rong": 1280}}
+    kenh(v, cham_soc=[A], delivery=[B]); c.luot(goc, **K); k, tv = c.doc("kien-thuc/index.html"), c.doc("thu-vien.html")
+    assert c.moi and "* Thêm video: Giao 300 cây về Đắk Lắk (Giao giống)" in c.ra and "Chưa chọn nhóm: Nuôi dê" in c.ra and "KHÔNG ĐẠT" not in c.ra, c.ra
+    assert f'data-type="cham-soc" data-vid="{A}"' in k and B not in k and f'data-type="delivery" data-vid="{B}"' in tv and A not in tv and "CCCCCCCCCCC" not in k + tv and "&lt;b&gt;" in k and "<b>&amp; giữ" not in k
+    assert all(c.co(f"assets/img/{d}{x}.webp") for x in (A, B) for d in ("", "640/", "240/")) and c.that(f"assets/img/{A}.webp")
+    c.luot(goc, **K); assert not c.moi and "Video không đổi" in c.ra, c.ra
+    S = "jOQgenXn_N0"; v[S] = {"ten": "Tên trên YouTube", "dang": "2023-05-01T03:00:00Z"}; kenh(v, cham_soc=[A, S], delivery=[B, S]); c.luot(goc, **K); k, tv = c.doc("kien-thuc/index.html"), c.doc("thu-vien.html")
+    assert f'data-type="cham-soc" data-vid="{S}"' in k and tv.count(f'data-vid="{S}"') == 1 and f'data-type="delivery" data-vid="{S}"' in tv and "Tên trên YouTube" not in k + tv, c.ra  # video có sẵn trong thư viện: đúng nhóm, giữ tên soạn tay, không lặp
+    del v[S]; kenh(v, thu_hoach=[A], delivery=[B]); c.luot(goc, **K); assert c.moi and "* Chuyển nhóm video" in c.ra and f'data-type="thu-hoach" data-vid="{A}"' in c.doc("kien-thuc/index.html"), c.ra
+    open(c.g + "/kenh", "w").write('{"ok":false,"loi":"quota"}'); c.luot([sp("SP01", "Măng luộc")] + goc, **K)  # nguồn video hỏng, sản phẩm mới vẫn lên
+    assert c.moi and c.co("mang-luoc.html") and "lượt sau thử lại: {'video'" in c.ra and A in c.doc("kien-thuc/index.html"), c.ra
+    v[A]["hoiVien"] = True; kenh(v, thu_hoach=[A], delivery=[B]); c.luot([sp("SP01", "Măng luộc")] + goc, **K); assert c.moi and "* Gỡ video" in c.ra and A not in c.doc("kien-thuc/index.html"), c.ra
+    c.dep()
+
 if __name__ == "__main__":
-    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, truc_trac)}
+    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, truc_trac, kenh_video)}
     with concurrent.futures.ThreadPoolExecutor() as ex:
         viec = {n: ex.submit(NHOM[n]) for n in sys.argv[1:] or NHOM}
         hong = 0

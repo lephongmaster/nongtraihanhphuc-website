@@ -41,10 +41,21 @@ def chep(k, ten):
     im.thumbnail((1600, 1600), Image.LANCZOS)
     ghi(im, ten)
 
-def bia_video(vid):
-    """Ảnh bìa assets/img/<mã video>.webp. Lấy khung hình cắt từ chính video vì ảnh bìa tự làm hay có chữ, vào ô vuông bị mất chữ.
-    Shorts: khung dọc 1080x1920, lấy phần giữa. Video ngang: khung 1280x720. YouTube thiếu ảnh thì trả ảnh xám 120x90."""
-    if co_san(vid): return
+def bia_video(vid, doc=None, cho=False):
+    """Ảnh bìa assets/img/<mã video>.webp, cắt từ chính video vì ảnh bìa tự làm hay có chữ, vào ô vuông bị mất chữ. Có sẵn thì thôi, trả None.
+    Làm mới thì trả (vân tay khung hình đã dùng, ảnh còn dính chữ không). doc: YouTube nói video dọc hay ngang.
+    cho=True: chưa làm được ảnh đẹp thì báo LookupError để lượt sau làm lại, thay vì dùng tạm."""
+    if co_san(vid): return None
+    try: import anh_bia
+    except ImportError as e:  # chưa có gói đọc chữ trong ảnh
+        if cho: raise LookupError(f"chưa cài được gói đọc chữ trong ảnh ({e})")
+        return bia_giua(vid), None
+    im, khung, chu = anh_bia.lam(vid, doc, cho)
+    ghi(im, vid)
+    return khung, chu
+
+def bia_giua(vid):
+    """Cách đơn giản: phần giữa của khung hình giữa video. Shorts: khung dọc 1080x1920. Video ngang: khung 1280x720. YouTube thiếu ảnh thì trả ảnh xám 120x90."""
     for ten in ("oar2", "oardefault", "maxres2", "maxresdefault", "hq720"):
         try: im = mo(tai(f"https://i.ytimg.com/vi/{vid}/{ten}.jpg", lan=2)[0])
         except (OSError, ValueError): continue
