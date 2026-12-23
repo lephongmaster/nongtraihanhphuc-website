@@ -1,15 +1,17 @@
 /**
- * TRANG QUẢN LÝ SẢN PHẨM – NÔNG TRẠI HẠNH PHÚC
+ * TRANG QUẢN LÝ SẢN PHẨM VÀ BÀI VIẾT – NÔNG TRẠI HẠNH PHÚC
  *
  * Đây là một dự án Apps Script RIÊNG, tách khỏi dự án "cửa hàng" đang nhận đơn (apps-script/Code.gs).
  * Nó mở cùng một file Google Sheets, nên cài thêm hay gỡ bỏ đều không đụng tới phần nhận đơn.
  *
- *   GET  <link /exec>   -> danh sách sản phẩm đang hiện (công khai, cho website)
- *   POST <link /exec>   -> các thao tác quản lý, phải đăng nhập bằng mã gửi qua Telegram / email
+ *   GET  <link /exec>         -> danh sách sản phẩm đang hiện (công khai, cho website)
+ *   GET  <link /exec>?bai=1   -> các bài viết đang hiện, kèm nội dung (công khai, cho máy dựng trang bài viết)
+ *   POST <link /exec>         -> các thao tác quản lý, phải đăng nhập bằng mã gửi qua Telegram / email
  *
  * Cài đặt: xem HUONG-DAN-CAI-DAT.md. Thuộc tính tập lệnh cần có: SHEET_ID. Quyền cần xin nằm trong appsscript.json.
  *
  * Trang SanPham: giữ nguyên cột A–G (dự án cửa hàng đọc 7 cột này), thông tin mới ghi từ cột H trở đi.
+ * Trang BaiViet: tự tạo khi lưu bài viết đầu tiên, dự án cửa hàng không đọc tới.
  */
 
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -20,6 +22,8 @@ var TRANG_THAI = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'];
 var THU_MUC_ANH = 'Ảnh sản phẩm website';
 var NGAY_NHO = 30;           // nhớ đăng nhập 30 ngày
 var ANH_TOI_DA = 4 * 1024 * 1024;
+var BV_COT = ['Mã', 'Tiêu đề', 'Nhóm', 'Tóm tắt', 'Địa chỉ trang', 'Nội dung', 'Ảnh bìa', 'Video', 'Hiện trên web', 'Đăng lúc', 'Cập nhật lúc', 'Đã xóa'];
+var BAI_TOI_DA = 45000;      // một ô của Google Sheets chứa được 50.000 ký tự
 
 /** Chạy 1 lần khi cài: thêm tiêu đề cột mới (nếu chưa có) và xin đủ quyền. Không sửa dữ liệu có sẵn. */
 function caiDatQuanLy() {
@@ -30,11 +34,11 @@ function caiDatQuanLy() {
 }
 
 /* ---------------- Web app ---------------- */
-function doGet() {
-  var cache = CacheService.getScriptCache(), s = cache.get('sp');
+function doGet(e) {
+  var bai = !!(e && e.parameter && e.parameter.bai), k = bai ? 'bai' : 'sp', cache = CacheService.getScriptCache(), s = cache.get(k);
   if (!s) {
-    s = JSON.stringify({ ok: true, products: docTatCa_().filter(function (p) { return p.show && !p.deleted; }).map(congKhai_) });
-    try { cache.put('sp', s, 60); } catch (e) {}
+    s = JSON.stringify(bai ? baiCongKhai_() : { ok: true, products: docTatCa_().filter(function (p) { return p.show && !p.deleted; }).map(congKhai_) });
+    try { cache.put(k, s, 60); } catch (x) {} // mỗi mục nhớ tạm tối đa 100KB, dài hơn thì lần nào cũng đọc bảng
   }
   return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
 }
@@ -46,7 +50,7 @@ function doPost(e) {
     if (d.action === 'dangNhap') return json_(dangNhap_(d));
     if (!phienHopLe_(d.token)) return json_({ ok: false, auth: true, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
     var viec = {
-      ds: function () { return { products: docTatCa_(), orders: docDon_() }; },
+      ds: function () { return { products: docTatCa_(), orders: docDon_(), posts: docBai_() }; },
       luu: function () { return { product: luu_(d.product, d.isNew === true) }; },
       hien: function () { datCo_(d.id, 7, d.value === true); return {}; },
       hetHang: function () { datCo_(d.id, 10, d.value === true); return {}; },
@@ -54,11 +58,15 @@ function doPost(e) {
       sapXep: function () { sapXep_(d.ids); return {}; },
       anh: function () { return { url: luuAnh_(d) }; },
       don: function () { datTrangThaiDon_(d.id, d.status); return {}; },
+      docBai: function () { return { post: baiSo_(d.id, true) }; },
+      luuBai: function () { return { post: luuBai_(d.post) }; },
+      hienBai: function () { return { post: hienBai_(d.id, d.value === true) }; },
+      xoaBai: function () { return { post: xoaBai_(d.id, d.value === true) }; },
       dangXuat: function () { props_().deleteProperty('phien_' + bam_(d.token)); return {}; }
     }[d.action];
     if (!viec) return json_({ ok: false, error: 'Thao tác không hợp lệ.' });
-    var r = d.action === 'ds' ? viec() : khoa_(viec);
-    if (d.action !== 'ds') CacheService.getScriptCache().remove('sp');
+    var chiDoc = d.action === 'ds' || d.action === 'docBai', r = chiDoc ? viec() : khoa_(viec);
+    if (!chiDoc) CacheService.getScriptCache().removeAll(['sp', 'bai']);
     r.ok = true;
     return json_(r);
   } catch (err) {
@@ -253,6 +261,101 @@ function ghiBangGia_(id, moi) {
   var ra = cu.filter(function (r) { return chu_(r[0]) !== id; }).concat(moi);
   while (ra.length < n) ra.push(['', '', '', '']);
   if (ra.length) sh.getRange(2, 1, ra.length, BG_COT).setValues(ra);
+}
+
+/* ---------------- Bài viết ---------------- */
+/** Trang tính BaiViet. tao = true: chưa có thì tạo, nằm sau các trang tính đang có. */
+function trangBai_(tao) {
+  sheet_('SanPham'); // mở bảng tính
+  var s = SS_.getSheetByName('BaiViet');
+  if (!s && tao) {
+    s = SS_.insertSheet('BaiViet', SS_.getNumSheets());
+    s.getRange(1, 1, 1, BV_COT.length).setValues([BV_COT]).setFontWeight('bold').setBackground('#d9ead3');
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+/** Mọi bài, kể cả ẩn và đã xóa. day = true: kèm nội dung (cột F, có thể rất dài). */
+function docBai_(day) {
+  var sh = trangBai_(), n = sh ? sh.getLastRow() - 1 : 0;
+  if (n < 1) return [];
+  var a = sh.getRange(2, 1, n, 5).getValues(), c = sh.getRange(2, 7, n, 6).getValues(), h = day ? sh.getRange(2, 6, n, 1).getValues() : null;
+  return a.map(function (r, i) {
+    var x = c[i], luc = function (v) { return v instanceof Date ? v.getTime() : 0; };
+    var b = { id: chu_(r[0]), tieuDe: chu_(r[1]), nhom: chu_(r[2]), tomTat: chu_(r[3]), diaChi: chu_(r[4]), bia: chu_(x[0]), video: chu_(x[1]),
+      show: co_(x[2]) && !co_(x[5]), dang: luc(x[3]), capNhat: luc(x[4]), deleted: co_(x[5]) };
+    if (day) b.html = chu_(h[i][0]);
+    return b;
+  }).filter(function (b) { return b.id; });
+}
+
+function baiSo_(id, day) {
+  var b = docBai_(day).filter(function (x) { return x.id === String(id); })[0];
+  if (!b) bao_('Không tìm thấy bài này trong Sheet. Vui lòng tải lại trang.');
+  return b;
+}
+
+/** Cho máy dựng trang. tong: số bài kể cả ẩn, để máy phân biệt "chủ web ẩn hết bài" với "bảng bị mất dữ liệu". */
+function baiCongKhai_() {
+  var ds = docBai_(true);
+  return { ok: true, tong: ds.length, posts: ds.filter(function (b) { return b.show; }).map(function (b) {
+    return { id: b.id, tieuDe: b.tieuDe, nhom: b.nhom, tomTat: b.tomTat, diaChi: b.diaChi, html: b.html, bia: b.bia, video: b.video, dang: b.dang, capNhat: b.capNhat };
+  }) };
+}
+
+function dongBai_(sh, id) {
+  var n = sh.getLastRow() - 1, a = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];
+  for (var i = 0; i < n; i++) if (chu_(a[i][0]) === id) return i + 2;
+  return 0;
+}
+
+/** Bài sắp hiện trên web thì phải đủ, vì máy dựng trang chỉ nhận bài đủ. */
+function duBai_(b) {
+  var chu = String(b.html || '').replace(/<[^>]*>/g, ' ').trim(), thieu = [b.tieuDe.length >= 8 ? '' : 'tiêu đề', b.nhom ? '' : 'nhóm bài', b.tomTat.length >= 50 ? '' : 'tóm tắt từ 50 ký tự', chu ? '' : 'nội dung',
+    b.bia || b.video ? '' : 'ảnh bìa hoặc video', /^[a-z0-9]+(-[a-z0-9]+)*$/.test(b.diaChi) && b.diaChi !== 'index' ? '' : 'địa chỉ trang'].filter(String);
+  if (thieu.length) bao_('Bài còn thiếu ' + thieu.join(', ') + '. Mở bài ra điền rồi đăng.');
+}
+function khongTrung_(b, ds) {
+  if (b.diaChi && ds.some(function (x) { return x.id !== b.id && !x.deleted && x.diaChi === b.diaChi; })) bao_('Địa chỉ trang “' + b.diaChi + '” đã có bài khác dùng.');
+}
+
+/** Ghi đè theo mã bài, nên mạng chập chờn mà gửi lại cũng không sinh ra hai bài. */
+function luuBai_(p) {
+  p = p || {};
+  var id = String(p.id || '').trim(), anh = String(p.bia || '').trim(), video = String(p.video || '').trim(), html = String(p.html || '').replace(/[\u0000-\u0009\u000B-\u001F]/g, '').trim();
+  if (!/^[A-Za-z][A-Za-z0-9_-]{2,29}$/.test(id)) bao_('Mã bài không hợp lệ. Vui lòng tải lại trang.');
+  if (html.length > BAI_TOI_DA) bao_('Bài dài quá, máy chủ không giữ hết. Hãy tách thành hai bài.');
+  var b = { id: id, tieuDe: sach_(p.tieuDe, 150), nhom: sach_(p.nhom, 40), tomTat: sach_(p.tomTat, 300), diaChi: String(p.diaChi || '').trim().slice(0, 90), html: html,
+    bia: /^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]{20,}(&sz=w\d+)?$/.test(anh) ? anh : '', video: /^https?:\/\/[^\s<>"']{5,290}$/.test(video) ? video : '', show: p.show === true };
+  if (b.tieuDe.length < 2) bao_('Vui lòng nhập tiêu đề bài viết.');
+  var sh = trangBai_(true), ds = docBai_(), cu = ds.filter(function (x) { return x.id === id; })[0], nay = new Date();
+  if (cu && cu.dang && cu.diaChi) b.diaChi = cu.diaChi; // bài từng lên web thì giữ địa chỉ: Google và khách đã lưu link đó
+  if (b.show) duBai_(b);
+  khongTrung_(b, ds);
+  var dong = cu ? dongBai_(sh, id) : sh.getLastRow() + 1;
+  if (dong > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 20);
+  sh.getRange(dong, 1, 1, BV_COT.length).setValues([[an_(id), an_(b.tieuDe), an_(b.nhom), an_(b.tomTat), an_(b.diaChi), an_(b.html), an_(b.bia), an_(b.video),
+    b.show, cu && cu.dang ? new Date(cu.dang) : b.show ? nay : '', nay, false]]);
+  SpreadsheetApp.flush();
+  return baiSo_(id);
+}
+
+function hienBai_(id, v) {
+  var b = baiSo_(id, true), sh = trangBai_(), d = dongBai_(sh, b.id);
+  if (v) { duBai_(b); khongTrung_(b, docBai_()); }
+  sh.getRange(d, 9).setValue(v);
+  if (v && !b.dang) sh.getRange(d, 10).setValue(new Date());
+  SpreadsheetApp.flush();
+  return baiSo_(id);
+}
+
+function xoaBai_(id, v) {
+  var b = baiSo_(id), sh = trangBai_(), d = dongBai_(sh, b.id);
+  sh.getRange(d, 9).setValue(false);
+  sh.getRange(d, 12).setValue(v);
+  SpreadsheetApp.flush();
+  return baiSo_(id);
 }
 
 /* ---------------- Ảnh: lưu vào Google Drive. Chỉ xin quyền với tệp do chính phần này tạo (drive.file) ---------------- */
