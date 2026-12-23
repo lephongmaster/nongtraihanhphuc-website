@@ -3,6 +3,7 @@ import os, re, sys, json, html, shutil, datetime, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import *
 import ngay
+import nhom_video
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/website"
 if os.path.exists(OUT):
@@ -340,14 +341,32 @@ def card_article(a, depth=0, h="h3", dau=False):
  <div class="acard-body"><{h}>{E(a['title'])}</{h}><p>{E(a['summary'])}</p><span class="more">Đọc bài →</span></div>
 </a>"""
 
-TYPE_LABEL = {"visit": "Thăm vườn", "delivery": "Giao giống", "harvest": "Kết quả măng"}
+TYPE_LABEL = nhom_video.TEN
+def _video_moi():
+    """Video tự lấy từ kênh YouTube, mới nhất đứng đầu (nguon/video.py ghi vào video.json)."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "video.json")
+    return json.load(open(f, encoding="utf-8"))["video"] if os.path.exists(f) else []
+VIDEO = _video_moi()
+_NHOM = {v["id"]: v["nhom"] for v in VIDEO}
+_SOAN_TAY = {g["id"] for g in GALLERY}
 
-def gitem(g, dau=False):
-    cls = "g-item" + ("" if dau else " reveal") + (" tall" if g["short"] else "")
-    return f"""<figure class="{cls}" data-type="{g['type']}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
- <img {ANH_NGAY if dau else ANH_SAU} {img_attrs(g['id'], "(max-width: 700px) 50vw, 320px")} alt="{E(g['t'])}">
+def nhom_cua(g, trang=None):
+    """Nhóm của một video: theo danh sách phát Ngài chọn trên YouTube, chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
+    ds = [n for n in _NHOM.get(g["id"], []) if trang is None or n in nhom_video.cua_trang(trang)]
+    return ds or [g["type"]] if "type" in g else ds
+
+def ten_chinh(t):
+    """Ô video chỉ ghi phần tên trước dấu "|" cho gọn. Tên đầy đủ có trong mô tả ảnh và khi mở video."""
+    dau = t.split(" | ")[0]
+    return dau if len(dau) >= 20 else t
+
+def gitem(g, dau=False, trang="thu-vien", an=False, co="(max-width: 700px) 50vw, 320px"):
+    cls = "g-item" + ("" if dau else " reveal") + (" tall" if g["short"] else "") + (" hide" if an else "")
+    nhom = nhom_cua(g, trang)
+    return f"""<figure class="{cls}" data-type="{' '.join(nhom)}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
+ <img {ANH_NGAY if dau else ANH_SAU} {img_attrs(g['id'], co)} alt="{E(g['t'])}">
  <span class="play">▶</span>
- <figcaption><span class="badge b-{g['type']}">{TYPE_LABEL[g['type']]}</span>{E(g['t'])}</figcaption>
+ <figcaption><span class="badge b-{nhom[0]}">{' · '.join(TYPE_LABEL[n] for n in nhom)}</span><span class="g-ten">{E(ten_chinh(g['t']))}</span></figcaption>
 </figure>"""
 
 def gallery_filters():
@@ -358,7 +377,50 @@ def gallery_filters():
  <button data-f="harvest">Kết quả măng</button>
 </div>"""
 
+MOI_LAN = 12  # số ô lưới hiện lúc đầu (3 hàng trên máy tính, 6 hàng trên điện thoại), mỗi lần bấm "Xem thêm video" hiện thêm chừng đó. Cùng số trong app.js
+def rong(v):
+    """Video ngang chiếm hai ô lưới."""
+    return 1 if v["short"] else 2
+
+def vua_o(ds, o):
+    """Những video xếp vừa o ô lưới, giữ thứ tự ngày đăng. Video ngang không còn đủ chỗ thì nhường cho video dọc phía sau."""
+    ra = []
+    for v in ds:
+        if rong(v) <= o: ra.append(v["id"]); o -= rong(v)
+    return ra, o
+
+def luoi_video(ds, trang=None, dau=0):
+    """Lưới video mới, xếp theo ngày đăng, mới nhất đứng đầu."""
+    if not ds: return ""
+    hien, _ = vua_o(ds, MOI_LAN)
+    co = lambda v: "(max-width: 700px) 50vw, 290px" if v["short"] else "(max-width: 700px) 100vw, 600px"
+    o = "".join(gitem(v, i < dau, trang, v["id"] not in hien, co(v)) for i, v in enumerate(ds))
+    return f'<div class="gmoi">{o}</div>' + ('<div class="center"><button class="btn ghost dark" type="button" data-them>Xem thêm video</button></div>' if len(hien) < len(ds) else "")
+
+def video_moi(trang):
+    """Video mới của một trang. Video đã có tên và ảnh soạn tay trong thư viện thì không lặp lại."""
+    return [v for v in VIDEO if v["id"] not in _SOAN_TAY and nhom_cua(v, trang)]
+
+def video_trang_chu(o=8):
+    """Những video mới nhất vừa kín hai hàng ở trang chủ. Chưa đủ thì chưa hiện mục này."""
+    ds = [v for v in VIDEO if v["id"] not in _SOAN_TAY]
+    hien, con = vua_o(ds, o)
+    return [v for v in ds if v["id"] in hien] if con == 0 else []
+
 # ---------------- INDEX ----------------
+def khung_video_moi():
+    ds = video_trang_chu()
+    if not ds: return ""
+    return f"""<section class="sec alt" id="video-moi">
+ <div class="wrap">
+  <div class="sec-head reveal"><h2>Video mới từ nông trại</h2><p>Kỹ thuật trồng, chọn giống và những chuyến giao cây mới nhất. Bấm vào ảnh để xem video.</p></div>
+  {luoi_video(ds)}
+  <div class="center"><a class="btn ghost dark" href="kien-thuc/#video">Xem video theo từng chủ đề →</a></div>
+ </div>
+</section>
+
+"""
+
 def build_index():
     DEPTH[0]=0
     featured = [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)]
@@ -431,12 +493,12 @@ def build_index():
  </div>
 </section>
 
-<section class="sec dark" id="vuon-ba-con">
+{khung_video_moi()}<section class="sec dark" id="vuon-ba-con">
  <div class="wrap">
   <div class="sec-head reveal"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
   {gallery_filters()}
   <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
-  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY)} video) →</a></div>
+  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY) + len(video_moi("thu-vien"))} video) →</a></div>
  </div>
 </section>
 
@@ -503,10 +565,19 @@ def build_articles():
              "Các bài chia sẻ kỹ thuật chọn giống, trồng, bón phân, cắt tỉa, thay lứa và thu hoạch măng tre Tứ Quý.", "kien-thuc/", depth=1,
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Kỹ thuật", SITE_URL + "kien-thuc/")])])
     s += nav(1, "kt")
-    s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết tổng hợp từ video của kênh Nông Trại Hạnh Phúc.</p></div></section>
+    vd = video_moi("kien-thuc")
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(ARTICLES)} bài viết{f' và <a href="#video">{len(vd)} video hướng dẫn</a> của' if vd else ' tổng hợp từ video của'} kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
 <div class="filters" id="catf" role="group" aria-label="Lọc bài viết"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in CATS)}</div>
 <div class="agrid" id="alist">{''.join(card_article(a, 1, "h2", i == 0) for i, a in enumerate(ARTICLES))}</div>
+</div></section>"""
+    if vd:
+        nut = "".join(f'<button data-f="{n}">{TYPE_LABEL[n]}</button>' for n in nhom_video.cua_trang("kien-thuc") if any(n in v["nhom"] for v in vd))
+        s += f"""
+<section class="sec alt" id="video"><div class="wrap">
+<div class="sec-head reveal"><h2>Video kỹ thuật theo từng chủ đề</h2><p>Video mới nhất đứng đầu. Bấm vào ảnh để xem.</p></div>
+<div class="filters" role="group" aria-label="Lọc video"><button class="on" data-f="all">Tất cả</button>{nut}</div>
+{luoi_video(vd, "kien-thuc")}
 </div></section>"""
     s += footer(1)
     open(OUT + "/kien-thuc/index.html", "w").write(s)
@@ -551,8 +622,9 @@ def build_gallery():
              "Hình ảnh giao cây giống tre Tứ Quý, thăm vườn tre của bà con khắp nơi và kết quả thu hoạch măng.", "thu-vien.html",
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Vườn bà con", SITE_URL + "thu-vien.html")])])
     s += nav(0, "tv")
+    vd = video_moi("thu-vien")
     s += f"""<section class="page-hero"><div class="wrap"><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
-<section class="sec"><div class="wrap">{gallery_filters()}<div class="gallery">{''.join(gitem(g, i < 2) for i, g in enumerate(GALLERY))}</div></div></section>"""
+<section class="sec"><div class="wrap">{gallery_filters()}{luoi_video(vd, "thu-vien", 2)}<div class="gallery">{''.join(gitem(g, not vd and i < 2) for i, g in enumerate(GALLERY))}</div></div></section>"""
     s += footer(0)
     open(OUT + "/thu-vien.html", "w").write(s)
 

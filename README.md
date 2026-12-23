@@ -16,6 +16,7 @@ Cần Python 3 (Pillow), Node 22 và Playwright (Chromium): bước cuối `_src
 | Chữ, bài viết, nội dung sản phẩm | `_src/content.py`, các trang ở `_src/build.py` |
 | Giá, sản phẩm | Google Sheet hoặc trang `quan-ly.html`. Khách thấy giá mới ngay. Sau đó chép kết quả link `/exec` (`_src/shop-config.js`) vào `_src/sp_snapshot.json` rồi dựng lại để HTML và Google cũng có giá mới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
+| Video mới | Đăng lên YouTube và chọn danh sách phát "Tre Tứ Quý: ...". `_src/nguon/video.py` tự lấy về, cách nối kênh ở `_src/nguon/youtube/HUONG-DAN.md`. Nhóm video: `_src/nhom_video.py` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 
