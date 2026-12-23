@@ -1,4 +1,9 @@
 {
- "trang": {},
- "anh": {}
+ "trang": {
+  "THU1": "mang-thu-may.html",
+  "THU2": "phan-thu-may.html"
+ },
+ "anh": {
+  "https://nongtraihanhphuc.com/assets/img/mang-tre-tu-quy-moc-quanh-goc.webp": "mang-thu-may-ca28f0"
+ }
 }
