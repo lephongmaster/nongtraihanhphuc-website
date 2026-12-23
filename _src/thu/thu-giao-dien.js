@@ -1,6 +1,6 @@
 // Thử giao diện bằng trình duyệt thật (Playwright + Chromium): bản xem thử trên máy tính, điện thoại,
 // và tên miền thật với Google giả lập. Không gọi Google thật, không gửi đơn thật.
-// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "bai OK", "khach OK", "trang OK", "seo OK", "chu OK", "khoa OK")
+// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "bai OK", "khach OK", "trang OK", "seo OK", "chu OK", "khoa OK", "video OK")
 // Chỉ chạy vài bài: thêm tên, ví dụ  node _src/thu/thu-giao-dien.js trang chu.
 const {chromium}=require('playwright'),A=require('assert'),fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const D=path.resolve(__dirname,'../..')+'/',O=path.join(os.tmpdir(),'thu-giao-dien')+'/';fs.mkdirSync(O,{recursive:true});
@@ -363,7 +363,53 @@ async function khoa(b){ // đăng nhập, đăng xuất, chữ độc trong mọ
  const kx=await may();await kx.goto(LA);const f=kx.frameLocator('iframe');await f.locator('h2').waitFor();A(/cửa sổ riêng/.test(await f.locator('#app').textContent()));A.equal(await f.locator('.login,.row').count(),0);
  console.log('khoa OK');for(const x of[g,g2,kh,kx])await x.context().close();
 }
+async function video(b){ // mục Video: hỏi có đưa video mới lên web không; Có, Không, hoàn tác, chọn nhóm, đổi nhóm, tắt, video máy không hỏi; mất mạng, hết phiên, máy chủ bản cũ, tên video chứa mã độc
+ const the=g=>g.$$eval('#hoi .hoi',a=>a.map(x=>x.dataset.id)),dong=(g,id)=>g.locator('#vd .row[data-id="'+id+'"]'),tt=(g,id)=>dong(g,id).locator('.row-t span').textContent(),bao=g=>g.textContent('#toast span'),nut=(g,id,a)=>g.click('#hoi .hoi[data-id="'+id+'"] [data-a='+a+']'),so=async g=>await g.isHidden('#ql-video')?0:+await g.textContent('#ql-video');
+ const tran=async(g,n)=>{const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],n+' mục Video tràn ngang '+w)};
+ const mot=async(n,vp)=>{ // bản xem thử
+  const c=await b.newContext({viewport:vp,hasTouch:n==='dt',isMobile:n==='dt'}),la=[];await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U0)||/^data:/.test(u))return r.continue();la.push(u);r.abort()});
+  const g=await c.newPage();g.on('pageerror',e=>errs.push('video '+n+': '+e.message));const M1='rY_yhNt1w0I',M2='wiHeYPH8TF0',M3='rIlSxRzvY7k';
+  await g.goto(U0+'quan-ly.html');await g.waitForSelector('#hoi .hoi');A.deepEqual(await the(g),[M1],'trang đầu chỉ hỏi video mới nhất');A.equal(await so(g),2);A(/^Kênh có 2 video mới$/.test(await g.textContent('#hoi h2')));A.equal(await g.locator('.rows .row').count(),KHO().length+3);await tran(g,n);
+  await g.click('#hoi a[href="#video"]');await g.waitForSelector('#vd .row');A.deepEqual(await the(g),[M1,M2]);await tran(g,n);A.equal(await g.locator('#vd .row').count(),30);const con=async()=>(await g.locator('#vd-them button').count())?await g.click('#vd-them button')||true:false;while(await con());
+  const tong=await g.locator('#vd .row').count();A.equal(tong,JSON.parse(fs.readFileSync(D+'assets/video.json','utf8')).web.length-3);
+  await nut(g,M1,'co');await g.waitForSelector('#toast button');A(/^Đã nhận\. Đây là bản xem thử/.test(await bao(g)));A.deepEqual(await the(g),[M2]);A.equal(await so(g),1);A.equal(await tt(g,M1),'Đang chờ lên web');await g.click('#toast button');await g.waitForFunction(()=>document.querySelectorAll('#hoi .hoi').length===2);A.equal(await dong(g,M1).count(),0);
+  await nut(g,M2,'co');A(/Chọn nhóm/.test(await g.textContent('.hoi[data-id='+M2+'] .err')));A.deepEqual(await the(g),[M1,M2]);await g.selectOption('.hoi[data-id='+M2+'] select','cham-soc');A.equal(await g.textContent('.hoi[data-id='+M2+'] .err'),'');await nut(g,M2,'co');await g.waitForFunction(()=>document.querySelectorAll('#hoi .hoi').length===1);A(/Chăm sóc/.test(await dong(g,M2).locator('small').textContent()));
+  await nut(g,M1,'khong');await g.waitForFunction(()=>!document.querySelector('#hoi .hoi'));A.equal(await so(g),0);A.equal(await tt(g,M1),'Không đưa lên web');A(!await dong(g,M1).locator('input').isChecked());
+  // đổi ý: bật lại, đổi nhóm, tắt một video đang có rồi hoàn tác
+  await dong(g,M1).locator('.sw input').click();await g.waitForFunction(i=>/chờ lên/.test(document.querySelector('#vd .row[data-id="'+i+'"] span').textContent),M1);const C=await g.locator('#vd .row:has(span:text-is("Đang hiện trên web"))').first().getAttribute('data-id');
+  await dong(g,C).locator('.more-b').click();await tran(g,n);const nh=await dong(g,C).locator('select').evaluate(o=>[...o.options].map(x=>x.value).find(x=>x&&x!==o.value&&!o.value.includes(x)));await dong(g,C).locator('select').selectOption(nh);await g.waitForFunction(i=>/chờ đổi nhóm/.test(document.querySelector('#vd .row[data-id="'+i+'"] span').textContent),C);await g.waitForTimeout(300);await g.click('#toast button');await g.waitForFunction(i=>/^Đang hiện trên web$/.test(document.querySelector('#vd .row[data-id="'+i+'"] span').textContent),C);
+  await dong(g,C).locator('.sw input').click();await g.waitForFunction(i=>/chờ gỡ/.test(document.querySelector('#vd .row[data-id="'+i+'"] span').textContent),C);
+  // video máy không hỏi: bấm Đưa lên thì hỏi, có chọn nhóm
+  await g.click('#vd-bo summary');await tran(g,n);await g.click('#vd-bo .row[data-id='+M3+'] button');A.deepEqual(await the(g),[M3]);await nut(g,M3,'co');if(await g.locator('.hoi').count()){await g.selectOption('.hoi select','trong-tre').catch(()=>g.selectOption('.hoi select',{index:1}));await nut(g,M3,'co')}await g.waitForFunction(()=>!document.querySelector('#hoi .hoi'));A.equal(await tt(g,M3),'Đang chờ lên web');A.equal(await g.locator('#vd-bo details').count(),0);
+  // lọc, tìm không dấu, mở lại trang vẫn nhớ
+  await g.click('.cats [data-f=cho]');A.deepEqual((await g.$$eval('#vd .row',a=>a.map(x=>x.dataset.id))).sort(),[C,M1,M2,M3].sort());await g.click('.cats [data-f=all]');await g.fill('input[type=search]','cham soc');A(await g.locator('#vd .row').count()>0);await g.fill('input[type=search]','khongcotennay');A(/Không tìm thấy/.test(await g.textContent('#vd')));
+  await g.reload();await g.waitForSelector('#vd .row');A.equal(await g.locator('#hoi .hoi').count(),0);await g.click('.cats [data-f=cho]');A.equal(await tt(g,M2),'Đang chờ lên web');await tran(g,n);A.deepEqual(la.filter(u=>!/ytimg/.test(u)),[],'bản xem thử không được gửi gì ra ngoài');await c.close();
+ };
+ await Promise.all([mot('pc',{width:1360,height:860}),mot('dt',{width:360,height:740})]);
+ // tên miền thật, máy chủ giả lập
+ const m=require('./gas-gia-lap.js').make(),c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),U='https://nongtraihanhphuc.com/',DOC='"><img src=x onerror=window.__hack=1><svg onload=window.__hack=1>\'',V=i=>'video'+String(i).padStart(6,'0'),v=(id,t,k)=>({id,t,d:'2026-12-2'+(id.charCodeAt(10)%10)+'T01:00:00Z',nhom:['trong-tre'],...k});
+ const N=JSON.parse(fs.readFileSync(D+'assets/video.json','utf8')).web[0].nhom[0],kho={web:[v(V(1),'Video đang có',{nhom:[N]})],cho:[v(V(2),'Cách trồng tre',{nhom:[N]}),v(V(3),DOC,{nhom:[]})],bo_qua:[v(V(4),'Nuôi dê '+DOC,{nhom:[],ly_do:DOC})],vuong:{[V(5)]:DOC}};let cu=true,mang=true,tep=true,gui=[];
+ m.ql.run('MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()');
+ await c.route('**/*',r=>{const u=new URL(r.request().url()),q=r.request(),f=D+decodeURIComponent(u.pathname.slice(1));
+  if(u.host==='script.google.com'){const o=JSON.parse(q.postData());if(!mang&&o.action==='video')return r.abort();if(o.action==='video')gui.push(o);const t=m.ql.post(o);if(cu)delete t.videos;return r.fulfill({headers:{'access-control-allow-origin':'*'},json:t})}
+  if(u.host!=='nongtraihanhphuc.com')return r.abort();
+  if(f.endsWith('assets/video.json'))return tep?r.fulfill({json:kho}):r.fulfill({status:503,body:'bận'});if(f.endsWith('shop-config.js'))return r.fulfill({contentType:'text/javascript',body:CH.replace(/SHOP_ADMIN_API = "[^"]*"/,'SHOP_ADMIN_API = "'+ADMIN+'"')});
+  return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})});
+ const g=await c.newPage();g.on('pageerror',e=>errs.push('video that: '+e.message));const muc=g.locator('#ql-nav a[href="#video"]'),vao=async()=>{await g.click('.login .btn');await g.waitForSelector('.code');await g.fill('.code',maVao(m))},bang=()=>m.ql.post({action:'ds',token:tk}).videos.map(x=>[x.id,x.co,x.nhom]);
+ await g.goto(U+'quan-ly.html');await vao();await g.waitForSelector('.row');A(await muc.isHidden(),'máy chủ bản cũ chưa có phần video thì không hiện mục này');A.equal(await g.locator('#hoi .hoi').count(),0);await g.goto(U+'quan-ly.html#video');await g.reload();await g.waitForSelector('.row');A(/Sản phẩm/.test(await g.textContent('h1')));
+ cu=false;tep=false;await g.reload();await g.waitForSelector('#vd .empty');A(/Chưa tải được danh sách video/.test(await g.textContent('#vd')));tep=true;await g.click('#vd [data-a=tai]');await g.waitForSelector('#hoi .hoi');const tk=await g.evaluate(()=>JSON.parse(localStorage.getItem('nthp_ql_phien')));
+ const sach=async n=>{A.equal(await g.evaluate(()=>window.__hack),undefined,'mã độc chạy được: '+n);A.equal(await g.locator('img[src="x"],svg[onload]').count(),0,n);await tran(g,n)};await g.click('#vd-bo summary');await sach('câu hỏi');A((await g.textContent('.hoi[data-id='+V(3)+'] h3'))===DOC);await g.screenshot({path:O+'dt-video.jpg',type:'jpeg',fullPage:true});
+ mang=false;await nut(g,V(2),'co');await g.waitForFunction(()=>/Không kết nối được/.test(document.querySelector('#toast').textContent));A.deepEqual((await the(g)).sort(),[V(2),V(3)],'mất mạng thì câu hỏi còn nguyên');A.deepEqual(bang(),[]);mang=true;
+ await nut(g,V(2),'co');await g.waitForSelector('#toast:has-text("thường trong khoảng 1 giờ")');A.deepEqual(gui.at(-1),{action:'video',token:tk,id:V(2),ten:'Cách trồng tre',co:true,nhom:N});A.deepEqual(m.ql.get({video:'1'}).video,[{id:V(2),co:true,nhom:N}]);A.equal(await tt(g,V(2)),'Đang chờ lên web');
+ await g.click('#toast button');await g.waitForFunction(i=>document.querySelector('.hoi[data-id="'+i+'"]'),V(2));await g.waitForSelector('#toast:has-text("Đã hoàn tác")');A.deepEqual(bang(),[[V(2),null,'']]);m.tua(61e3);A.deepEqual(m.ql.get({video:'1'}).video,[]);
+ await nut(g,V(3),'khong');await g.waitForSelector('#toast:has-text("không lên web")');await nut(g,V(2),'co');await g.waitForFunction(()=>!document.querySelector('.hoi'));await g.waitForSelector('#toast:has-text("khoảng 1 giờ")');A.deepEqual(bang(),[[V(2),true,N],[V(3),false,'']]);await sach('danh sách');
+ // lượt sau máy đưa lên: trang quản lý biết video đã ở trên web; video Ngài đồng ý mà khách chưa xem được thì nói rõ
+ A(m.ql.post({action:'video',token:tk,id:V(5),ten:DOC,co:true,nhom:N}).ok);kho.web.unshift(kho.cho.shift());kho.cho=[];await g.reload();await g.waitForSelector('#vd .row');A.equal(await tt(g,V(2)),'Đang hiện trên web');A.equal(await tt(g,V(5)),'Chưa lên được: '+DOC);A.equal(await so(g),0);await sach('sau khi lên web');
+ // hết phiên đúng lúc bấm: về màn hình đăng nhập, vào lại thì câu hỏi còn nguyên
+ kho.cho=[v(V(6),'Video mới nữa',{nhom:[N]})];await g.reload();await g.waitForSelector('.hoi');m.tua(31*864e5);await nut(g,V(6),'co');await g.waitForSelector('.login');await vao();await g.waitForSelector('.hoi');A.deepEqual(await the(g),[V(6)]);
+ console.log('video OK');await c.close();
+}
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();
- const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),bai:()=>bai(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b),khoa:()=>khoa(b)},chon=process.argv.slice(2);
+ const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),bai:()=>bai(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b),khoa:()=>khoa(b),video:()=>video(b)},chon=process.argv.slice(2);
  const r=await Promise.allSettled((chon.length?chon:Object.keys(BAI)).map(x=>BAI[x]()));
  r.forEach(x=>x.reason&&console.log(x.reason.stack.slice(0,900)));console.log('Lỗi trên trang:',[...new Set(errs)]);await b.close();srv.close();process.exitCode=errs.length||r.some(x=>x.reason)?1:0})();

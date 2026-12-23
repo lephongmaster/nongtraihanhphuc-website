@@ -53,3 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 _src/nguon/tu_dong.py dua-len
+      - name: Có video mới chờ trả lời thì nhắn chủ web
+        if: env.NHANH == 'main'
+        continue-on-error: true # chưa nhắn được thì trang quản lý vẫn hỏi, lượt sau nhắn lại
+        run: python3 _src/nguon/nhac.py

@@ -20,7 +20,7 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 | Bài viết mới | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
-| Video mới | Đăng lên YouTube và chọn danh sách phát "Tre Tứ Quý: ...". `_src/nguon/video.py` tự lấy về, cách nối kênh ở `_src/nguon/youtube/HUONG-DAN.md`. Nhóm video: `_src/nhom_video.py` |
+| Video mới | Chỉ cần đăng lên YouTube. `_src/nguon/video.py` tự lấy về, `_src/nguon/chu_de.py` đọc tên video để biết có hợp với web không và thuộc nhóm nào, không chắc thì không đưa lên. Muốn tự chọn nhóm: cho video vào danh sách phát "Tre Tứ Quý: ..." (`_src/nhom_video.py`). Cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 

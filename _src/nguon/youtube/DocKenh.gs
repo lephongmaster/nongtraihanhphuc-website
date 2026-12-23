@@ -5,29 +5,42 @@
  * không giữ mật khẩu hay mã bí mật nào. Link /exec chỉ trả về những gì ai cũng thấy trên kênh: video riêng tư, không công khai
  * hoặc đang hẹn giờ đăng thì không có tên, không có mã trong kết quả.
  *
- * Phần này chỉ đọc và chép lại đúng những gì YouTube trả lời. Xếp nhóm, lọc video, làm ảnh bìa là việc của _src/nguon/video.py.
+ * Phần này chỉ đọc và chép lại đúng những gì YouTube trả lời, của mọi video công khai trên kênh. Nhận ra video nào hợp với web, xếp nhóm,
+ * làm ảnh bìa là việc của _src/nguon/video.py, nên đổi cách chọn video thì không phải sửa hay triển khai lại phần này.
  * Đọc thiếu hay lỗi ở bất kỳ bước nào thì trả {ok: false}, website giữ nguyên như cũ.
  *
- * Mỗi lần đọc tốn khoảng 20 trong 10.000 đơn vị miễn phí mỗi ngày. Kết quả được nhớ 5 phút nên ai mở link liên tục cũng không
- * dùng quá 288 lần đọc một ngày.
+ * Mỗi lần đọc tốn khoảng 25 trong 10.000 đơn vị miễn phí mỗi ngày (kênh có 267 video). Kết quả được nhớ 9 phút và không đọc hai lần cùng lúc,
+ * nên ai mở link liên tục cũng chỉ tốn chừng 4.000 đơn vị một ngày.
  */
 var KENH = 'UC8WLS9vGTtBq3DSKpabc6RA';
-var DAU_TEN = 'tre tứ quý:';   // danh sách phát theo nhóm của web có tên bắt đầu như vậy. Đã nhận ra một lần thì nhớ theo mã, đổi tên vẫn nhận ra
-var NHO_GIAY = 300;
-var MOI_NHAT = 15;             // đọc thêm chừng này video mới nhất, để báo video nào chưa được chọn nhóm
+var DAU_TEN = 'tre tứ quý:';   // danh sách phát dành cho web có tên bắt đầu như vậy. Đã nhận ra một lần thì nhớ theo mã, đổi tên vẫn nhận ra
+var NHO_GIAY = 540;
 
 function doGet() {
-  var nho = CacheService.getScriptCache(), s = nho.get('kenh');
-  if (!s) {
-    try {
-      s = JSON.stringify(docKenh_());
-      if (s.length < 95000) nho.put('kenh', s, NHO_GIAY);
-    } catch (e) {
-      s = JSON.stringify({ ok: false, loi: String(e && e.message || e).slice(0, 300) });
+  var s = daNho_(), khoa = LockService.getScriptLock();
+  if (!s && khoa.tryLock(30000)) {
+    s = daNho_();                 // lượt đọc trước vừa xong trong lúc chờ
+    if (!s) {
+      var giay = NHO_GIAY;
+      try {
+        s = JSON.stringify(docKenh_());
+      } catch (e) {
+        s = loi_(e); giay = 60;
+      }
+      // Bộ nhớ tạm chỉ chứa được 100 KB một mục, nén lại thì cả nghìn video vẫn vừa
+      CacheService.getScriptCache().put('kenh', Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(s)).getBytes()), giay);
     }
+    khoa.releaseLock();
   }
-  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(s || loi_('đang có lượt đọc khác')).setMimeType(ContentService.MimeType.JSON);
 }
+
+function daNho_() {
+  var s = CacheService.getScriptCache().get('kenh');
+  return s && Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(s), 'application/x-gzip')).getDataAsString();
+}
+
+function loi_(e) { return JSON.stringify({ ok: false, loi: String(e && e.message || e).slice(0, 300) }); }
 
 /** Chạy tay một lần để Google hỏi quyền xem YouTube, và để xem thử kết quả trong nhật ký. */
 function thu() {
@@ -41,17 +54,22 @@ function docKenh_() {
   var ds = trang_(function (tk) {
     return YouTube.Playlists.list('snippet', { channelId: KENH, maxResults: 50, pageToken: tk, fields: 'nextPageToken,items(id,snippet(title))' });
   });
+  var mat = nho.filter(function (id) { return !ds.some(function (p) { return p.id === id; }); });   // YouTube chỉ kể danh sách không công khai cho đúng chủ kênh, hỏi thẳng theo mã thì luôn có
+  if (mat.length) ds = ds.concat(lai_(function () { return YouTube.Playlists.list('snippet', { id: mat.join(','), maxResults: 50 }); }).items || []);
   var nhom = ds.filter(function (p) { return nho.indexOf(p.id) >= 0 || chuan_(p.snippet.title).toLowerCase().indexOf(DAU_TEN) === 0; })
     .map(function (p) { return { id: p.id, ten: chuan_(p.snippet.title), video: muc_(p.id) }; });
   var them = nhom.map(function (n) { return n.id; }).filter(function (id) { return nho.indexOf(id) < 0; });
   if (them.length) P.setProperty('DANH_SACH', nho.concat(them).join(' '));
 
   // Danh sách "video tải lên" của kênh chỉ có video ai cũng xem được. Video dành cho hội viên (kể cả lúc hội viên xem trước) nằm ở danh sách khác.
-  var daDang = muc_('UU' + KENH.slice(2)), hoiVien = mucNeuCo_('UUMO' + KENH.slice(2));
+  var daDang = muc_('UU' + KENH.slice(2)), hoiVien = mucNeuCo_('UUMO' + KENH.slice(2)), cu = JSON.parse(P.getProperty('HOI_VIEN') || '{}');
   if (!daDang.length) throw new Error('YouTube trả về danh sách video tải lên rỗng');
+  // Danh sách hội viên đang có mà bỗng trống thì vẫn tin bản cũ thêm một ngày, để YouTube trục trặc cũng không làm lộ video hội viên lên web
+  if (hoiVien.length) P.setProperty('HOI_VIEN', JSON.stringify({ ma: hoiVien.slice(0, 500), luc: Date.now() }));
+  else if (Date.now() - cu.luc < 864e5) hoiVien = cu.ma;
 
-  var moi = daDang.slice(0, MOI_NHAT), ma = [], co = {};
-  nhom.map(function (n) { return n.video; }).concat([moi]).forEach(function (x) {
+  var ma = [], co = {};
+  nhom.map(function (n) { return n.video; }).concat([daDang]).forEach(function (x) {
     x.forEach(function (id) { if (!co[id]) { co[id] = 1; ma.push(id); } });
   });
   var video = {}, kin = {};
@@ -72,7 +90,7 @@ function docKenh_() {
   // Chỉ trả về mã của video công khai. Video đã xóa vẫn còn dòng trống trong danh sách phát, cũng bỏ ra
   var thay = function (id) { return !!video[id]; };
   nhom.forEach(function (n) { n.video = n.video.filter(thay); });
-  return { ok: true, luc: new Date().toISOString(), kenh: KENH, tong: daDang.length, hoiVien: hoiVien.length, kin: Object.keys(kin).length, nhom: nhom, moi: moi.filter(thay), video: video };
+  return { ok: true, luc: new Date().toISOString(), kenh: KENH, tong: daDang.length, hoiVien: hoiVien.length, kin: Object.keys(kin).length, nhom: nhom, video: video };
 }
 
 /** Mã các video trong một danh sách phát, đúng thứ tự trên YouTube. */
