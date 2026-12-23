@@ -1,6 +1,6 @@
 // Thử giao diện bằng trình duyệt thật (Playwright + Chromium): bản xem thử trên máy tính, điện thoại,
 // và tên miền thật với Google giả lập. Không gọi Google thật, không gửi đơn thật.
-// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "khach OK", "trang OK", "seo OK", "chu OK")
+// Chạy: node _src/thu/thu-giao-dien.js  (đạt thì in "pc demo OK", "dt demo OK", "prod OK", "bang OK", "bai OK", "khach OK", "trang OK", "seo OK", "chu OK")
 // Chỉ chạy vài bài: thêm tên, ví dụ  node _src/thu/thu-giao-dien.js trang chu.
 const {chromium}=require('playwright'),A=require('assert'),fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const D=path.resolve(__dirname,'../..')+'/',O=path.join(os.tmpdir(),'thu-giao-dien')+'/';fs.mkdirSync(O,{recursive:true});
@@ -127,6 +127,66 @@ async function bang(b){ // bảng Chuẩn SEO: chấm ngay khi gõ, nút sửa s
  for(const x of['MAU1','TQ01']){await g.goto(U0+'quan-ly.html#sua='+x);await cho();const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],'tràn ngang '+w)}
  A.deepEqual(la.filter(u=>!/ytimg/.test(u)),[],'bảng chấm không được gửi gì ra ngoài');console.log('bang OK');await c.close();
 }
+// Dán vào một ô như người dùng bấm Ctrl+V: html là bản có kiểu chữ, chu là bản chữ thường
+const dan=(g,o,html,chu)=>g.evaluate(([o,html,chu])=>{const d=new DataTransfer(),e=document.querySelector(o);if(html)d.setData('text/html',html);d.setData('text/plain',chu||'');e.focus();e.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))},[o,html,chu]);
+const WORD='<html><body><p class=MsoNormal><span style="font-size:13pt;font-family:Times New Roman">Măng khô để lâu ngày cứng và khó mềm nếu ngâm vội. Nông trại hay làm theo cách dưới đây khi nấu măng khô Tứ Quý cho cả nhà.<o:p></o:p></span></p><h2>Chuẩn bị</h2><p class=MsoNormal>Mỗi bữa cho bốn người ăn cần khoảng 200 gam măng khô, một cái nồi lớn có nắp và nước sạch.</p><h2>Cách ngâm từng bước</h2>'+
+ ['Rửa măng dưới vòi nước cho sạch bụi.','Ngâm nước qua đêm, thay nước hai lần.','Luộc sôi 30 phút, mở nắp nồi rồi đổ nước đi.','Luộc lại tới khi bấm tay thấy mềm, mỗi lần luộc đều đổ nước cũ.'].map((x,i)=>'<p class=MsoListParagraph style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">'+(i+1)+'.&nbsp;</span>'+x+'</p>').join('')+
+ '<h2>Lỗi hay gặp</h2><p class=MsoNormal>Đậy kín nắp khi luộc làm mùi hăng quanh lại trong măng. Luộc một lần rồi nấu luôn thì măng còn đắng và dai.</p><p class=MsoNormal>Măng đã mềm thì vớt ra, để ráo, xé sợi. Phần chưa nấu bỏ vào hộp, cất ngăn mát và dùng trong vài ngày.</p></body></html>';
+async function bai(b){ // mục Bài viết: viết một bài từ trống tới lúc đạt đủ các mục rồi đăng, nháp, sửa, ẩn, xóa ở bản xem thử; đường đi từ khung soạn qua máy chủ tới máy dựng trang ở tên miền thật
+ const soan=async(g,cau)=>{ // viết trọn một bài, chỉ dùng nút và ô trên trang. cau: câu trong bài nhắc tới tên một bài khác
+  const loi=()=>g.$$eval('.seo-l>li>b',a=>a.map(x=>x.textContent)),nut=t=>g.click('.seo-l button:has-text("'+t+'")');
+  await g.waitForSelector('.so-b');A.equal((await loi()).length,0,'chưa gõ gì thì chưa chê');await g.click('[data-save="1"]');
+  A.deepEqual(await g.$$eval('[data-e]',a=>a.filter(x=>x.textContent).map(x=>x.dataset.e)),['tieuDe','html','bia','tomTat','nhom']);
+  await g.fill('[name=tieuDe]','Cách ngâm măng khô Tứ Quý nhanh mềm');A.equal(await g.inputValue('[name=diaChi]'),'cach-ngam-mang-kho-tu-quy-nhanh-mem');
+  await g.press('[name=tieuDe]','Enter');A(await g.evaluate(()=>document.activeElement.classList.contains('so-b')),'Enter ở tiêu đề thì xuống phần nội dung');await dan(g,'.so-b',WORD.replace('</body>','<p>'+(cau||'')+'</p></body>'),'x');
+  A.deepEqual(await g.$$eval('.so-b>*',a=>a.map(x=>x.nodeName+(x.nodeName==='OL'?x.children.length:''))),['P','H2','P','H2','OL4','H2','P','P',...cau?['P']:[]]);A(!/style|class|mso|span/i.test(await g.innerHTML('.so-b')));
+  await g.click('.so-b h2 >> nth=1');await g.setInputFiles('#soan input[type=file]',D+'assets/img/spare_n6_cooked.webp');await g.waitForSelector('.so-b figure input');await g.waitForTimeout(200);await g.keyboard.type('Măng đã luộc mềm, xếp trong rổ');
+  await g.setInputFiles('.bia input',D+'assets/img/spare_dUtX.webp');await g.waitForSelector('.bia .im img');await g.click('.pick[data-v="Chế biến măng"]');await g.waitForTimeout(400);
+  await nut('Lấy câu mở bài');A(/^Măng khô để lâu ngày/.test(await g.inputValue('[name=tomTat]')));A.equal(await g.textContent('[data-e=tomTat]'),'','điền giúp rồi thì hết báo thiếu');await nut(cau?'Gắn link vào “cách phân biệt tre Tứ Quý”':'Thêm dòng “Xem thêm');await g.waitForTimeout(400);
+  A.deepEqual(await loi(),[]);A.equal(await g.textContent('.seo-h b'),'100%');A(/^Cách ngâm măng khô Tứ Quý nhanh mềm – Nông Trại/.test(await g.textContent('.gg-t')));
+  A.equal(await g.locator('.so-b a[href^="https://nongtraihanhphuc.com/"]').count(),1);
+ };
+ const mot=async(n,vp)=>{
+  const c=await b.newContext({viewport:vp,hasTouch:n==='dt',isMobile:n==='dt'}),la=[];await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U0)||/^data:/.test(u))return r.continue();la.push(u);r.abort()});
+  const g=await c.newPage();g.on('pageerror',e=>errs.push('bai '+n+': '+e.message));const shot=x=>g.screenshot({path:O+n+'-bai'+x+'.jpg',type:'jpeg',fullPage:true}),hang=()=>g.$$eval('ul.rows:not(#cu *)>li',a=>a.map(x=>[x.querySelector('b,h2').textContent,(x.querySelector('.row-t span')||{}).textContent])),lui=()=>g.click('#toast button');
+  const tran=async()=>{const w=await g.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);A(w[0]<=w[1],n+' bài viết tràn ngang '+w)};
+  await g.goto(U0+'quan-ly.html');await g.waitForSelector('.row');await g.click('#ql-nav a:text("Bài viết")');await g.waitForSelector('#cu .row');await tran();await shot(1);
+  A.deepEqual(await hang(),[['Cách ngâm măng khô (bài mẫu)','Chưa đăng']]);A.equal(await g.locator('#cu .row').count(),JSON.parse(fs.readFileSync(D+'assets/bai-viet.json','utf8')).filter(x=>!x.id).length);
+  await g.click('.row .sw input');await g.waitForTimeout(250);A(/chưa viết đủ/.test(await g.textContent('#toast')));A(!await g.isChecked('.row .sw input'),'bài chưa đủ thì không cho hiện');
+  await g.click('a.btn[href="#viet-bai"]');await soan(g,'Muốn có măng ngon thì trồng đúng giống, xem cách phân biệt tre Tứ Quý.');await tran();await shot(2);
+  // bỏ đi giữa chừng rồi viết tiếp: còn nguyên bài
+  const than=async()=>(await g.innerHTML('.so-b')).replace(/ style=""/g,''),truoc=await than();await g.waitForTimeout(450);await g.goto(U0+'quan-ly.html#bai-viet');await g.reload();await g.click('.note a');await g.waitForSelector('.so-b figure');A(await than()===truoc,'mở lại bài viết dở bị khác');A.equal(await g.textContent('.seo-h b'),'100%');
+  await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.deepEqual((await hang())[0],['Cách ngâm măng khô Tứ Quý nhanh mềm','Đang hiện trên web']);A(/10–30 phút/.test(await g.textContent('#toast')));A.equal(await g.locator('.note').count(),0,'đăng xong thì hết nháp');
+  // sửa bài đã đăng: địa chỉ khóa lại, trùng tiêu đề thì không cho
+  await g.click('.row .row-t');await g.waitForSelector('.so-b figure');A(await g.evaluate(()=>document.querySelector('[name=diaChi]').readOnly));await g.fill('[name=tieuDe]','Cách phân biệt tre Tứ Quý chuẩn giống');await g.click('[data-save="1"]');A(/Đã có bài khác/.test(await g.textContent('[data-e=tieuDe]')));
+  await g.fill('[name=tieuDe]','Ngâm măng khô nhanh mềm');A.equal(await g.inputValue('[name=diaChi]'),'cach-ngam-mang-kho-tu-quy-nhanh-mem');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal((await hang())[0][0],'Ngâm măng khô nhanh mềm');
+  // ẩn, hoàn tác; xóa, hoàn tác; tìm không dấu
+  await g.click('.row .sw input');await g.waitForTimeout(250);A.equal((await hang())[0][1],'Đang ẩn');await lui();await g.waitForTimeout(250);A.equal((await hang())[0][1],'Đang hiện trên web');
+  await g.click('.row .more-b');await tran();await g.click('.menu-pop .del');await g.waitForTimeout(250);A.equal((await hang()).length,1);await lui();await g.waitForTimeout(700);A.equal((await hang())[0][1],'Đang hiện trên web');
+  await g.fill('input[type=search]','ngam nhanh');A.equal((await hang()).length,1);A.equal(await g.locator('#cu .row').count(),0);await g.fill('input[type=search]','dao ho');A(/Không tìm thấy/.test((await hang())[0][0]));A.equal(await g.locator('#cu .row').count(),1);
+  A.deepEqual(la.filter(u=>!/ytimg/.test(u)),[],'mục Bài viết không được gửi gì ra ngoài');await c.close();
+ };
+ await Promise.all([mot('pc',{width:1360,height:860}),mot('dt',{width:360,height:740})]);
+ // tên miền thật, máy chủ giả lập
+ const m=require('./gas-gia-lap.js').make(),c=await b.newContext({viewport:{width:1280,height:900}}),U='https://nongtraihanhphuc.com/';let web=JSON.parse(fs.readFileSync(D+'assets/bai-viet.json','utf8')).filter(x=>!x.id),cu=true;
+ m.ql.run('MailApp.getRemainingDailyQuota=()=>1;UrlFetchApp.getRequest=()=>1;caiDatQuanLy()');
+ await c.route('**/*',r=>{const u=new URL(r.request().url()),q=r.request(),f=D+decodeURIComponent(u.pathname.slice(1));
+  if(u.host==='script.google.com'){const t=m.ql.post(JSON.parse(q.postData()));if(cu)delete t.posts;return r.fulfill({headers:{'access-control-allow-origin':'*'},json:t})}
+  if(u.host!=='nongtraihanhphuc.com')return r.abort();
+  if(f.endsWith('bai-viet.json'))return r.fulfill({json:web});if(f.endsWith('shop-config.js'))return r.fulfill({contentType:'text/javascript',body:CH.replace(/SHOP_ADMIN_API = "[^"]*"/,'SHOP_ADMIN_API = "'+ADMIN+'"')});
+  return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404})});
+ const g=await c.newPage();g.on('pageerror',e=>errs.push('bai that: '+e.message));const muc=g.locator('#ql-nav a[href="#bai-viet"]'),tt=()=>g.textContent('.rows .row-t span');
+ await g.goto(U+'quan-ly.html');await g.click('.login .btn');await g.waitForSelector('.code');await g.fill('.code',m.sent.at(-1).match(/\d{6}/)[0]);await g.waitForSelector('.row');A(await muc.isHidden(),'máy chủ bản cũ chưa có phần bài viết thì không hiện mục này');
+ cu=false;await g.reload();await g.waitForSelector('.row');await muc.click();await g.click('a.btn[href="#viet-bai"]');await soan(g);await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang chờ lên web');
+ const d=m.ql.get({bai:'1'}).posts[0];A.equal(m.files.length,2);A(d.html.includes(d.bia.slice(0,-1).replace(/\d+(&|$).*/,''))&&!/demo:/.test(d.html+d.bia),d.html);
+ // máy dựng trang đọc lại đúng từng chữ cái khung soạn đã lưu (chỉ đổi link ảnh thành tên ảnh trên web)
+ const py=require('child_process').spawnSync('python3',['-B','-c','import sys;sys.path.insert(0,sys.argv[1]);import bai_viet as B;h=sys.stdin.read();print(B.viet(B.Doc(h).ks,{B.khoa(k["src"]):k["src"].replace("&","&amp;") for k in B.Doc(h).ks if k["the"]=="figure"}),end="")',D+'_src/nguon'],{input:d.html,encoding:'utf8'});A.equal(py.stdout,d.html,py.stderr);
+ // trang quản lý biết bài đã lên web chưa
+ web=[{diaChi:d.diaChi,tieuDe:d.tieuDe,tomTat:d.tomTat,nhom:d.nhom,anh:'x',id:d.id,luc:d.capNhat},...web];await g.reload();await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện trên web');
+ await g.click('.row .row-t');await g.waitForSelector('.so-b figure');await g.click('.so-b p');await g.keyboard.type('Thêm. ');await g.click('[data-save="1"]');await g.waitForSelector('#cu .row');A.equal(await tt(),'Đang hiện, bản sửa sắp lên');
+ await g.click('.row .sw input');await g.waitForFunction(()=>/sắp được gỡ/.test(document.querySelector('.rows .row-t span').textContent));A.equal(m.ql.get({bai:'1'}).posts.length,0);
+ console.log('bai OK');await c.close();
+}
 async function khach(b){ // khách mở link sản phẩm mới đăng, Google trả lời chậm; ảnh bìa video YouTube; dải ảnh nhỏ
  const c=await b.newContext({viewport:{width:1366,height:800}}),svg=(w,h)=>({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
  const sp=(id,image)=>({id,name:'Phân '+id,price:1000,priceMax:1000,variants:[],unit:'bao',desc:'',image,cat:'',old:0,soldOut:false,badge:''});
@@ -245,6 +305,6 @@ async function chu(b){ // khoảng số ("6–8 tháng") nằm trong thẻ .nb �
  A(n>200);console.log('chu OK');await c.close();
 }
 (async()=>{await new Promise(k=>srv.listen(0,k));U0='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();
- const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b)},chon=process.argv.slice(2);
+ const BAI={pc:()=>demo(b,'pc',{width:1360,height:860}),dt:()=>demo(b,'dt',{width:390,height:844}),prod:()=>prod(b),bang:()=>bang(b),bai:()=>bai(b),khach:()=>khach(b),trang:()=>trang(b),seo:()=>seo(b),chu:()=>chu(b)},chon=process.argv.slice(2);
  const r=await Promise.allSettled((chon.length?chon:Object.keys(BAI)).map(x=>BAI[x]()));
  r.forEach(x=>x.reason&&console.log(x.reason.stack.slice(0,900)));console.log('Lỗi trên trang:',[...new Set(errs)]);await b.close();srv.close();process.exitCode=errs.length||r.some(x=>x.reason)?1:0})();

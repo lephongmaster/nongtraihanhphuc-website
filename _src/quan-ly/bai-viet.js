@@ -151,7 +151,7 @@
         '</div><aside class="pv"><h2>Khách sẽ thấy như thế này ở trang Kỹ thuật</h2><div id="pv"></div></aside></form>';
       bang = null;
       soan = SOAN({ hop: document.getElementById('soan'), html: E.html, xem: q.imgUrl, bao: q.toast, trang: trang,
-        tai: function (f) { return q.shrink(f, q.DEMO ? 1000 : 1600).then(function (d) { return q.api('anh', { type: 'image/jpeg', data: d }); }).then(function (r) { return r.url; }); },
+        tai: function (f) { return q.taiAnh(f, q.DEMO ? 1000 : 1600); },
         doi: function () { if (!bang) return; henGiu(); $('[data-e=html]').textContent = ''; bang.cham(); } });
       bang = SEO_BANG({ hop: $('.seo'), nut: $('.seo-nut'), hoi: 'Khách gõ gì trên Google để tìm bài này?', cum: E.cum, lay: cham, dat: datO, toi: toiO, giu: giuBan, bao: q.toast,
         sua: function (o, loi) { if (o === 'html') soan.sua(loi); else datO(o, SEO.suaChinhTa(E[o].trim(), loi)); } });
@@ -195,7 +195,7 @@
     function taiBia(f) {
       if (!f || !/^image\//.test(f.type) || dangTai) return;
       var toi = E; dangTai = true; veBia(); $('[data-e=bia]').textContent = '';
-      q.shrink(f, q.DEMO ? 1280 : 1600).then(function (d) { return q.api('anh', { type: 'image/jpeg', data: d }); }).then(function (r) { toi.bia = r.url; if (E === toi) giu(); }).catch(q.fail)
+      q.taiAnh(f, q.DEMO ? 1280 : 1600).then(function (u) { toi.bia = u; if (E === toi) giu(); }).catch(q.fail)
         .then(function () { dangTai = false; if (E === toi) { veBia(); son(); } });
     }
     function son() { // xem trước thẻ bài, đúng như ở trang Kỹ thuật
@@ -216,7 +216,16 @@
         if (c && !ra.some(function (x) { return x.gia.cum === c; })) ra.push({ nhan: 'Gắn link vào “' + c + '”', o: 'html', gia: { cum: c, den: t.den } });
         return ra.length > 2;
       });
-      return ra;
+      return ra.length ? ra : ganNhat().map(function (t) {
+        return { nhan: 'Thêm dòng “Xem thêm: ' + SEO.catChu(t.ten, 45) + '” vào cuối bài', o: 'html', gia: { them: '<p>Xem thêm: <a href="' + esc(t.den) + '">' + esc(t.ten) + '</a></p>' } };
+      });
+    }
+    function ganNhat() { // hai trang gần với bài nhất: tên có nhiều chữ mà bài cũng nói tới, chữ càng ít trang có thì càng đáng kể
+      var ds = trang().filter(function (t) { return t.loai !== 'Trang của web'; }), dem = {}, co = {}, tach = function (s) { return q.plain(s).split(/[^a-z0-9]+/).filter(function (w, i, a) { return w.length > 1 && a.indexOf(w) === i; }); };
+      ds.forEach(function (t) { t.tu = tach(t.ten); t.tu.forEach(function (w) { dem[w] = (dem[w] || 0) + 1; }); });
+      tach(SEO.docBai(E.html).chu).forEach(function (w) { co[w] = 1; }); tach(E.tieuDe).forEach(function (w) { co[w] = 3; });
+      ds.forEach(function (t) { t.diem = t.tu.reduce(function (s, w) { return s + (co[w] || 0) / dem[w]; }, 0) / Math.sqrt(t.tu.length || 1); });
+      return ds.sort(function (a, b) { return b.diem - a.diem; }).slice(0, 2);
     }
     function cham(bo) {
       E.html = soan.html();
@@ -226,8 +235,8 @@
         xem: { ten: SEO.catTieuDe(SEO_CHUNG.tieuDe(ten || 'Tiêu đề bài viết')), duong: 'https://nongtraihanhphuc.com › kien-thuc' + (E.diaChi ? ' › ' + E.diaChi : ''), mo: SEO.catChu(tt || SEO.docBai(E.html).chu.replace(/\n/g, ' '), 155) } };
     }
     function datO(o, v) {
-      if (o === 'html') { if (typeof v === 'function') soan.doiChu(v); else if (v.cum) soan.ganLink(v.cum, v.den); else soan.dat(v.html); return; }
-      E[o] = v; $('form').elements[o].value = v; if (o === 'tieuDe') datDiaChi(); else if (o === 'diaChi') E.tuDat = true;
+      if (o === 'html') { if (typeof v === 'function') soan.doiChu(v); else if (v.cum) soan.ganLink(v.cum, v.den); else soan.dat(v.them ? soan.html() + v.them : v.html); return; }
+      E[o] = v; $('form').elements[o].value = v; $('[data-e=' + o + ']').textContent = ''; if (o === 'tieuDe') datDiaChi(); else if (o === 'diaChi') E.tuDat = true;
       giu(); son();
     }
     function giuBan() {

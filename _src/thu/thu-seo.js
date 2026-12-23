@@ -5,7 +5,8 @@ const muc=(r,ma)=>r.muc.find(m=>m.ma===ma),chua=r=>r.muc.filter(m=>!m.dat).map(m
 
 // 15 bài đang chạy trên web, lấy thẳng từ HTML
 const g=(t,r)=>(r.exec(t)||[])[1]||'',bo=t=>t.replace(/<span class="nb">([^<]*)<\/span>/g,'$1');
-const BAI=fs.readdirSync(D).filter(f=>f!=='index.html').map(f=>{const t=bo(fs.readFileSync(D+f,'utf8')),than=g(t,/post-body">([\s\S]*?)<div class="src">/).replace(/<div class="yt"[\s\S]*?<\/div>/g,'').replace(/<\/b><span>/g,'</b> <span>').replace(/<\/div>(?=<div)/g,'</div> ');
+const TAY=JSON.parse(fs.readFileSync(D+'../assets/bai-viet.json','utf8')).filter(x=>!x.id).map(x=>x.diaChi+'.html'); // không tính bài chủ web tự đăng
+const BAI=fs.readdirSync(D).filter(f=>TAY.includes(f)).map(f=>{const t=bo(fs.readFileSync(D+f,'utf8')),than=g(t,/post-body">([\s\S]*?)<div class="src">/).replace(/<div class="yt"[\s\S]*?<\/div>/g,'').replace(/<\/b><span>/g,'</b> <span>').replace(/<\/div>(?=<div)/g,'</div> ');
  return{tieuDe:S.docBai('<p>'+g(t,/<h1>(.*?)<\/h1>/)+'</p>').chu,tomTat:S.docBai('<p>'+g(t,/<p class="lead">(.*?)<\/p>/)+'</p>').chu,diaChi:f.slice(0,-5),html:than,video:true}});
 A(BAI.length>=15);
 
@@ -60,5 +61,11 @@ A.deepEqual(S.chinhTa('Măng của bà Nguyễn Thị Xuât',['Xuât']),[],'ch�
 // 6. Căn cứ: Google nói thì phải dẫn tới trang của Google
 for(const x of[...S.sanPham(FB).muc,...S.baiViet(BAI[0]).muc]){A(['google','uoc','luat'].includes(x.can),x.ma);if(x.can==='google')A(x.nguon.startsWith('https://developers.google.com/search/'),x.ma+' thiếu nguồn');if(!x.dat)A(x.loi&&x.sua&&(x.o||x.chu),x.ma+' thiếu lời hướng dẫn')}
 A.equal(S.diaChi('Cách ngâm măng khô: 5 bước, không đắng!'),'cach-ngam-mang-kho-5-buoc-khong-dang');
+// 7. Cụm chữ trong bài để gợi ý gắn link: dài trước ngắn sau, không cắt đôi tên riêng
+A.deepEqual(S.cacCum('Cây giống tre Tứ Quý (đã ươm khoảng 45 ngày)'),['cây giống tre Tứ Quý','cây giống tre','cây giống']);
+for(const x of BAI)for(const c of S.cacCum(x.tieuDe,true))A(x.tieuDe.replace(/\([^)]*\) /,'').toLowerCase().includes(c.toLowerCase())&&c.split(' ').length>2&&!/ Tứ$/.test(c),x.tieuDe+': '+c);
+// kỹ thuật, kỷ niệm; dấu phẩy đứng sai chỗ
+const KY='Kỷ thuật ngâm: rửa sạch măng ,ngâm nước';A.equal(S.suaChinhTa(KY,S.chinhTa(KY)),'Kỹ thuật ngâm: rửa sạch măng, ngâm nước');A.deepEqual(S.chinhTa('Kỷ niệm ba thập kỷ trồng tre, thế kỷ 21.'),[]);
+
 const lau=process.hrtime.bigint();for(let i=0;i<20;i++)S.baiViet(BAI[0]);const ms=Number(process.hrtime.bigint()-lau)/2e7;A(ms<60,'chấm một bài mất '+ms+'ms');
 console.log('SEO CHẤM OK');

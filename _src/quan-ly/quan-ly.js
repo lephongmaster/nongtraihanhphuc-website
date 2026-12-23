@@ -36,7 +36,9 @@
     var m = String(v || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
     return m ? m[1] : '';
   }
+  var vuaTai = {}; // link Google Drive -> ảnh trên máy này. Ảnh vừa gửi lên có khi vài giây sau Google mới hiện được
   function imgUrl(v) {
+    if (vuaTai[v]) return vuaTai[v];
     if (DEMO && /^demo:/.test(v)) return DEMO.img(v);
     var m = String(v).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?id=)([\w-]{20,})/);
     if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200';
@@ -105,7 +107,10 @@
       else if (/^(?:docBai|luuBai|hienBai|xoaBai)$/.test(a)) {
         var id = d.id || d.post.id, b = db.posts.filter(function (x) { return x.id === id; })[0];
         if (a === 'luuBai') { if (!b) db.posts.unshift(b = { dang: 0 }); Object.assign(b, d.post, { capNhat: Date.now(), deleted: false }); }
-        else if (a === 'hienBai') b.show = d.value;
+        else if (a === 'hienBai') {
+          if (d.value && !(b.tieuDe.length > 7 && b.nhom && b.tomTat.length > 49 && b.html && b.diaChi && (b.bia || b.video))) { no(new Error('Bài chưa viết đủ. Mở bài ra điền rồi đăng.')); return; }
+          b.show = d.value;
+        }
         else if (a === 'xoaBai') { b.deleted = d.value; b.show = false; }
         if (b.show && !b.dang) b.dang = Date.now();
         r = { post: copy(b) }; if (a !== 'docBai') delete r.post.html;
@@ -397,6 +402,11 @@
       return c.toDataURL('image/jpeg', DEMO ? .72 : .84).split(',')[1];
     }, function () { throw new Error('Không đọc được ảnh “' + file.name + '”. Hãy dùng ảnh JPG, PNG hoặc WebP.'); });
   }
+  function taiAnh(file, max) { // gửi ảnh lên, trả link
+    return shrink(file, max).then(function (d) {
+      return api('anh', { type: 'image/jpeg', data: d }).then(function (r) { if (!DEMO) vuaTai[r.url] = 'data:image/jpeg;base64,' + d; return r.url; });
+    });
+  }
   function upload(files) {
     var me = E, room = 12 - E.photos.length - uploading, list = files.filter(function (f) { return /^image\//.test(f.type); });
     if (list.length > room) toast('Mỗi sản phẩm tối đa 12 ảnh.');
@@ -405,8 +415,7 @@
     $('[data-e=photos]').textContent = '';
     // lần lượt từng ảnh để giữ đúng thứ tự đã chọn
     list.reduce(function (q, f) {
-      return q.then(function () { return shrink(f); }).then(function (d) { return api('anh', { type: 'image/jpeg', data: d }); })
-        .then(function (r) { me.photos.push(r.url); if (E === me) keep(); }).catch(fail)
+      return q.then(function () { return taiAnh(f); }).then(function (u) { me.photos.push(u); if (E === me) keep(); }).catch(fail)
         .then(function () { uploading--; if (E === me) { drawImgs(); paint(); } });
     }, Promise.resolve());
   }
@@ -462,7 +471,7 @@
       trang: !DEMO && !E.isNew && E.show ? linkOf(E) : ''
     };
   }
-  function datO(o, v) { E[o] = v; $('form').elements[o].value = v; keep(); paint(); }
+  function datO(o, v) { E[o] = v; $('form').elements[o].value = v; $('[data-e=' + o + ']').textContent = ''; keep(); paint(); }
   function giuBan() { var me = E, n = E.name, d = E.desc; return function () { if (E === me) { datO('name', n); datO('desc', d); } }; }
   function toiO(o, loi) { if (loi) E[o] = SEO.nfc(E[o]); boiO($('form').elements[o] || $(o === 'photos' ? '.imgs input' : '#gia input'), loi); }
   function boiO(i, loi) { // đưa tới ô cần sửa; có loi thì bôi sẵn đúng chữ đó
@@ -534,7 +543,7 @@
   }
 
   /* ---------- điều hướng ---------- */
-  var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, toast: toast, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, shrink: shrink, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
+  var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, toast: toast, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, taiAnh: taiAnh, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
     trangCua: function (id) { return TRANG[id]; } });
   function route() {
     if (!S.ready) return;
