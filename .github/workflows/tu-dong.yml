@@ -16,7 +16,7 @@ permissions:
   pages: write # gọi GitHub Pages dựng lại
   issues: write # báo chủ web khi có trục trặc
 concurrency:
-  group: tu-dong-thu
+  group: tu-dong
   cancel-in-progress: false
 jobs:
   cap-nhat:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      NHANH: claude/project-thread-nd0hof # CHẠY THỬ, sẽ gỡ ngay
+      NHANH: main # đổi sang nhánh khác là chạy thử: không gọi GitHub Pages, không báo chủ web
     # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
     steps:
       - name: Lấy mã nguồn mới nhất

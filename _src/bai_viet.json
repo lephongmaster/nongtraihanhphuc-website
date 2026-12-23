@@ -1,33 +1,4 @@
 {
- "bai": [
-  {
-   "id": "BVTHU1",
-   "slug": "bai-thu-so-mot",
-   "title": "Bài thử số một của Claude",
-   "cat": "Chế biến măng",
-   "summary": "Bài thử số một của Claude: hướng dẫn từng bước của nông trại để bà con làm theo tại nhà.",
-   "videos": [
-    "hJonHytBtqw"
-   ],
-   "bia": "",
-   "body": "<p>Rửa sạch, ngâm nước lạnh một đêm.</p>",
-   "dang": "2026-12-24T04:23:30+07:00",
-   "luc": 1798061010130
-  },
-  {
-   "id": "BVTHU3",
-   "slug": "bai-thu-so-ba",
-   "title": "Bài thử số ba của Claude",
-   "cat": "Chế biến măng",
-   "summary": "Bài thử số ba của Claude: hướng dẫn từng bước của nông trại để bà con làm theo tại nhà.",
-   "videos": [
-    "hJonHytBtqw"
-   ],
-   "bia": "",
-   "body": "<h2>Bước một</h2><p>Luộc mở nắp rồi thay nước.</p>",
-   "dang": "2026-12-24T04:23:30+07:00",
-   "luc": 1798061010130
-  }
- ],
+ "bai": [],
  "anh": {}
 }
