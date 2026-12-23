@@ -1,0 +1,2 @@
+# Gói Python cho máy tự cập nhật web (tu_dong.py). Ghi đúng phiên bản để lần nào chạy cũng ra kết quả như nhau.
+Pillow==13.0.0

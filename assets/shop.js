@@ -79,6 +79,8 @@
     v = (v || '').trim();
     if (DEMO && /^demo:/.test(v)) return DEMO.img(v);
     var m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?id=)([\w-]{20,})/);
+    var chep = (window.SP_ANH_CHEP || {})[m ? m[1] : v]; // ảnh máy đã chép về web (nguon/anh.py): nhanh hơn, Google Hình ảnh đọc được
+    if (chep) return IMG_BASE + chep + '.webp';
     if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200';
     if (/^https?:\/\//i.test(v)) return v;
     if (/^[\w.-]+$/.test(v)) return IMG_BASE + v.replace(/\.webp$/, '') + '.webp';
@@ -99,7 +101,7 @@
   function lonAttrs(src) {
     var a = anhWeb(src), r = a && Math.max(1, a.w / a.h);
     return 'src="' + esc(src) + '"' + (a ? ' width="' + a.w + '" height="' + a.h + '" srcset="' + a.bo + '"' +
-      ' sizes="(max-width: 960px) ' + Math.round(r * 92) + 'vw, ' + Math.round(r * 585) + 'px"' : '');
+      ' sizes="(max-width: 960px) ' + Math.round(r * 92) + 'vw, ' + Math.round(r * 585) + 'px"' : ' width="1200" height="1200"');
   }
   // Ô ảnh nhỏ: bản 240px là đủ nét, khỏi tải ảnh lớn; thiếu bản nhỏ thì tự lấy ảnh lớn
   function nhoAttrs(src) {
@@ -327,7 +329,7 @@
   // Thẻ sản phẩm, giỏ hàng: dùng bản 640px của ảnh trên web cho nhẹ; thiếu bản nhỏ thì tự lấy ảnh gốc
   function smallImg(src) {
     var a = anhWeb(src);
-    return a ? 'src="' + IMG_BASE + '640/' + a.ten + '.webp" data-full="' + esc(src) + '" width="' + a.nho + '" height="' + Math.round(a.nho * a.h / a.w) + '"' : 'src="' + esc(src) + '"';
+    return a ? 'src="' + IMG_BASE + '640/' + a.ten + '.webp" data-full="' + esc(src) + '" width="' + a.nho + '" height="' + Math.round(a.nho * a.h / a.w) + '"' : 'src="' + esc(src) + '" width="640" height="640"';
   }
   // Ảnh đại diện ở thẻ sản phẩm, giỏ hàng, phần đặt hàng. Sản phẩm chỉ có video thì dùng ảnh bìa của video.
   function coverAttrs(p) {
@@ -337,7 +339,9 @@
   function fallbackImgs(root) {
     ytFallback(root);
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
-      im.addEventListener('error', function () { if (thuBanLon(im)) return; if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } });
+      function thay() { if (thuBanLon(im)) return; if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } }
+      im.addEventListener('error', thay);
+      if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) thay(); // đã lỗi trước khi gắn sự kiện (ảnh vẽ sẵn trong HTML)
     });
   }
   // Sản phẩm có trang riêng (window.SP_TRANG) thì link thẳng tới trang đó, đúng địa chỉ Google lưu; còn lại mở ở trang dùng chung sp.html
@@ -778,15 +782,15 @@
       var the = [].filter.call(document.head.querySelectorAll('script[type="application/ld+json"]'), function (s) { return /"@type":"Product(Group)?"/.test(s.textContent); })[0];
       if (!the) return;
       var o = JSON.parse(the.textContent), vs = variantsOf(p), con = 'https://schema.org/' + (p.soldOut ? 'OutOfStock' : 'InStock');
-      var cung = o.hasVariant ? vs.length === o.hasVariant.length && o.hasVariant.every(function (x) { return timLoai(p, x.size); }) : vs.length < 2;
+      var cung = !o.hasVariant || vs.length === o.hasVariant.length && o.hasVariant.every(function (x) { return timLoai(p, x.size); });
       if (!cung || !minMax(p)[0]) { the.remove(); return; } // thêm, bớt phân loại hoặc chuyển sang giá liên hệ: bỏ dữ liệu cũ, chờ dựng lại web
-      function sua(gia, v) { // gia: phần offers, v: phân loại
-        var g = minMax(v ? { variants: [v] } : p);
-        if (gia.lowPrice) { gia.lowPrice = g[0]; gia.highPrice = g[1]; gia.offerCount = v ? v.tiers.length : 1; } else gia.price = v ? v.tiers[0].price : g[0];
-        gia.availability = con;
-      }
       if (mo) o.description = mo;
-      if (o.hasVariant) o.hasVariant.forEach(function (x) { if (mo) x.description = mo; sua(x.offers, timLoai(p, x.size)); }); else sua(o.offers, vs[0]);
+      if (o.hasVariant) o.hasVariant.forEach(function (x) { if (mo) x.description = mo; x.offers.price = timLoai(p, x.size).tiers[0].price; x.offers.availability = con; });
+      else { // một mức giá: Offer, nhiều mức: AggregateOffer (khoảng giá), cùng quy tắc với ld_san_pham() trong build.py
+        var g = minMax(p), muc = vs.reduce(function (s, v) { return s + v.tiers.length; }, 0), gia = o.offers;
+        ['price', 'lowPrice', 'highPrice', 'offerCount'].forEach(function (k) { delete gia[k]; });
+        Object.assign(gia, muc > 1 ? { '@type': 'AggregateOffer', lowPrice: g[0], highPrice: g[1], offerCount: muc } : { '@type': 'Offer', price: g[0] }, { availability: con });
+      }
       the.textContent = JSON.stringify(o);
     }
 
@@ -797,6 +801,8 @@
     function render(list, tam) {
       var p = null;
       list.forEach(function (x) { if (String(x.id) === id) p = x; });
+      // Sản phẩm chính bị ẩn: trang của nó vẫn còn vì cả web dẫn link tới, chỉ báo tạm hết hàng ("an" do nguon/san_pham.py ghi)
+      if (!p) (window.SP_SNAPSHOT || []).forEach(function (x) { if (x.an && String(x.id) === id) p = x; });
       if (!p) {
         // Chưa có trong bản lưu sẵn (sản phẩm mới đăng): giữ khung chờ, đợi danh sách mới rồi mới kết luận là không có.
         // Đang hiện mà danh sách mới về trống trơn thì coi như Google trục trặc, giữ nguyên trang.
@@ -809,8 +815,11 @@
         }
         return;
       }
-      // Danh sách mới tải về giống hệt cái đang hiện: giữ nguyên, không vẽ lại lúc khách đang chọn
-      var moi = dauVet(list);
+      // "Sản phẩm khác": lấy các sản phẩm đứng sau rồi vòng lại từ đầu, sản phẩm nào cũng được bốn trang khác dẫn link tới
+      var k = list.indexOf(p), others = list.slice(k + 1).concat(list.slice(0, Math.max(k, 0))).filter(function (x) { return !x.an; }).slice(0, 4)
+        .map(function (x) { return Object.assign({}, x, { desc: '' }); }); // chỉ hiện ảnh, tên, giá
+      // Danh sách mới tải về mà trang này vẫn hiện y như vậy: giữ nguyên, không vẽ lại lúc khách đang chọn
+      var moi = dauVet([p].concat(others));
       if (moi === dangHien) return;
       dangHien = moi;
       shown = true; P = p;
@@ -887,8 +896,6 @@
         }
       }
 
-      // Lấy các sản phẩm đứng sau rồi vòng lại từ đầu: sản phẩm nào cũng được bốn trang khác dẫn link tới
-      var others = list.slice(list.indexOf(p) + 1).concat(list.slice(0, list.indexOf(p))).slice(0, 4);
       if (rel) {
         rel.hidden = !others.length;
         rel.querySelector('.pgrid').innerHTML = others.map(function (x) {

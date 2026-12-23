@@ -3,7 +3,8 @@
  * Sản phẩm trên web do shop.js vẽ bằng mã trong trình duyệt. File này mở từng trang bằng Chromium, chép đúng những gì shop.js vẽ
  * từ bản chụp sp_snapshot.json rồi đặt vào chỗ đánh dấu <!--ve:tên-->...<!--/ve--> trong HTML. Nhờ vậy Google, Facebook, Zalo đọc được
  * ngay tên, giá, ảnh, link sản phẩm; khách mở trang thấy sản phẩm ngay cả khi mã chưa tải xong.
- * Không gọi Google thật: mọi địa chỉ ngoài thư mục web đều bị chặn. */
+ * Không gọi Google thật: mọi địa chỉ ngoài thư mục web đều bị chặn. Ảnh ở ngoài hoặc còn thiếu thì đưa tạm một ảnh trắng: để ảnh báo lỗi là
+ * shop.js đổi sang ảnh thay thế, HTML vẽ sẵn sẽ mang nhầm ảnh đó. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const RA = path.resolve(process.argv[2]), GOC = path.resolve(__dirname, '../..'), WEB = 'https://nongtraihanhphuc.com/';
 
@@ -18,7 +19,8 @@ const DUOC_TRONG = ['desc', 'rel', 'cats']; // sản phẩm không có mô tả,
   await c.route('**/*', r => {
     const u = new URL(r.request().url()), p = decodeURIComponent(u.pathname.slice(1));
     const f = u.origin + '/' === WEB && [path.join(RA, p), path.join(GOC, p)].find(x => fs.existsSync(x) && fs.statSync(x).isFile());
-    return f ? r.fulfill({ path: f }) : r.abort();
+    if (f) return r.fulfill({ path: f });
+    return r.request().resourceType() === 'image' ? r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200"/>' }) : r.abort();
   });
   // Chặn sự kiện "trang tải xong": lúc đó shop.js bắt đầu tải các ảnh sau của thư viện, trạng thái ấy không được nằm trong HTML vẽ sẵn
   await c.addInitScript(() => addEventListener('load', e => e.stopImmediatePropagation(), true));

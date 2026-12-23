@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import os, re, sys, json, html, shutil, datetime, subprocess, hashlib
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
 from content import *
+from chung import doc_json, khoa_anh, ma_video, seo_chung
 import ngay
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/website"
@@ -57,10 +59,13 @@ SITE_PUBLISHED = "2026-12-08T13:51:12+07:00"  # lúc 15 bài viết lên web l�
 BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand")  # logo + favicon (tạo bằng tools/make_logo.py)
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "img")
 
-# Bản chụp danh sách sản phẩm trong Google Sheet (chép kết quả link /exec vào sp_snapshot.json mỗi khi đổi giá, đổi sản phẩm rồi dựng lại web)
-SNAPSHOT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sp_snapshot.json"), encoding="utf-8"))["products"]
-# Mã sản phẩm -> trang riêng, chỉ gồm sản phẩm đang bán. Sản phẩm khác mở ở sp.html?id=<mã>
-TRANG = {p["id"]: SP_TRANG[p["id"]] for p in SNAPSHOT if p["id"] in SP_TRANG}
+# Bản chụp danh sách sản phẩm trong Google Sheet và phần máy đặt cho sản phẩm chủ web tự đăng (địa chỉ trang, tên ảnh đã chép về web).
+# Cả hai do nguon/san_pham.py ghi, có thể chạy tay. "an": sản phẩm chính đang bị ẩn, trang của nó vẫn còn nhưng không có trong danh sách
+SNAPSHOT, TU_DONG = doc_json("sp_snapshot.json")["products"], doc_json("sp_tu_dong.json")
+DANG_BAN = [p for p in SNAPSHOT if not p.get("an")]
+# Mã sản phẩm -> trang riêng. Sản phẩm vừa đăng, máy chưa dựng trang thì mở ở sp.html?id=<mã>
+TRANG = {p["id"]: SP_TRANG.get(p["id"]) or TU_DONG["trang"].get(p["id"]) for p in SNAPSHOT}
+TRANG = {ma: t for ma, t in TRANG.items() if t}
 
 def bang_gia(p, loai=None):
     """[(mua từ, đơn giá)] của sản phẩm, hoặc của một phân loại. Mọi chỗ ghi giá hay số lượng tối thiểu trên web đều lấy từ đây để không lệch với Sheet.
@@ -85,6 +90,30 @@ def dien_gia(t, p, the=True):
         return f'<span data-gia="{html.escape(loai or "")}">{gia_chu(p, loai)}</span>' if the else gia_chu(p, loai)
     it_nhat = nghin(bang_gia(p)[0][0])
     return re.sub(r"\{gia(?::([^}]+))?\}", gia, t).replace("{toi_thieu}", f"<span data-toi-thieu>{it_nhat}</span>" if the else it_nhat)
+
+def seo_tu_dong():
+    """{mã: như một mục của SP_SEO} cho sản phẩm chủ web tự đăng. Quy tắc nằm ở seo-chung.js, bảng chấm SEO trong trang quản lý dùng chung."""
+    ra, da_co = {}, {x[k] for x in SP_SEO.values() for k in ("title", "desc")}
+    ds = [p for p in SNAPSHOT if p["id"] in TRANG and p["id"] not in SP_SEO]
+    if not ds: return ra
+    gia = lambda p: "" if gia_chu(p) == "liên hệ" else gia_chu(p)
+    viet = lambda p, ten: [["tieuDe", ten], ["moTa", ten, p["desc"], gia(p), p["unit"], True]]
+    kq = seo_chung(*(x for p in ds for x in viet(p, p["name"]) + viet(p, f'{p["name"]} ({p["id"]})')))
+    for i, p in enumerate(ds):
+        dau, sau = kq[4 * i:4 * i + 2], kq[4 * i + 2:4 * i + 4]
+        tieu_de, mo_ta = sau if da_co & set(dau) else dau  # nhân bản mà chưa đổi tên: thêm mã cho hai trang khỏi trùng
+        da_co |= {tieu_de, mo_ta}
+        ra[p["id"]] = {"trang": TRANG[p["id"]], "name": " ".join(p["name"].split()), "title": tieu_de, "desc": mo_ta, "nhom": p.get("cat")}
+    return ra
+
+def anh_sheet(p):
+    """[tên ảnh trên web] theo ô "Link ảnh" của sản phẩm: ảnh có sẵn hoặc đã chép về, rồi tới ảnh bìa video. Ảnh chưa chép được thì bỏ qua."""
+    anh, bia = [], []
+    for t in filter(None, re.split(r"[\s,]+", p["image"])):
+        k = khoa_anh(t)
+        if ma_video(t): bia.append(ma_video(t))
+        else: anh.append(TU_DONG["anh"].get(k) if k else t.replace(".webp", ""))
+    return [x for x in dict.fromkeys(anh + bia) if x and os.path.exists(os.path.join(IMG_DIR, x + ".webp"))]
 
 def img_size(vid):
     try:
@@ -141,8 +170,12 @@ def img_attrs(vid, sizes="(max-width: 700px) 100vw, 400px"):
         s += ' srcset="' + "".join(f"{p}assets/img/{d}/{vid}.webp {n}w, " for d, n in nho) + f'{p}assets/img/{vid}.webp {w}w" sizes="{sizes}"'
     return s
 
+def nhung(obj):
+    """Ghi dữ liệu thành JSON để đặt trong thẻ <script>. "</" và "<!--" trong chữ chủ web gõ có thể làm trình duyệt đọc sai chỗ kết thúc thẻ."""
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--")
+
 def jsonld(obj):
-    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n"
+    return '<script type="application/ld+json">' + nhung(obj) + "</script>\n"
 
 def org_ld():
     return {
@@ -296,6 +329,8 @@ def slug(t):
     import unicodedata
     t = unicodedata.normalize("NFD", t.lower().replace("đ", "d"))
     return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in t if not unicodedata.combining(c))).strip("-")
+
+SEO = {**SP_SEO, **seo_tu_dong()}  # tiêu đề, mô tả... của mọi sản phẩm có trang riêng
 
 def nav(depth=0, active=""):
     if GG: return nav_gg(depth, active)
@@ -612,7 +647,7 @@ def build_shop():
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="{PHONE_RAW}" data-phone="{PHONE}" data-img-base="assets/img/">
  <div class="shop-main">
   <h2 class="shop-h">Sản phẩm</h2>
-  <div class="sp-tools" id="sp-tools"{"" if len(SNAPSHOT) > 1 else " hidden"}>
+  <div class="sp-tools" id="sp-tools"{"" if len(DANG_BAN) > 1 else " hidden"}>
    <label class="sp-search">{ic('search')}<input type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"></label>
    <select aria-label="Sắp xếp"><option value="">Mặc định</option><option value="up">Giá thấp đến cao</option><option value="down">Giá cao đến thấp</option></select>
    <div class="cats" role="group" aria-label="Danh mục"><!--ve:cats--><!--/ve--></div>
@@ -677,25 +712,20 @@ def sp_chi_tiet_html(p):
     flush()
     return f'<div class="pd-extra" data-sp="{e(p["id"])}">' + dien_gia("".join(parts), p) + "</div>" if parts else ""
 
-def nhung(obj):
-    """Ghi dữ liệu thành JSON để đặt trong thẻ <script>."""
-    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
 def sp_anh():
-    """{tên ảnh: [ngang, cao, ngang của bản trong img/640, ngang của bản trong img/960 nếu có]}, để shop.js cho điện thoại tải ảnh vừa đủ."""
-    ra = {}
-    for f in sorted(os.listdir(IMG_DIR)):
-        if f.endswith(".webp"):
-            w, h = img_size(f[:-5])
-            ra[f[:-5]] = [w, h] + [n for _, n in ban_nho(f[:-5])]
-    return ra
+    """{tên ảnh: [ngang, cao, ngang của bản trong img/640, ngang của bản trong img/960 nếu có]} của mọi ảnh sản phẩm, để shop.js cho điện thoại tải ảnh vừa đủ."""
+    ds = {i for p in SNAPSHOT for i in sp_anh_trang(p) + anh_sheet(p) + [v[0] for v in SP_VIDEO.get(p["id"], [])] + list(SEO.get(p["id"], {}).get("anh_loai", {}).values())} | {ANH_THIEU}
+    return {i: [*img_size(i)] + [n for _, n in ban_nho(i)] for i in sorted(ds)}
 
 def du_lieu_shop(sid=""):
     """Dữ liệu nhúng sẵn cho trang cửa hàng: danh sách sản phẩm (khách thấy ngay, không chờ Google Apps Script 2–3 giây;
     shop.js vẫn tải giá mới từ Sheet rồi cập nhật), video và ảnh soạn sẵn, kích thước ảnh, mã sản phẩm có trang riêng,
     ba dòng cam kết và câu mô tả của sản phẩm mà trang này viết riêng (sid)."""
-    s = f"window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={nhung(SNAPSHOT)};window.SP_ANH={nhung(sp_anh())};window.SP_TRANG={nhung(TRANG)};"
-    return s + f"window.SP_CAM_KET={nhung(SP_KHUNG.get(sid, SP_KHUNG[''])['cam_ket'])};" + (f"window.SP_MOTA={nhung(SP_SEO[sid]['desc'])};" if sid else "")
+    # Trang riêng của một sản phẩm không cần bài mô tả của sản phẩm khác (chỉ hiện ảnh, tên, giá ở "Sản phẩm khác"): bỏ đi cho trang nhẹ
+    ds = [{**p, "desc": ""} if sid and p["id"] != sid else p for p in SNAPSHOT if not p.get("an") or p["id"] == sid]
+    s = f"window.SP_MEDIA={sp_media_json()};window.SP_SNAPSHOT={nhung(ds)};window.SP_ANH={nhung(sp_anh())};window.SP_TRANG={nhung(TRANG)};"
+    if TU_DONG["anh"]: s += f"window.SP_ANH_CHEP={nhung(TU_DONG['anh'])};"
+    return s + f"window.SP_CAM_KET={nhung(SP_KHUNG.get(sid, SP_KHUNG[''])['cam_ket'])};" + (f"window.SP_MOTA={nhung(SEO[sid]['desc'])};" if sid else "")
 
 def sp_media_json():
     """Video + ảnh mặc định cho thư viện ảnh vuốt ngang của từng sản phẩm (shop.js ghép với "Link ảnh" trong Sheet)."""
@@ -711,29 +741,35 @@ def sp_media_json():
         m[sid] = d
     return json.dumps(m, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
 
+ANH_THIEU = "cA5FNYY5RhE"  # ảnh thay thế khi sản phẩm chưa có ảnh, cùng tên với DEFAULT_IMG trong shop.js
+
 def sp_anh_trang(p):
-    """Ảnh soạn sẵn của sản phẩm, ảnh đại diện đứng đầu: khai cho Google, sitemap và ảnh hiện khi gửi link."""
+    """Ảnh của sản phẩm, ảnh đại diện đứng đầu: khai cho Google, sitemap và ảnh hiện khi gửi link. Không có ảnh soạn sẵn thì lấy ảnh chủ web đăng."""
     ds = [SP_ANH_CHINH[p["id"]][0]] if p["id"] in SP_ANH_CHINH else []
-    return ds + [b[1] for b in SP_CHI_TIET.get(p["id"], []) if b[0] == "img"]
+    return ds + [b[1] for b in SP_CHI_TIET.get(p["id"], []) if b[0] == "img"] or anh_sheet(p)
 
 def ld_san_pham(p, mo_ta, anh, url):
     """Dữ liệu Product cho Google. Nhiều phân loại: ProductGroup, mỗi phân loại một giá và một địa chỉ mở thẳng (?loai=...), theo
     https://developers.google.com/search/docs/appearance/structured-data/product-variants
     Một loại, giá giảm theo số lượng: AggregateOffer (khoảng giá). Một giá: Offer. Giá liên hệ: Google không nhận sản phẩm thiếu giá nên không khai."""
-    seo, bang = SP_SEO[p["id"]], bang_gia(p)
+    seo, bang = SEO[p["id"]], bang_gia(p)
     if not min(x[1] for x in bang): return []
     def offer(loai, den, **gia):
         return {"@type": loai, "priceCurrency": "VND", **gia, "availability": "https://schema.org/" + ("OutOfStock" if p.get("soldOut") else "InStock"),
                 "url": den, "seller": {"@type": "Organization", "@id": ORG_ID, "name": SITE_NAME}}
     vs = [v for v in p["variants"] if v["tiers"]]
-    o = {"@type": "ProductGroup" if len(vs) > 1 else "Product", "@id": url + "#product", "name": seo["name"], "sku": p["id"],
-         "description": mo_ta, "image": [abs_img(i) for i in anh], "brand": {"@type": "Brand", "name": SITE_NAME}, "category": seo["nhom"]}
-    if len(vs) > 1:
+    # Hai phân loại bỏ dấu mà giống nhau thì không có địa chỉ ?loai= riêng, khai chung một khoảng giá
+    nhieu = len(vs) > 1 and len({slug(v["name"]).replace("-", "") for v in vs} - {""}) == len(vs)
+    o = {"@type": "ProductGroup" if nhieu else "Product", "@id": url + "#product", "name": seo["name"], "sku": p["id"], "description": mo_ta}
+    if anh: o["image"] = [abs_img(i) for i in anh]
+    if p["id"] in SP_SEO: o["brand"] = {"@type": "Brand", "name": SITE_NAME}  # hàng tự đăng: máy không biết có phải nông trại làm ra không nên không khai
+    if seo["nhom"]: o["category"] = seo["nhom"]
+    if nhieu:
         del o["sku"]
         loai_anh = seo.get("anh_loai", {})
         o.update(productGroupID=p["id"], url=url, variesBy=["https://schema.org/size"], hasVariant=[
             {"@type": "Product", "name": f'{seo["name"]}, {v["name"]}', "sku": f'{p["id"]}-{slug(v["name"])}', "size": v["name"],
-             "image": abs_img(loai_anh.get(v["name"], anh[0])), "description": mo_ta,
+             **({"image": abs_img(loai_anh.get(v["name"], anh[0]))} if anh else {}), "description": mo_ta,
              "offers": offer("Offer", f'{url}?loai={slug(v["name"])}', price=v["tiers"][0]["price"])} for v in vs])
     elif len(bang) > 1:
         gia = [x[1] for x in bang]
@@ -751,9 +787,9 @@ def build_san_pham():
     chuyen = lambda dk, den: f'<script>(function(){{var i=new URLSearchParams(location.search).get("id"),t={nhung(TRANG)};if({dk})location.replace(({den})+location.hash)}})()</script>\n'
     for p in SNAPSHOT:
         if p["id"] not in TRANG: continue
-        seo, ten = SP_SEO[p["id"]], TRANG[p["id"]]
-        url, mo_ta, anh = SITE_URL + ten, dien_gia(seo["desc"], p, the=False), sp_anh_trang(p) or ["spare_dUtX"]
-        khung_san_pham(ten, p, head(seo["title"], mo_ta, ten, img=abs_img(anh[0]), ben=seo.get("anh_ben") or anh[1:3], shop=True,
+        seo, ten = SEO[p["id"]], TRANG[p["id"]]
+        url, mo_ta, anh = SITE_URL + ten, dien_gia(seo["desc"], p, the=False), sp_anh_trang(p)
+        khung_san_pham(ten, p, head(seo["title"], mo_ta, ten, img=abs_img(anh[0]) if anh else None, ben=seo.get("anh_ben") or anh[1:3], shop=True,
             ld=ld_san_pham(p, mo_ta, anh, url) + [breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html"), (seo["name"], url)])],
             them=chuyen(f'i&&i!=="{p["id"]}"', 't[i]||"sp.html"+location.search') if ten == "san-pham.html" else ""))  # link cũ san-pham.html?id=<sản phẩm khác>
     khung_san_pham("sp.html", None, head("Sản phẩm – " + SITE_NAME, f"Sản phẩm của {SITE_NAME}: hình ảnh, giá và đặt mua trực tuyến. Gọi {PHONE}.", "sp.html", shop=True, canon=False,
@@ -806,7 +842,7 @@ def khung_san_pham(ten, p, s):
 </section>
 """
     s += nav(0, "dh")
-    s += f"""<div class="pd-page" id="product" data-sp="{sid}" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
+    s += f"""<div class="pd-page" id="product" data-sp="{E(sid)}" data-tel="{PHONE_RAW}" data-phone="{PHONE}">
 <section class="pd-top"><div class="wrap pd-main" id="pd-main"><!--ve:main-->
  <div class="pd-gallery"><div class="pd-main-img sk"></div></div>
  <div class="pd-info"><p class="pd-crumb">Đang tải sản phẩm…</p><div class="pd-skel"></div><div class="pd-skel s2"></div><div class="pd-skel s3"></div></div>
@@ -887,7 +923,7 @@ def build_misc():
     absol = lambda t: re.sub(r'(href|src)="(?!https?:|tel:|mailto:|/|#)(\./)?', r'\1="/', t)
     s = absol(head("Không tìm thấy trang – Nông Trại Hạnh Phúc", "Trang không tồn tại", "404.html", noindex=True))
     s += absol(nav(0))
-    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p><a class="btn" href="/">Về trang chủ</a></p></div></section>'
+    s += '<section class="page-hero" style="min-height:60vh"><div class="wrap"><h1>Ôi, không tìm thấy trang này 🎋</h1><p>Trang đã đổi địa chỉ, hoặc sản phẩm này nông trại đã ngừng bán.</p><p><a class="btn" href="/dat-hang.html">Xem cửa hàng</a> <a class="btn glass" href="/">Về trang chủ</a></p></div></section>'
     s += absol(footer(0))
     open(OUT + "/404.html", "w").write(s)
 

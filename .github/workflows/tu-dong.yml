@@ -1,0 +1,46 @@
+# Máy tự cập nhật web: đọc sản phẩm, bài viết, video mới rồi dựng trang và đưa lên web thật. Mã và quy tắc ở _src/nguon.
+# Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow.
+# Đây là lịch duy nhất được ghi vào main. Nguồn mới thì thêm vào NGUON trong _src/nguon/tu_dong.py, đừng thêm lịch thứ hai.
+name: Tự cập nhật web
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
+  workflow_dispatch:
+permissions:
+  contents: write # ghi vào main
+  pages: write # gọi GitHub Pages dựng lại
+  issues: write # báo chủ web khi có trục trặc
+concurrency:
+  group: tu-dong
+  cancel-in-progress: false
+jobs:
+  cap-nhat:
+    if: github.repository == 'lephongmaster/nongtraihanhphuc-website'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
+    steps:
+      - name: Lấy mã nguồn mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo clone "$GITHUB_REPOSITORY" . -- -q --depth 1
+      - name: Đọc sản phẩm, bài viết, video
+        id: doc
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q --only-binary :all: -r _src/nguon/requirements.txt
+          "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py doc
+      - name: Có gì mới thì dựng web và kiểm tra
+        if: steps.doc.outputs.doi == 'true'
+        continue-on-error: true
+        run: |
+          mkdir "$RUNNER_TEMP/nut" && cd "$RUNNER_TEMP/nut"
+          npm install --no-audit --no-fund --ignore-scripts --silent playwright@1.63.0
+          npx playwright install --only-shell chromium
+          cd "$GITHUB_WORKSPACE"
+          NODE_PATH="$RUNNER_TEMP/nut/node_modules" "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py dung
+      - name: Đưa lên web thật
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 _src/nguon/tu_dong.py dua-len
