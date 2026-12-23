@@ -18,7 +18,8 @@ KET_QUA = os.path.join(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir(), "
 DUOC_DOI = re.compile(r"[\w-]+\.html|kien-thuc/[\w-]+\.html|sitemap\.xml|assets/(img/.+\.(webp|jpg)|[\w-]+\.json)|_src/[\w-]+\.json")
 TIEU_DE = "Máy tự cập nhật web cần xem lại"
 VN = datetime.timezone(datetime.timedelta(hours=7))
-# Google bận một lát thì không báo, để chủ web khỏi nhận email thừa. Chỉ các lượt từ 7 đến 8 giờ sáng mới báo, sau khi đã chờ 5 phút đọc lại
+# Google, GitHub bận một lát thì không báo, để chủ web khỏi nhận email thừa. Chỉ các lượt từ 7 đến 8 giờ sáng mới báo, sau khi đã chờ 5 phút đọc lại.
+# Dữ liệu mới làm bài kiểm tra không đạt, hoặc web thật không mở được, thì báo ngay
 GIO_BAO = {"1": True, "0": False}.get(os.environ.get("BAO_NGAY"), datetime.datetime.now(VN).hour == 7)
 CHO = float(os.environ.get("CHO_GIAY", 15))  # giây giữa hai lần xem web thật
 
@@ -124,40 +125,42 @@ def day(ghi_chu):
     print("Đã ghi vào", NHANH, git("rev-parse", "--short", "HEAD")); return True
 
 def khop(ds):
-    """Web thật có đúng là bản đang có trong kho mã không."""
+    """Web thật có đúng là bản đang có trong kho mã không. Không mở được web thì trả None."""
     for f in ds:
         try:
             if tai(f"{WEB}{f}?{int(time.time())}")[0] != open(os.path.join(GOC, f), "rb").read(): return False
-        except urllib.error.HTTPError as e:
-            if e.code != 404: raise
-            return False
+        except OSError as e: return False if isinstance(e, urllib.error.HTTPError) and e.code == 404 else None
     return True
 
-def len_song(moi_day):
-    """Commit do máy đẩy thì GitHub Pages không tự dựng lại, phải gọi (docs.github.com, "Configuring a publishing source"). Chờ tới khi web thật đổi."""
-    ds = ["sitemap.xml"]  # ghi ngày của từng trang, nội dung đổi là tệp này đổi
-    if moi_day: ds = [f for f in git("diff", "--name-only", "--diff-filter=AM", "HEAD~1").splitlines() if re.search(r"\.(html|xml)$", f)][-5:] or ds
-    elif khop(ds) or time.time() - int(git("log", "-1", "--format=%ct")) < 900: return True  # vừa có người gộp thì GitHub đang tự dựng
+def len_song(moi_day, trang_moi):
+    """Commit do máy đẩy thì GitHub Pages không tự dựng lại, phải gọi (docs.github.com, "Configuring a publishing source"), rồi chờ tới khi web thật đổi.
+    Lượt nào cũng xem web thật có khớp kho mã không. Trả câu báo lỗi, hoặc "" nếu ổn."""
+    ds = trang_moi + ["sitemap.xml"]  # sitemap ghi ngày của từng trang, nội dung đổi là tệp này đổi
+    if not moi_day and (khop(ds) or time.time() - int(git("log", "-1", "--format=%ct")) < 900): return ""  # vừa có người gộp thì GitHub đang tự dựng
     try: api("POST", "pages/builds")
     except urllib.error.HTTPError as e:
         if e.code not in (409, 422): raise
         print("GitHub đang dựng dở một bản khác", e.code)
     for _ in range(24):
-        if khop(ds): return True
+        ket = khop(ds)
+        if ket:
+            for t in trang_moi: print("Web thật đã có", WEB + t)
+            return ""
         time.sleep(CHO)
-        if api("GET", "commits/" + NHANH)["sha"] != git("rev-parse", "HEAD"): return True  # đã có bản mới hơn
-    return False
+        if api("GET", "commits/" + NHANH)["sha"] != git("rev-parse", "HEAD"): return ""  # đã có bản mới hơn
+    if moi_day: print("GitHub Pages chưa dựng xong, lượt sau xem lại"); return ""
+    return HONG_WEB if ket is None else "GitHub Pages không đưa bản mới lên web thật"
 
-def xem_trang(ghi_chu):
-    """Trang vừa thêm phải mở được trên web thật."""
-    for t in {m for x in ghi_chu for m in re.findall(r"\(([\w/-]+\.html)\)", x)}:
-        if os.path.exists(os.path.join(GOC, t)): tai(WEB + t); print("Web thật đã có", WEB + t)
+HONG_WEB = "không mở được web thật"
 
 def bao(loi):
     """Lỗi cần người xem thì mở một issue, đang mở rồi thì thôi; hết lỗi thì tự đóng."""
     mo = [x for x in api("GET", "issues?state=open&creator=github-actions%5Bbot%5D&per_page=50") if x["title"] == TIEU_DE]
-    if loi and not mo:
-        api("POST", "issues", title=TIEU_DE, assignees=[os.environ["GITHUB_REPOSITORY"].split("/")[0]], body=f"""Thưa Ngài, lúc {datetime.datetime.now(VN):%H:%M ngày %d/%m/%Y} máy tự cập nhật web gặp trục trặc nên tạm giữ nguyên web cũ. **Khách vẫn xem và đặt hàng bình thường**, giá mới vẫn hiện đúng.
+    luc = f"Thưa Ngài, lúc {datetime.datetime.now(VN):%H:%M ngày %d/%m/%Y}"
+    if loi == HONG_WEB: than = f"""{luc} máy mở thử {WEB} hơn 6 phút mà không vào được.
+
+Ngài mở thử web trên điện thoại. Nếu cũng không vào được, Ngài mở Claude và gửi câu này: **"Web không vào được, xem giúp"**."""
+    else: than = f"""{luc} máy tự cập nhật web gặp trục trặc nên tạm giữ nguyên web cũ. **Khách vẫn xem và đặt hàng bình thường**, giá mới vẫn hiện đúng.
 
 Sản phẩm, bài viết hoặc video mới đăng sẽ chưa có trang riêng cho tới khi sửa xong. Ngài mở Claude và gửi câu này: **"Máy tự cập nhật web báo lỗi, xem giúp"**.
 
@@ -166,7 +169,9 @@ Sản phẩm, bài viết hoặc video mới đăng sẽ chưa có trang riêng 
 ```
 {loi[:3000]}
 ```
-</details>""")
+</details>"""
+    if loi and not mo:
+        api("POST", "issues", title=TIEU_DE, assignees=[os.environ["GITHUB_REPOSITORY"].split("/")[0]], body=than)
         print("Đã mở issue báo lỗi")
     if not loi:
         for x in mo:
@@ -174,25 +179,29 @@ Sản phẩm, bài viết hoặc video mới đăng sẽ chưa có trang riêng 
             api("PATCH", f"issues/{x['number']}", state="closed")
 
 def dua_len():
-    kq = doc_kq(); loi = kq["loi_dung"]; moi_day = False
+    kq = doc_kq(); loi, cho = kq["loi_dung"], kq["loi_doc"]; moi_day = False  # loi: báo ngay. cho: có thể tự hết ở lượt sau
     if kq["doi"] and not kq["dat"]:
         bo_het()
-        if not loi: kq["loi_doc"]["may"] = "có dữ liệu mới nhưng chưa cài được trình duyệt để dựng web"
+        if not loi: cho["may"] = "có dữ liệu mới nhưng chưa cài được trình duyệt để dựng web"
     try:
         if kq["dat"]:
             ds = kq["ghi_chu"] or ["Cập nhật dữ liệu"]
             moi_day = day((ds[0] if len(ds) == 1 else f"Tự cập nhật: {len(ds)} thay đổi")[:200] + "\n\n" + "\n".join("- " + x for x in ds) + "\n")
-        elif not loi and not kq["loi_doc"] and time.time() - int(git("log", "-1", "--format=%ct")) > 45 * 86400:
+        elif not loi and not cho and time.time() - int(git("log", "-1", "--format=%ct")) > 45 * 86400:
             # GitHub tắt lịch chạy khi kho mã 60 ngày không có hoạt động (docs.github.com, "Disable and enable workflows")
             with open(os.path.join(GOC, "_src", "nhat-ky-may.json"), "w", encoding="utf-8") as f: f.write(json.dumps({"doi_chieu_lan_cuoi": f"{datetime.datetime.now(VN):%Y-%m-%d}"}) + "\n")
             git("add", "-A"); day("Máy tự cập nhật vẫn chạy, dữ liệu trên web khớp trang quản lý\n")
-        if NHANH != "main": return print("Chạy thử ở nhánh", NHANH, "nên dừng ở đây. Lỗi:", loi or kq["loi_doc"] or "không có")
-        if len_song(moi_day): xem_trang(kq["ghi_chu"] if moi_day else [])
-        else: loi = loi or "GitHub Pages chưa dựng xong web sau 6 phút"
-    except Exception as e: loi = loi or f"{type(e).__name__}: {e}"
-    if kq["loi_doc"]: print("Chưa đọc được:", kq["loi_doc"])
-    if not loi and GIO_BAO: loi = "\n".join(f"{n}: {c}" for n, c in kq["loi_doc"].items())
+        if NHANH != "main": return print("Chạy thử ở nhánh", NHANH, "nên dừng ở đây. Lỗi:", loi or cho or "không có")
+        trang_moi = sorted({m for x in kq["ghi_chu"] for m in re.findall(r"\(([\w/-]+\.html)\)", x) if os.path.exists(os.path.join(GOC, m))}) if moi_day else []
+        loi = loi or len_song(moi_day, trang_moi)
+    except Exception as e: cho["dua-len"] = f"{type(e).__name__}: {e}"
+    if cho: print("Chưa xong, lượt sau thử lại:", cho)
+    if not loi and GIO_BAO: loi = "\n".join(f"{n}: {c}" for n, c in cho.items())
     print("LỖI: " + loi if loi else "Xong")
-    if loi or not kq["loi_doc"]: bao(loi)
+    if loi or not cho:
+        try: bao(loi)
+        except OSError as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500: raise
+            print("GitHub đang bận, chưa báo được:", e)
 
 if __name__ == "__main__": {"doc": doc, "dung": dung, "dua-len": dua_len}[sys.argv[1]]()
