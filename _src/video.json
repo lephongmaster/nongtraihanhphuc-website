@@ -1,0 +1,357 @@
+{
+ "ghi_chu": "Tệp do _src/nguon/video.py tự ghi từ kênh YouTube, đừng sửa tay. Đổi tên, đổi nhóm, gỡ video: làm trên YouTube.",
+ "video": [
+  {
+   "id": "hJonHytBtqw",
+   "t": "Gửi Giống Tre Tứ Quý Đi Úc Có Được Thông Quan Không?",
+   "d": "2026-12-21T11:00:31Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 41,
+   "khung": "b761713dba686016",
+   "short": true
+  },
+  {
+   "id": "Y9d_r5-ArZc",
+   "t": "Đặc Điểm Của Cây Giống Đực Là Gì? | Cách Nhận Biết Cây Giống Tre Tứ Quý",
+   "d": "2026-12-19T10:30:16Z",
+   "nhom": [
+    "chon-giong"
+   ],
+   "giay": 53,
+   "khung": "818f9e26a4adc133",
+   "short": true
+  },
+  {
+   "id": "kM5eHxA8Xhw",
+   "t": "Vì Sao Người Việt Ở Nước Ngoài Tìm Mua Giống Tre Tứ Quý?",
+   "d": "2026-12-18T12:45:01Z",
+   "nhom": [
+    "dat-giong"
+   ],
+   "giay": 50,
+   "khung": "942426485464e2f3",
+   "short": true
+  },
+  {
+   "id": "L43exozDlF4",
+   "t": "Gửi Cây Giống Tre Tứ Quý Đi Úc Như Thế Nào? Tại Sao Bà Con Ở Mỹ, Nhật, Úc Muốn Trồng Tre Tứ Quý?",
+   "d": "2026-12-17T10:58:32Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 266,
+   "khung": "564c69f273f2b096",
+   "short": false
+  },
+  {
+   "id": "th1qjBR4sPw",
+   "t": "Cách Phân Biệt Cây Giống Tre Tứ Quý Đạt Chuẩn? Đừng Mua Nếu Chưa Biết!",
+   "d": "2026-12-04T10:45:21Z",
+   "nhom": [
+    "chon-giong"
+   ],
+   "giay": 54,
+   "short": true
+  },
+  {
+   "id": "9OqxXe_IZac",
+   "t": "Có Thể Đến Tận Nơi Xem Và Đặt Cây Giống Tre Tứ Quý Không?",
+   "d": "2026-12-03T11:00:37Z",
+   "nhom": [
+    "dat-giong"
+   ],
+   "giay": 49,
+   "khung": "ceecfccd2c1c2d37",
+   "short": true
+  },
+  {
+   "id": "-HJmWzFnnlI",
+   "t": "Thời Điểm Nào Trồng Măng Tre Tứ Quý Là Tốt Nhất?",
+   "d": "2026-12-02T12:25:28Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 48,
+   "khung": "b9b8dcce1b2a8e84",
+   "short": true
+  },
+  {
+   "id": "dIiYDufP1Ko",
+   "t": "Khoảng Cách Trồng Tre Tứ Quý Vừa Lấy Cây, Vừa Lấy Măng?",
+   "d": "2026-11-13T10:30:15Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 59,
+   "khung": "8c5912d0a5290f07",
+   "short": true
+  },
+  {
+   "id": "xIOXa6kc_Kk",
+   "t": "Cách Trồng Tre Tứ Quý: Vừa Thu Măng Vừa Khai Thác Cây Tre – 3 Điều Phải Biết!",
+   "d": "2026-11-11T10:44:47Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 318,
+   "khung": "3868f0f1303a3e1c",
+   "short": false
+  },
+  {
+   "id": "mKCbTGMlZeo",
+   "t": "4 Lý Do Bà Con Đến Lấy Cây Giống Vào Ban Đêm?",
+   "d": "2026-11-07T11:22:02Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 82,
+   "khung": "800c181a9a82b307",
+   "short": true
+  },
+  {
+   "id": "u0Nj6jcEfNE",
+   "t": "Cách Chọn Cây Tre Mẹ Mới Cho Măng Bội Thu | Kỹ Thuật Trồng Tre Tứ Quý",
+   "d": "2026-11-01T10:15:35Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 101,
+   "khung": "986a7b5a761591e2",
+   "short": true
+  },
+  {
+   "id": "jS-yP2bwYRc",
+   "t": "Tại Sao Mình Giao Giống Tre Tứ Quý Ban Đêm?",
+   "d": "2026-10-25T10:30:24Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 83,
+   "khung": "e6d497e83c18330f",
+   "short": true
+  },
+  {
+   "id": "9FrtYTePWcc",
+   "t": "Tre Tứ Quý Có Tốn Nhiều Công Chăm Không? Câu Trả Lời Thật Từ Vườn Tre",
+   "d": "2026-09-25T12:00:18Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 93,
+   "khung": "1b1e933334351b37",
+   "short": true
+  },
+  {
+   "id": "kIQTkQeHFS0",
+   "t": "Tại Sao Vườn Tre Nhanh Cỗi Gốc? Nên Trồng Tre Sâu Hay Cạn",
+   "d": "2026-09-06T10:30:21Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 42,
+   "khung": "8bcbce8f1f8c1c86",
+   "short": true
+  },
+  {
+   "id": "AYcDNcj9VFQ",
+   "t": "Sai Lầm Này Khiến Măng Mọc Ra Nhỏ Xíu",
+   "d": "2026-09-04T10:45:12Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 78,
+   "khung": "9cbc370f67679ecc",
+   "short": true
+  },
+  {
+   "id": "KOPlFH1UQ68",
+   "t": "Trồng Tre Tứ Quý Cách Ranh Đất Bao Nhiêu Mét Là Chuẩn?",
+   "d": "2026-08-19T11:30:38Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 90,
+   "khung": "8380839cac2e1b34",
+   "short": true
+  },
+  {
+   "id": "BOV62efw228",
+   "t": "Tại Sao Măng Lên Quá Nhỏ? – Lỗi Do Đất Hay Do Người Trồng?",
+   "d": "2026-08-15T10:30:14Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 85,
+   "khung": "b8f8fcdb9d2bc363",
+   "short": true
+  },
+  {
+   "id": "GjjOXGdB6qA",
+   "t": "Bí Quyết Vàng: Trồng Măng Tre Tứ Quý Trên Đất Đỏ Bazan – Đất Tốt Có Đủ Là Thắng?",
+   "d": "2026-07-15T11:30:38Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 100,
+   "khung": "b0e1e1031119382c",
+   "short": true
+  },
+  {
+   "id": "kramrk7TblM",
+   "t": "Trồng tre tứ quý tháng mấy? Câu trả lời ở đây!",
+   "d": "2026-06-06T10:45:28Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 92,
+   "khung": "9a3873e0f0f84092",
+   "short": true
+  },
+  {
+   "id": "UgEEo6FxIpI",
+   "t": "Chọn Nhầm Cây Giống Làm Bà Con Uổng Công Trồng và Chăm Sóc?",
+   "d": "2026-04-29T11:15:06Z",
+   "nhom": [
+    "chon-giong"
+   ],
+   "giay": 119,
+   "khung": "864487a6e6c66979",
+   "short": true
+  },
+  {
+   "id": "gC72dt9PgVc",
+   "t": "Đâu là điều kiện thuận lợi nhất để trồng Măng Tre Tứ Quý?",
+   "d": "2026-04-25T11:30:37Z",
+   "nhom": [
+    "ky-thuat-trong"
+   ],
+   "giay": 70,
+   "khung": "22382636cdad8999",
+   "short": true
+  },
+  {
+   "id": "DhyRmMXBhAY",
+   "t": "Tại Sao Tre Bị Chậm Lớn? Không Phát Triển, Lâu Có Măng Tre Tứ Quý",
+   "d": "2026-04-17T11:15:01Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 76,
+   "khung": "1b1b7bb111034196",
+   "short": true
+  },
+  {
+   "id": "hTQs2RVGcSQ",
+   "t": "Tại Sao Chọn Cây Giống Chuẩn Rất Quan Trọng? Giống Măng Tre Tứ Quý",
+   "d": "2026-04-15T11:01:10Z",
+   "nhom": [
+    "chon-giong"
+   ],
+   "giay": 61,
+   "khung": "b4f08646de9d9c73",
+   "short": true
+  },
+  {
+   "id": "m0LrxUlEfYU",
+   "t": "Tại sao cắt tỉa tre quá sớm là sai lầm lớn nhất? Cách trồng Măng Tre Tứ Quý",
+   "d": "2026-04-07T10:30:29Z",
+   "nhom": [
+    "cham-soc"
+   ],
+   "giay": 109,
+   "khung": "66079736f0576dd9",
+   "short": true
+  },
+  {
+   "id": "pRoYiLP0bNw",
+   "t": "Tại sao Cây Giống và Kỹ Thuật đều rất quan trọng khi trồng măng Tre Tứ Quý?",
+   "d": "2026-02-16T10:15:04Z",
+   "nhom": [
+    "chon-giong",
+    "ky-thuat-trong"
+   ],
+   "giay": 90,
+   "khung": "8498d2f0f0604796",
+   "short": true
+  },
+  {
+   "id": "iBaM07TSx5o",
+   "t": "12.000 cây giống Tre Tứ Quý được làm như thế nào?",
+   "d": "2026-01-06T10:30:36Z",
+   "nhom": [
+    "dat-giong"
+   ],
+   "giay": 103,
+   "khung": "a193c60531f0737f",
+   "short": true
+  },
+  {
+   "id": "6TfEndAQDGI",
+   "t": "Trồng Măng Tre Tứ Quý thì khi nào lên măng?",
+   "d": "2025-11-21T11:15:00Z",
+   "nhom": [
+    "thu-hoach"
+   ],
+   "giay": 80,
+   "khung": "2023331058581db5",
+   "short": true
+  },
+  {
+   "id": "0zIQz6EjP3Y",
+   "t": "Vừa Giao 200 Cây Tre Tứ Quý – Bí Quyết Thu Măng Quanh Năm",
+   "d": "2025-09-21T00:00:02Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 52,
+   "khung": "8f0e0bca48725231",
+   "short": true
+  },
+  {
+   "id": "ELMW9SUydy0",
+   "t": "Tại Sao Mới Trồng 6-8 Tháng Đã Có Măng Để Thu Hoạch? Tre Tứ Quý",
+   "d": "2025-02-20T11:30:08Z",
+   "nhom": [
+    "thu-hoach"
+   ],
+   "giay": 74,
+   "khung": "80626e3323802013",
+   "short": true
+  },
+  {
+   "id": "7Ltmxqpqx-g",
+   "t": "Mình làm gì với Măng Tre Tứ Quý sau khi thu hoạch?",
+   "d": "2024-12-28T11:30:04Z",
+   "nhom": [
+    "thu-hoach"
+   ],
+   "giay": 22,
+   "khung": "5793151511735111",
+   "short": true
+  },
+  {
+   "id": "B-xcwWrdqHE",
+   "t": "Giao 3000 cây Tre Tứ Quý gặp anh chủ vườn đã mua nhầm cây giống",
+   "d": "2024-12-22T10:00:16Z",
+   "nhom": [
+    "delivery"
+   ],
+   "giay": 66,
+   "khung": "f1f47cbcccc1c18e",
+   "short": true
+  },
+  {
+   "id": "qq-abaOiG7U",
+   "t": "Cho người đến trồng Tre Tứ Quý tận vườn có được không?",
+   "d": "2024-08-14T11:15:03Z",
+   "nhom": [
+    "dat-giong"
+   ],
+   "giay": 60,
+   "khung": "1e1eac2428dc9d3b",
+   "short": true
+  }
+ ]
+}

@@ -148,6 +148,14 @@ em{font-style:normal}
 .badge{display:block;font-size:.8rem;font-weight:600;margin-bottom:.15rem;color:var(--lime)}
 .g-item .play{left:auto;right:10px;top:10px;transform:none;width:40px;height:40px;font-size:.85rem}
 .g-item.hide{display:none}
+/* video mới: xếp theo ngày từ trái qua phải, video ngang chiếm hai ô, tên dài thì gọn trong 3 dòng */
+.gmoi{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:var(--gap)}
+.gmoi .g-item{margin:0;grid-column:span 2}
+.gmoi .g-item.tall{grid-column:auto}
+.gmoi .g-item img{aspect-ratio:1.645;height:100%}
+.gmoi .g-item.tall img{aspect-ratio:4/5;object-position:50% 15%}
+.gmoi+.gallery,.gmoi+.center+.gallery{margin-top:var(--gap)}
+.gmoi .g-ten{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 
 /* cảnh báo, các bước, kêu gọi */
 .warn{background:#fdf3d7;padding:1.1rem 1.3rem;border-radius:16px;margin:1.4rem 0}
@@ -326,6 +334,8 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
  .gallery{columns:2 140px}
  .g-item{border-radius:16px}
  .g-item img{aspect-ratio:1}
+ .gmoi{grid-template-columns:1fr 1fr;gap:12px}
+ .gmoi .play{width:34px;height:34px;right:8px;top:8px}
  .g-item figcaption{font-size:.84rem;padding:2.4rem .7rem .7rem}
  .play.big{width:64px;height:64px}
  .sec.dark{margin:0 8px;border-radius:26px}.sec.dark .wrap{width:calc(100% - 24px)}

@@ -96,7 +96,7 @@ def dung():
         if len(bo) > max(5, trang_cu // 2): raise RuntimeError(f"mất quá nửa số trang một lúc: {bo}")
         la = [f for f in git("-c", "core.quotepath=off", "diff", "--cached", "--name-only").splitlines() if not DUOC_DOI.fullmatch(f)]
         if la: raise RuntimeError(f"đụng tới tệp máy không được sửa: {la[:10]}")
-        for lenh in ([sys.executable, "_src/thu/so-seo.py"], ["node", "_src/thu/thu-giao-dien.js", "trang", "chu"]):
+        for lenh in ([sys.executable, "_src/thu/so-seo.py"], ["node", "_src/thu/thu-giao-dien.js", "trang", "chu"], ["node", "_src/thu/thu-video.js", "web"]):
             ma, chu = chay(*lenh)
             if ma: raise RuntimeError(f"{lenh[1]} không đạt:\n{chu.strip()[-1500:]}")
         if git("diff", "--name-only"): raise RuntimeError("bài kiểm tra làm đổi tệp")

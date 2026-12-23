@@ -23,7 +23,8 @@
     var v=el.dataset.vid, s=el.dataset.short==='1';
     lbf.className='lb-frame'+(s?' v':'');
     lbf.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Video"></iframe>';
-    lbt.innerHTML=el.dataset.title+' · <a style="color:#9be15d" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v+'">Mở trên YouTube</a>';
+    lbt.textContent=el.dataset.title+' · ';
+    lbt.insertAdjacentHTML('beforeend','<a style="color:#9be15d" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v+'">Mở trên YouTube</a>');
     lb.classList.add('on'); document.body.style.overflow='hidden';
   }
   window.closeLb=function(e,force){ if(force || e.target===lb){ lb.classList.remove('on'); lbf.innerHTML=''; document.body.style.overflow=''; } };
@@ -37,13 +38,30 @@
   function pick(){ var h=location.hash.slice(1), b=h&&document.querySelector('.filters [data-slug="'+(window.CSS?CSS.escape(h):h)+'"]'); if(b){ b.click(); scrollTo(0,0); } }
   window.addEventListener('hashchange',pick); setTimeout(pick,0);
 
+  // lọc ô video theo nhóm. Lưới video mới (.gmoi) mỗi lần hiện 12 ô lưới (video ngang chiếm hai ô), bấm "Xem thêm video" thì hiện tiếp
+  function locVideo(khung,v,them){
+    khung.querySelectorAll('.gmoi,.gallery').forEach(function(o){
+      var con=o.con=o.classList.contains('gmoi')?(them?o.con||12:0)+12:1e9, thieu=false, nut=o.nextElementSibling&&o.nextElementSibling.querySelector('[data-them]');
+      o.querySelectorAll('.g-item').forEach(function(g){
+        var dung=v==='all'||g.dataset.type.split(' ').indexOf(v)>-1, r=g.dataset.short==='1'?1:2, hien=dung&&r<=con;
+        if(hien) con-=r; else if(dung) thieu=true;
+        g.classList.toggle('hide',!hien);
+      });
+      if(nut) nut.hidden=!thieu;
+    });
+  }
+  document.querySelectorAll('[data-them]').forEach(function(b){ b.addEventListener('click',function(){
+    var k=b.closest('.wrap'), on=k.querySelector('.filters .on'); locVideo(k,on?on.dataset.f:'all',1); }); });
+
   // filters (gallery)
   document.querySelectorAll('.filters').forEach(function(f){
     f.addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b) return;
       f.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
-      if(b.dataset.f){ var v=b.dataset.f; f.parentNode.querySelectorAll('.g-item').forEach(function(g){ g.classList.toggle('hide', v!=='all' && g.dataset.type!==v); }); }
-      if(b.dataset.c){ var c=b.dataset.c; document.querySelectorAll('#alist .acard').forEach(function(a){ a.style.display=(c==='all'||a.dataset.c===c)?'':'none'; }); }
+      if(b.dataset.f) locVideo(f.parentNode,b.dataset.f);
+      if(b.dataset.c){ var c=b.dataset.c; document.querySelectorAll('#alist .acard').forEach(function(a){ a.style.display=(c==='all'||a.dataset.c===c)?'':'none'; });
+        // trang Kỹ thuật: phần video bên dưới theo cùng nhóm, nhóm chưa có video thì ẩn
+        var vd=document.getElementById('video'), nv=vd&&vd.querySelector('[data-f="'+(b.dataset.slug||'all')+'"]'); if(vd){ vd.hidden=!nv; if(nv) nv.click(); } }
     });
   });
 })();
