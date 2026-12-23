@@ -33,13 +33,13 @@ Bước 1 và 2 đã làm xong ngày 23/12/2026. Bước 3 đang chờ Ngài b�
 1. Trên kênh, tạo 8 danh sách phát **công khai** đúng tên trong `_src/nhom_video.py`, xếp các video đang có trên web vào. Tạo thêm danh sách "Tre Tứ Quý: Không lên web", để **không công khai**, để trống. Chép mã từng danh sách (`PL...`, ngắn hay dài đều được) vào `_src/nhom_video.py`.
 2. Vào script.google.com, tạo **Dự án mới**, đặt tên "Đọc kênh YouTube". Trong **Cài đặt dự án**, tích "Hiển thị tệp kê khai appsscript.json", rồi thêm **Thuộc tính của tập lệnh** tên `DANH_SACH`, giá trị là mã của cả 9 danh sách phát, cách nhau một dấu cách (YouTube chỉ kể danh sách không công khai cho đúng chủ kênh, có mã thì luôn hỏi được). Dán `DocKenh.gs` và `appsscript.json`.
 3. Chọn hàm `thu`, bấm **Chạy**, rồi **Xem lại quyền**, chọn tài khoản, qua trang "chưa xác minh" (**Nâng cao**, đi tới Đọc kênh YouTube), bấm cho phép xem YouTube. Người phải tự bấm: trình duyệt trong app Claude chặn cửa sổ cấp quyền do Claude mở. Nhật ký phải kể đủ 9 danh sách phát và số video dành cho hội viên đúng như trên kênh.
-4. **Triển khai > Ứng dụng web**: thực thi dưới danh nghĩa **Tôi**, quyền truy cập **Bất kỳ ai**. Chép link `/exec` vào `LINK` trong `video.py`.
-5. Chạy `python3 _src/nguon/video.py`, rồi so với kênh: video hội viên và video riêng tư không được có trong `_src/video.json`, 32 video của thư viện soạn tay (`GALLERY` trong `_src/content.py`) phải có đủ.
+4. **Triển khai > Tùy chọn triển khai mới > Ứng dụng web**: thực thi dưới danh nghĩa **Tôi**, quyền truy cập **Bất kỳ ai**. Chép link `/exec`. Thử link trước khi nối: `python3 _src/nguon/youtube/thu-link.py <link> <mã các video đang dành cho hội viên>` phải in `LINK OK`. Có dòng `SAI` thì dừng, chưa điền `LINK`.
+5. Điền link vào `LINK` trong `video.py`, chạy `python3 _src/nguon/video.py`. Lượt đầu in thêm 32 dòng "* Thêm video" của thư viện soạn tay (`GALLERY` trong `_src/content.py`), khách không thấy gì khác vì các video đó đã có trên web. Video hội viên và video riêng tư không được có trong `_src/video.json`.
 6. Dựng lại web, chạy các bài kiểm tra. `LINK` vào `main` là từ lúc đó video tự lên web theo lịch, nên hỏi Ngài trước khi gộp.
 
 ## Hay gặp
 
-- **Đăng rồi mà web chưa có:** tên không đủ rõ để máy chắc, video đang dành cho hội viên, hoặc YouTube chưa xử lý xong. `video.py` in rõ lý do từng video. Cho video vào danh sách phát của nhóm là lên.
+- **Đăng rồi mà web chưa có:** tên không đủ rõ để máy chắc, video đang dành cho hội viên, hoặc YouTube chưa xử lý xong. `thu-link.py <link>` in rõ lý do từng video mà không ghi gì. Cho video vào danh sách phát của nhóm là lên.
 - **Video lên nhầm nhóm:** cho vào danh sách phát đúng. **Không muốn hiện:** cho vào "Tre Tứ Quý: Không lên web". Chỉ bỏ ra khỏi danh sách phát của nhóm thì máy lại tự xếp theo tên.
 - **Đổi tên danh sách phát:** được, web nhận theo mã. **Xóa** một danh sách phát thì `video.py` báo lỗi và web giữ nguyên, tới khi bỏ dòng đó trong `_src/nhom_video.py`.
 - **Mở công khai video hội viên cuối cùng:** video đó lên web chậm một ngày. Danh sách hội viên bỗng trống thì `DocKenh.gs` chờ một ngày cho chắc, để video hội viên không lọt lên web khi YouTube trục trặc.
