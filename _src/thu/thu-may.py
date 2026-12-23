@@ -142,15 +142,19 @@ def ten_la():
     c = CuaHang(); goc = list(c.sp.values()); c.anh("nho", 800, 600)
     m = "<!--<script>x</script> \"nháy\" & 'đơn' </script><img src=x onerror=alert(1)>"
     ds = [sp("SP01", "Phân <b>tre</b> & </script><!--<script>", 0, desc=m + "\n\n- " + m, image="https://anh.test/khongco.jpg"),
-          sp("SP02", "Rượu măng " + "rất dài " * 17, image="https://anh.test/nho.jpg, spare_n6_cooked"), sp("SP03", "🎋"), sp("SP04", "Đất trộn"), sp("SP05", "Đất trộn", cat="Đất & phân"),
-          sp('SP "6"', "Google", desc="", unit=""), sp("DONG9", "Xơ dừa", image="https://youtu.be/BBBBBBBBBBB"), sp("SP08", "Hai loại trùng tên", variants=[{"name": "Loại 1", "tiers": [{"min": 1, "price": 5000}]}, {"name": "loại-1", "tiers": [{"min": 2, "price": 7000}]}])]
+          sp("SP02", "Rượu măng " + "rất dài " * 17, image="https://anh.test/nho.jpg, spare_n6_cooked"), sp("SP03", "🎋"), sp("SP04", "Đất trộn", unit="bao" * 15, desc="Xem https://www.facebook.com/nongtraihanhphuc/posts/pfbid0abcdefghijklmnopqrstuvwxyz1234567890"), sp("SP05", "Đất trộn", cat="Đất & phân"),
+          sp('SP "6"', "Google", desc="", unit=""), sp("DONG9", "Xơ dừa", image="https://youtu.be/BBBBBBBBBBB"), sp("SP08", "Hai loại trùng tên", variants=[{"name": "Loại 1", "tiers": [{"min": 1, "price": 5000}]}, {"name": "loại-1", "tiers": [{"min": 2, "price": 7000}]}]),
+          sp("SP10", "Phân bón NaNo", image="khong-co-anh-nay", variants=[{"name": "Chai", "tiers": [{"min": 1, "price": 90000}, {"min": 10, "price": 80000}, {"min": 50, "price": 70000}]}, {"name": "Can 5 lít", "tiers": [{"min": 1, "price": 400000}]}])]
     c.luot(goc + ds); assert c.moi, c.ra
     tr = json.loads(c.doc("assets/sp-trang.json")); tu = json.loads(c.doc("_src/sp_tu_dong.json"))
-    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html"], tr
+    assert [tr[p["id"]] for p in ds] == ["phan-b-tre-b-script-script.html", "ruou-mang-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai-rat-dai.html", "san-pham-sp03.html", "dat-tron.html", "dat-tron-sp05.html", "san-pham-google.html", "xo-dua.html", "hai-loai-trung-ten.html", "phan-bon-nano.html"], tr
     assert list(tu["anh"]) == ["https://anh.test/nho.jpg"] and "Chưa chép được ảnh https://anh.test/khongco.jpg" in c.ra and "Chưa chép được ảnh https://youtu.be/BBBBBBBBBBB" in c.ra, tu
     assert c.ld(tr["SP01"]) is None and "image" not in c.ld(tr["SP03"]) and c.ld(tr["SP08"])["offers"] == {**c.ld(tr["SP08"])["offers"], "@type": "AggregateOffer", "lowPrice": 5000, "highPrice": 7000, "offerCount": 2}
     assert len({re.search("<title>(.*?)</title>", c.doc(t))[1] for t in tr.values()}) == len(tr)
     c.luot(goc + ds); assert not c.moi, c.ra
+    c.anh("be", 320, 240); c.anh("dai", 2400, 200); c.anh("cao", 200, 2400); c.anh("vuong", 900, 900); Image.new("CMYK", (700, 700)).save(c.g + "/anh/muc", "JPEG"); Image.new("P", (700, 700)).save(c.g + "/anh/trong", "GIF", transparency=0)
+    c.luot(goc + [sp("A" + x, "Ảnh " + x, image=f"https://anh.test/{x}.jpg") for x in ("be", "dai", "cao", "vuong", "muc", "trong")]); assert c.moi, c.ra  # ảnh cỡ nào cũng ra ảnh chia sẻ đúng khung
+    for x in ("be", "dai", "cao", "vuong", "muc", "trong"): assert 'og:image:width" content="1200"' in c.doc(f"anh-{x}.html") and 'og:image:height" content="630"' in c.doc(f"anh-{x}.html"), x
     dong = [{**p, "id": "DONG10"} if p["id"] == "DONG9" else p for p in ds] + [sp("DONG9", "Vỏ trấu")]  # chèn một dòng trong Sheet, mã theo số dòng bị dời
     c.luot(goc + dong); tr = json.loads(c.doc("assets/sp-trang.json")); assert tr["DONG10"].startswith("xo-dua") and tr["DONG9"] == "vo-trau.html", tr
     c.dep()

@@ -201,7 +201,7 @@
     var slides = track.children, n = slides.length, cur = 0, raf = 0, hovering = false, mx = -1, my = -1;
     var count = stage.querySelector('.pg-count b'), dots = root.querySelectorAll('.pg-dots i'), thumbs = root.querySelectorAll('.pd-thumbs button');
     var thumbBox = root.querySelector('.pd-thumbs');
-    ytFallback(root);
+    fallbackImgs(root); // thư viện vẽ sẵn trong HTML chưa có phần này
 
     function stopVideo(sl) {
       var f = sl && sl.querySelector('iframe');
@@ -339,6 +339,7 @@
   function fallbackImgs(root) {
     ytFallback(root);
     root.querySelectorAll('img[data-fb]').forEach(function (im) {
+      if (im.gan) return; im.gan = true;
       function thay() { if (thuBanLon(im)) return; if (!im.dataset.f) { im.dataset.f = 1; im.src = IMG_BASE + DEFAULT_IMG + '.webp'; } }
       im.addEventListener('error', thay);
       if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) thay(); // đã lỗi trước khi gắn sự kiện (ảnh vẽ sẵn trong HTML)
