@@ -60,12 +60,12 @@
   "ngay": "2026-12-10T22:56:48+07:00"
  },
  "trang /": {
-  "ma": "320627f45618",
-  "ngay": "2026-12-23T14:10:55+07:00"
+  "ma": "2f62b764c21a",
+  "ngay": "2026-12-24T02:11:25+07:00"
  },
  "trang /dat-hang.html": {
-  "ma": "deabed8e42a4",
-  "ngay": "2026-12-22T22:57:48+07:00"
+  "ma": "5e7398a00f34",
+  "ngay": "2026-12-24T02:11:25+07:00"
  },
  "trang /kien-thuc/": {
   "ma": "2be3ef6f8348",
@@ -100,8 +100,8 @@
   "ngay": "2026-12-23T02:13:16+07:00"
  },
  "trang /kien-thuc/cat-mang-dung-cach-mang-to.html": {
-  "ma": "4bf1199f8b62",
-  "ngay": "2026-12-23T13:53:48+07:00"
+  "ma": "d70eb6a4881e",
+  "ngay": "2026-12-24T02:11:25+07:00"
  },
  "trang /kien-thuc/cat-tia-tre-1-lan-trong-nam.html": {
   "ma": "a7d775809d0a",
@@ -120,8 +120,8 @@
   "ngay": "2026-12-23T02:13:16+07:00"
  },
  "trang /kien-thuc/sai-lam-khi-chon-mua-giong-tre.html": {
-  "ma": "f773e664a152",
-  "ngay": "2026-12-23T13:53:48+07:00"
+  "ma": "33e847d6766d",
+  "ngay": "2026-12-24T02:11:25+07:00"
  },
  "trang /kien-thuc/thoi-diem-trong-va-loai-dat.html": {
   "ma": "612fd744a7ff",
@@ -131,9 +131,13 @@
   "ma": "af96df3aa575",
   "ngay": "2026-12-22T22:57:48+07:00"
  },
+ "trang /mang-kho-tu-quy.html": {
+  "ma": "8a4496519510",
+  "ngay": "2026-12-24T02:11:25+07:00"
+ },
  "trang /san-pham.html": {
-  "ma": "91e03279c333",
-  "ngay": "2026-12-23T13:53:48+07:00"
+  "ma": "7b8de7ff3891",
+  "ngay": "2026-12-24T02:11:25+07:00"
  },
  "trang /thu-vien.html": {
   "ma": "b379c04a8b01",
