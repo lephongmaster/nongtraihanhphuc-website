@@ -1,0 +1,90 @@
+# Máy tự cập nhật web: đọc sản phẩm, bài viết, video mới rồi dựng trang và đưa lên web thật. Mã và quy tắc ở _src/nguon.
+# Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow.
+# Đây là lịch duy nhất được ghi vào main. Nguồn mới thì thêm vào NGUON trong _src/nguon/tu_dong.py, đừng thêm lịch thứ hai.
+name: Tự cập nhật web
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *" # GitHub đông việc thì chạy trễ hoặc bỏ lượt, hay gặp nhất ở đầu giờ
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-8qwxu0]
+permissions:
+  contents: write # ghi vào main
+  pages: write # gọi GitHub Pages dựng lại
+  issues: write # báo chủ web khi có trục trặc
+concurrency:
+  group: tu-dong
+  cancel-in-progress: false
+jobs:
+  cap-nhat:
+    if: github.repository == 'lephongmaster/nongtraihanhphuc-website'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      max-parallel: 1
+      matrix:
+        luot: [them, giu, hong, bo]
+    env:
+      NHANH: claude/project-thread-8qwxu0
+      SP_LINK: http://127.0.0.1:8123/ds.json
+      LUOT: ${{ matrix.luot }}
+    # Không dùng action của bên thứ ba. Bước nào hỏng thì bước cuối vẫn chạy để báo bằng tiếng Việt, thay cho email lỗi của GitHub ở mỗi lượt
+    steps:
+      - name: Lấy mã nguồn mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo clone "$GITHUB_REPOSITORY" . -- -q --depth 1 --branch "$NHANH"
+      - name: Cửa hàng giả
+        run: |
+          mkdir "$RUNNER_TEMP/gia"
+          python3 - <<'PY'
+          import json, os
+          ds = [p for p in json.load(open("_src/sp_snapshot.json", encoding="utf-8"))["products"] if not p["id"].startswith("THU")]
+          co = {"unit": "túi", "cat": "Măng", "old": 0, "soldOut": False, "badge": ""}
+          if os.environ["LUOT"] != "bo":
+              ds.append({"id": "THU1", "name": "Măng thử máy (hút chân không)", "price": 45000, "priceMax": 85000, "desc": "Sản phẩm giả để thử máy.\n- Dòng hai", "image": "https://nongtraihanhphuc.com/assets/img/mang-tre-tu-quy-moc-quanh-goc.webp https://youtube.com/shorts/1dD3hlxdw8s",
+                         "variants": [{"name": "Túi 500g", "tiers": [{"min": 1, "price": 45000}]}, {"name": "Túi 1kg", "tiers": [{"min": 1, "price": 85000}]}], **co})
+              ds.append({"id": "THU2", "name": "Phân thử máy", "price": 60000, "priceMax": 60000, "desc": "", "image": "", "variants": [], **co})
+          open(os.environ["RUNNER_TEMP"] + "/gia/ds.json", "w", encoding="utf-8").write("{hong" if os.environ["LUOT"] == "hong" else json.dumps({"ok": True, "products": ds}, ensure_ascii=False))
+          PY
+          nohup python3 -m http.server 8123 --bind 127.0.0.1 --directory "$RUNNER_TEMP/gia" > /dev/null 2>&1 &
+      - name: Đọc sản phẩm, bài viết, video
+        id: doc
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q --only-binary :all: -r _src/nguon/requirements.txt
+          "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py doc
+      - name: Có gì mới thì dựng web và kiểm tra
+        if: steps.doc.outputs.doi == 'true'
+        continue-on-error: true
+        run: |
+          mkdir "$RUNNER_TEMP/nut" && cd "$RUNNER_TEMP/nut"
+          npm install --no-audit --no-fund --ignore-scripts --silent playwright@1.63.0
+          npx playwright install --only-shell chromium
+          cd "$GITHUB_WORKSPACE"
+          NODE_PATH="$RUNNER_TEMP/nut/node_modules" "$RUNNER_TEMP/py/bin/python" _src/nguon/tu_dong.py dung
+      - name: Đưa lên web thật
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 _src/nguon/tu_dong.py dua-len
+      - name: Thử riêng phần chép ảnh từ Google Drive và quyền đọc Pages
+        if: matrix.luot == 'them'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '{status, commit}'
+          mkdir -p "$RUNNER_TEMP/anh" && cd _src/nguon && "$RUNNER_TEMP/py/bin/python" - <<'PY'
+          import os, sys
+          sys.path.insert(0, ".")
+          import anh, chung
+          anh.IMG = anh.anh_nho.IMG = os.environ["RUNNER_TEMP"] + "/anh"
+          for k in ("18onwpszLRsc62P92f7biat6ORbXtL7u4",):
+              for u in (f"https://drive.google.com/thumbnail?id={k}&sz=w1600", f"https://lh3.googleusercontent.com/d/{k}=w1600"):
+                  try:
+                      b, kieu = chung.tai(u, 25_000_000, 1); print(u, kieu, len(b), anh.mo(b).size)
+                  except Exception as e: print(u, "LỖI", type(e).__name__, e)
+              anh.chep(k, "thu"); print(sorted(os.listdir(anh.IMG)))
+          for v in ("1dD3hlxdw8s", "9BzUwSjvBLA"):
+              anh.bia_video(v); print(v, anh.Image.open(anh.IMG + f"/{v}.webp").size)
+          PY

@@ -68,4 +68,7 @@ em.resize((96, 96), Image.LANCZOS).save(os.path.join(OUT, "logo-mark.png"), opti
 em.resize((48, 48), Image.LANCZOS).save(os.path.join(OUT, "favicon-48.png"), optimize=True)
 em.resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "favicon-192.png"), optimize=True)
 on_bg(em, 180, 0.06).save(os.path.join(OUT, "apple-touch-icon.png"), optimize=True)
+# Ảnh thay thế khi sản phẩm chưa có ảnh (ANH_THIEU trong build.py): logo trên nền xanh nhạt của web. Chạy xong thì chạy tiếp anh_nho.py
+nen = Image.new("RGBA", (1200, 1200), (233, 238, 226, 255)); nen.alpha_composite(logo.resize((620, 620), Image.LANCZOS), (290, 290))
+nen.convert("RGB").save(os.path.join(HERE, "..", "..", "assets", "img", "chua-co-anh.webp"), quality=88, method=6)
 print("ok", sorted(os.listdir(OUT)))

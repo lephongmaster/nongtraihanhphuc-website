@@ -24,6 +24,7 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 ## SEO
 
 - Ngày cập nhật (sitemap `lastmod`, "Cập nhật" trong bài viết) **tự động theo từng trang**: `_src/ngay.py` so nội dung với `_src/ngay-cap-nhat.json`, chỉ trang có chữ, link hay dữ liệu đổi mới có ngày mới. Dựng thử nhiều lần thì trả lại tệp này (`git checkout _src/ngay-cap-nhat.json`) rồi dựng lần cuối.
-- `san-pham.html` là trang riêng của sản phẩm chính (`SP_TRANG`, `SP_SEO` trong `content.py`). Sản phẩm khác mở ở `sp.html?id=<mã>`, tiêu đề và dữ liệu cho Google do `shop.js` ghi.
+- Sản phẩm có mục trong `SP_SEO` (`content.py`) và đang có trong `sp_snapshot.json` thì có trang tĩnh riêng: `san-pham.html`, `mang-kho-tu-quy.html`… Chữ quanh bài mô tả nằm ở `SP_KHUNG`, bài mô tả soạn sẵn ở `SP_CHI_TIET`, đều khóa theo mã sản phẩm. Trong đó `{gia}`, `{gia:<phân loại>}`, `{toi_thieu}` do máy điền theo bảng giá, đừng viết số. `?loai=<tên phân loại bỏ dấu>` mở thẳng một phân loại. Sản phẩm chưa có trang mở ở `sp.html?id=<mã>`, tiêu đề và dữ liệu cho Google do `shop.js` ghi.
+- Ảnh hiện khi gửi link qua Zalo, Facebook là bản JPG trong `assets/img/chia-se`, lúc dựng web tự tạo từ ảnh `.webp` cùng tên (sản phẩm: ảnh đại diện ở giữa, hai ảnh phụ hai bên) và tự bỏ bản không còn dùng.
 - Bảng "Chuẩn SEO" trong khung đăng sản phẩm: luật chấm ở `_src/quan-ly/seo.js`, phần vẽ ở `seo-bang.js`, chạy ngay trong trình duyệt, không gửi gì ra ngoài. Mỗi mục phải có căn cứ (link tới tài liệu Google hoặc Luật Quảng cáo), con số nào Google không công bố thì ghi là ước lượng. Thêm luật thì chạy `node _src/thu/thu-seo.js`: 15 bài đang có trên web không được bị báo nhầm chỗ nào.
 - Trước khi gộp: `python3 _src/thu/so-seo.py` phải in `SEO OK`. Các bài kiểm tra khác ở `_src/thu/README.md`.

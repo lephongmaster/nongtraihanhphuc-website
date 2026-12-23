@@ -5,7 +5,7 @@
   var KEY = 'nthp_demo_v1', IMG = 'nthp_demo_img_';
   function seed() {
     var list = (window.SP_SNAPSHOT || []).map(function (p) {
-      return Object.assign({ basePrice: 0, show: true, cat: 'Cây giống', old: 0, soldOut: false, badge: 'Bán chạy', deleted: false }, p);
+      return Object.assign({ basePrice: 0, show: true, old: 0, soldOut: false, deleted: false }, p.id === 'TQ01' ? { cat: 'Cây giống', badge: 'Bán chạy' } : { cat: '', badge: '' }, p);
     });
     function mau(id, name, cat, price, unit, image, desc, more) {
       return Object.assign({ id: id, name: name + ' (hàng mẫu)', basePrice: price, price: price, priceMax: price, variants: [], unit: unit, image: image,

@@ -49,7 +49,7 @@ dict(
 <h2>Sai lầm 1: Quên mục đích trồng tre</h2>
 <p>Trồng tre có nhiều mục đích: lấy măng, khai thác giống, khai thác cây, giữ đất, làm rừng phòng hộ. Nếu trồng để <strong>lấy măng</strong>, cần chọn giống đáp ứng 3 điều:</p>
 <ul>
-<li><strong>Măng phải ngon:</strong> măng Tứ Quý khi thu hoạch trắng tươi, giòn thơm, muối chua rất ngon; luộc lên có màu vàng óng; phơi khô có màu vàng tự nhiên rất đẹp.</li>
+<li><strong>Măng phải ngon:</strong> măng Tứ Quý khi thu hoạch trắng tươi, giòn thơm, muối chua rất ngon; luộc lên có màu vàng óng; <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý</a> phơi nắng có màu vàng tự nhiên rất đẹp.</li>
 <li><strong>Sản lượng cao:</strong> cho măng liên tục, không phân biệt mùa; cứ 2–3 ngày thu hoạch một lần nên dòng tiền đều đặn.</li>
 <li><strong>Dễ chăm sóc:</strong> sinh trưởng nhanh, ít tốn công, thích nghi khí hậu từ Bắc vào Nam.</li>
 </ul>
@@ -255,6 +255,8 @@ dict(
 <li>Măng cái mọc <strong>sát cây mẹ</strong>: cắt ngang sâu để lấy hết phần non nằm dưới đất.</li>
 </ul>
 <div class="note">Tre Tứ Quý trưởng thành cho măng trung bình <strong>2–3 kg/mụt</strong>, có lúc tới <strong>4–5 kg/mụt</strong>. Thu hoạch đều đặn khoảng <strong>2–3 ngày một lần</strong>.</div>
+<h2>Măng ăn không hết thì làm gì?</h2>
+<p>Măng cắt về ăn hoặc bán không hết thì luộc chín, cắt lát rồi phơi nắng cho khô hẳn, để nơi khô ráo ăn dần. Nông trại cũng làm <a href="../mang-kho-tu-quy.html">măng khô Tứ Quý phơi nắng</a> theo cách này.</p>
 """),
 dict(
  slug="vi-sao-tre-khong-ra-mang",
@@ -390,10 +392,14 @@ SP_VIDEO = {
 SP_ANH_CHINH = {
     "TQ01": ("mang-tre-tu-quy-giong-chuan-nong-trai-hanh-phuc",
              "Bụi tre Tứ Quý giống chuẩn ra nhiều măng quanh gốc tại vườn Nông Trại Hạnh Phúc"),
+    # Ảnh này không đóng thêm logo chìm: logo nông trại đã có trên nón, áo và nhãn túi, đóng thêm sẽ đè lên mặt người
+    "MK01": ("mang-kho-tu-quy-nong-trai-hanh-phuc",
+             "Nhà nông của Nông Trại Hạnh Phúc cầm túi măng khô Tứ Quý 500g giữa vườn tre"),
 }
 
 # Nội dung chi tiết thêm cho từng sản phẩm (theo Mã SP trong Google Sheet), hiện dưới phần "Mô tả" trên trang san-pham.html.
 # Mỗi dòng: ("h", tiêu đề) | ("li", gạch đầu dòng) | ("p", đoạn văn) | ("img", tên ảnh trong assets/img, chú thích ảnh) | ("tags", hashtag)
+# | ("bang", [(tên, giá trị)]) | ("ol", [các bước, viết bằng HTML]) | ("html", đoạn HTML in nguyên)
 SP_CHI_TIET = {
     "TQ01": [
         ("title", "GIỐNG TRE TỨ QUÝ LẤY MĂNG"),
@@ -402,7 +408,7 @@ SP_CHI_TIET = {
         ("li", "Số lượng: mua tối thiểu {toi_thieu} cây"),  # {toi_thieu}: build.py và shop.js điền mức "Mua từ" nhỏ nhất trong bảng giá
         ("li", "Kỹ thuật: Có hướng dẫn đầy đủ kỹ thuật cho bà con yên tâm trồng."),
         ("li", "Quy cách cây giống: Cây giống có bầu nhỏ, vận chuyển đi toàn quốc không bị động rễ, phát triển nhanh."),
-        ("li", "Xuất xứ: NÔNG TRẠI HẠNH PHÚC- Gần Bà Tô, Bà Rịa Vũng Tàu."),
+        ("li", f"Xuất xứ: NÔNG TRẠI HẠNH PHÚC, gần Bà Tô, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: Bà Rịa - Vũng Tàu)."),
         ("img", "giong-tre-tu-quy-cay-giong-co-bau", "Cây giống tre Tứ Quý lấy măng có bầu nhỏ, chuẩn bị giao cho bà con tại Nông Trại Hạnh Phúc"),
         ("h", "2. CHẤT LƯỢNG CÂY GIỐNG:"),
         ("li", "Cây giống tại Nông Trại Hạnh Phúc đã trải qua sàng lọc, loại bỏ cây giống lỗi khuyết và già yếu, chỉ chọn cây giống cái, sung sức do đó khi trồng mới có măng sớm và năng suất cao!"),
@@ -434,14 +440,170 @@ SP_CHI_TIET = {
         ("p", "Tre Tứ Quý Nông Trại Hạnh Phúc"),
         ("tags", "#tretuquy #TreTuQuy #trelaymang #tresieumang #Tre_Tứ_Quý #Giống_Tre #giongtre #giongtretuquy #caygiongtre #mang_tre_tu_quy"),
     ],
+    # Nguồn: bài và giá của chủ web (23/12/2026), chữ trên nhãn hộp 1kg. Không ghi "hữu cơ", giấy chứng nhận hay so sánh với hàng khác: chưa có giấy tờ chứng minh.
+    "MK01": [
+        ("title", "Măng Tứ Quý phơi khô tự nhiên"),
+        ("h", "1. Thông tin sản phẩm"),
+        ("bang", [
+            ("Tên sản phẩm", "Măng tre non khô Tứ Quý"),
+            ("Thành phần", "100% măng tre Tứ Quý non phơi khô, không chất bảo quản"),
+            ("Khối lượng", "Túi 500g hoặc hộp 1kg"),
+            ("Hạn sử dụng", "12 tháng kể từ ngày sản xuất"),
+            ("Bảo quản", "Để nơi khô ráo"),
+            ("Xuất xứ", f"Nông Trại Hạnh Phúc, {DIA_CHI[0].lower() + DIA_CHI[1:]}, {DIA_CHI_XA}, {DIA_CHI_TINH} (tên cũ: {DIA_CHI_CU})".replace("TP. ", "TP.\u00a0")),
+        ]),
+        ("img", "mang-kho-tu-quy-mau-vang-tu-nhien", "Măng khô Tứ Quý phơi nắng màu vàng nâu tự nhiên bày trên đĩa trắng"),
+        ("h", "2. Đặc điểm măng khô Tứ Quý"),
+        ("html", """<ul class="pd-bullets">
+<li><b>Giòn, ngọt, thơm mùi măng tre.</b> Tre Tứ Quý là giống tre đặc ruột, măng luộc chín có mùi thơm tự nhiên, ăn giòn và ngọt.</li>
+<li><b>Chỉ lấy phần măng non.</b> Nông trại chọn kỹ, chỉ giữ phần ngon của búp măng nên ngâm nở là dùng được hết.</li>
+<li><b>Luộc chín rồi mới phơi nắng.</b> Măng cắt về được làm ngay: luộc chín, cắt lát, phơi khô hoàn toàn dưới nắng nên giữ được mùi thơm dễ chịu của măng tre.</li>
+<li><b>Màu tự nhiên, không chất bảo quản.</b> Màu vàng nâu bắt mắt là màu của măng phơi nắng, giữ được nhờ bí quyết riêng của nông trại.</li>
+<li><b>Nhiều chất xơ.</b> 100g măng khô có khoảng 36g chất xơ và 13g đạm (theo <a href="https://nhandan.vn/lam-the-nao-de-loai-bo-doc-to-trong-mang-kho-post734621.html" target="_blank" rel="noopener">báo Nhân Dân</a>).</li>
+</ul>"""),
+        ("img", "mang-kho-tu-quy-cat-lat-phoi-nang", "Ba lát măng tre Tứ Quý non đã phơi khô, cầm trên tay thấy rõ từng đốt măng"),
+        ("h", "3. Cách ngâm và luộc măng khô"),
+        ("ol", [
+            "<b>Rửa sạch</b> măng cho hết bụi.",
+            "<b>Ngâm nước vo gạo 7–8 tiếng</b> hoặc qua đêm cho măng nở đều. Có thời gian thì ngâm tới một ngày, thay nước 2–3 lần, măng mềm và bớt đắng hơn.",
+            "<b>Luộc 15–20 phút, mở nắp nồi.</b> Đổ nước cao hơn măng khoảng 3 cm, nước sôi thì vặn nhỏ lửa. Luộc xong đổ nước đi.",
+            "<b>Luộc lại với nước mới</b> 1–2 lần nữa, tới khi măng mềm và nước trong.",
+            "<b>Vớt ra để ráo.</b> Măng nguội thì xé miếng vừa ăn rồi đem nấu.",
+        ]),
+        ("html", """<p>Loại măng khô nào cũng nên ngâm rồi luộc 2–3 nước như vậy để bớt đắng và sạch tạp chất. Đọc thêm: <a href="https://vnexpress.net/cach-giam-bot-doc-to-trong-mang-kho-4703936.html" target="_blank" rel="noopener">cách sơ chế măng khô trên VnExpress</a>.</p>"""),
+        ("h", "4. Món ngon từ măng khô Tứ Quý"),
+        ("html", """<p>Măng khô thấm nước dùng nên rất hợp với món hầm, món nước và món xào:</p>
+<ul class="pd-bullets">
+<li>Chân giò hầm măng khô</li>
+<li>Canh măng khô móng giò heo, món quen trên mâm cỗ Tết</li>
+<li>Bún măng giò heo</li>
+<li>Gà nấu măng khô</li>
+<li>Vịt nấu măng khô</li>
+<li>Thịt xào măng khô</li>
+</ul>"""),
+        ("h", "5. Cách bảo quản măng khô"),
+        ("html", """<ul class="pd-bullets">
+<li><b>Măng chưa ngâm:</b> để nơi khô ráo, mở túi rồi thì buộc kín miệng. Dùng trong hạn 12 tháng kể từ ngày sản xuất.</li>
+<li><b>Măng đã luộc:</b> cất ngăn mát, dùng trong 1 tuần. Muốn để lâu hơn thì chia từng phần, cất ngăn đá, dùng trong 1 tháng.</li>
+</ul>"""),
+        ("img", "mang-kho-tu-quy-hop-1kg", "Hộp măng khô Tứ Quý 1kg có nhãn Nông Trại Hạnh Phúc"),
+        ("html", """<p>Muốn có măng tươi ăn quanh năm, bà con có thể tự trồng: xem <a href="san-pham.html">cây giống tre Tứ Quý</a> và <a href="kien-thuc/cach-phan-biet-tre-tu-quy.html">cách phân biệt tre Tứ Quý chuẩn giống</a>.</p>"""),
+    ],
 }
 
-# SEO cho trang sản phẩm (san-pham.html). {gia} = khoảng giá, build.py lấy từ sp_snapshot.json.
+# Sản phẩm có trang riêng cho Google: địa chỉ trang, tên, tiêu đề, mô tả trên kết quả tìm kiếm và nhóm hàng. Sản phẩm khác mở ở sp.html?id=<mã>.
+# {gia} = khoảng giá, {gia:<phân loại>} = giá của một phân loại; build.py lấy từ sp_snapshot.json, đổi giá trong trang quản lý thì shop.js sửa theo.
+# Không bắt buộc: "anh_loai" là ảnh của từng phân loại, khách chọn loại nào thì thư viện ảnh chuyển tới ảnh đó;
+# "anh_ben" là hai ảnh đứng hai bên ảnh đại diện khi gửi link qua Zalo, Facebook, thiếu thì lấy hai ảnh đầu của bài mô tả.
 SP_SEO = {
-    "id": "TQ01",
-    "name": "Cây giống tre Tứ Quý lấy măng quanh năm",
-    "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
-    "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc, mua ít giao trong 3–7 ngày. Giá {gia}/cây, có hướng dẫn trồng. Gọi 0979.978.394.",
+    "TQ01": {
+        "trang": "san-pham.html",
+        "name": "Cây giống tre Tứ Quý lấy măng quanh năm",
+        "title": "Giống tre Tứ Quý lấy măng quanh năm – Nông Trại Hạnh Phúc",
+        "desc": "Cây giống tre Tứ Quý chuẩn giống cái, bầu nhỏ, giao toàn quốc, mua ít giao trong 3–7 ngày. Giá {gia}/cây, có hướng dẫn trồng. Gọi 0979.978.394.",
+        "nhom": "Cây giống",
+        "anh_ben": ("spare_dUtX", "thu-hoach-mang-tre-tu-quy"),
+    },
+    "MK01": {
+        "trang": "mang-kho-tu-quy.html",
+        "name": "Măng khô Tứ Quý phơi nắng tự nhiên",
+        "title": "Măng khô Tứ Quý phơi nắng tự nhiên – Nông Trại Hạnh Phúc",
+        "desc": "Măng khô Tứ Quý từ măng tre non, luộc chín rồi phơi nắng, không chất bảo quản. Túi 500g {gia:Túi 500g}, hộp 1kg {gia:Hộp 1kg}, giao toàn quốc. Gọi 0979.978.394.",
+        "nhom": "Măng khô",
+        "anh_loai": {"Túi 500g": "mang-kho-tu-quy-nong-trai-hanh-phuc", "Hộp 1kg": "mang-kho-tu-quy-hop-1kg"},
+    },
 }
-# Sản phẩm có trang riêng cho Google: mã sản phẩm -> địa chỉ trang. Sản phẩm khác mở ở sp.html?id=<mã>.
-SP_TRANG = {"TQ01": "san-pham.html"}
+SP_TRANG = {ma: x["trang"] for ma, x in SP_SEO.items()}
+
+# Các phần riêng quanh bài mô tả của từng trang sản phẩm: "cam_ket" (ba dòng dưới nút mua), "so" (dải con số), "vi_sao" (tiêu đề, [ý]), "luu_y" (khung nhắc),
+# "anh" (tiêu đề, câu dẫn, [mã video trong GALLERY], nút), "buoc" (bốn bước mua), "hoi" (tiêu đề, [(hỏi, đáp)], nút), "ghi_chu" (chữ mờ trong ô Ghi chú).
+# "cam_ket" và "buoc" phải có, thiếu phần khác thì trang không có phần đó.
+# Chữ viết bằng HTML. {gia} = khoảng giá, {gia:<phân loại>} = giá đang bán của phân loại đó, {toi_thieu} = số lượng mua ít nhất: máy điền theo bảng giá.
+# Mã "" dùng cho sản phẩm chưa có phần riêng ở đây.
+SP_KHUNG = {
+    "": {
+        "cam_ket": [
+            "<b>Đặt mua nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.",
+            "<b>Giao hàng khắp cả nước,</b> không cần thanh toán trước.",
+            "<b>Tư vấn miễn phí</b> qua điện thoại và Zalo.",
+        ],
+        "buoc": [
+            ("Chọn loại, số lượng", "Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang."),
+            ("Nông trại gọi lại", "Xác nhận đơn, báo giá và phí giao."),
+            ("Giao khắp cả nước", "Nông trại đóng gói và gửi tới địa chỉ bà con đã ghi."),
+            ("Hỗ trợ sau khi mua", "Cần hỏi thêm, bà con gọi hoặc nhắn Zalo cho nông trại."),
+        ],
+    },
+    "TQ01": {
+        "cam_ket": [
+            "<b>Đặt mua cây giống nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.",
+            "<b>Giao bằng xe khách, nhà xe</b> hoặc tận vườn với đơn lớn.",
+            "<b>Hướng dẫn kỹ thuật</b> từ lúc trồng đến khi thu hoạch.",
+        ],
+        "so": [
+            ("6–8", "tháng là có măng (đúng giống, đúng kỹ thuật)"),
+            ("2–3", "ngày thu hoạch một lần"),
+            ("10–15", "năm khai thác từ một lần trồng"),
+            ("2–3 kg", "mỗi mụt măng trung bình, có lúc 4–5 kg"),
+        ],
+        "vi_sao": ("Vì sao bà con chọn giống của nông trại?", [
+            "<b>Giống cái đúng tuổi,</b> tuyển chọn tại vườn, ươm khoảng 45 ngày trước khi giao.",
+            "<b>Cho măng quanh năm:</b> măng trắng, giòn, ngọt; luộc lên vàng óng.",
+            "<b>Dễ trồng:</b> chịu được đất bạc màu, cát, sỏi đá; đất đỏ bazan càng tốt.",
+            "<b>Hỗ trợ kỹ thuật</b> từ lúc trồng, chăm sóc đến thu hoạch.",
+        ]),
+        "luu_y": f'<b>⚠ Cẩn thận hàng giả:</b> chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a> hoặc trang web này.',
+        "anh": ("Cây giống đã về vườn và kết quả măng", "Bấm vào ảnh để xem video thực tế tại vườn của bà con.",
+                ["z2pDzUhKhz8", "nAPSd0mxLts", "XhBh32hkGSw", "LJTOoLuIz8I", "yfrfXSgOmnY", "CT4N7O3fkWg"],
+                ("thu-vien.html", "Xem thêm vườn của bà con →")),
+        "buoc": [
+            ("Chọn loại, số lượng", "Điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang."),
+            ("Nông trại gọi lại", "Xác nhận đơn, tư vấn đất trồng, báo giá và phí giao."),
+            ("Giao khắp cả nước", "Gửi xe khách, nhà xe, hoặc giao tận vườn với đơn lớn."),
+            ("Hướng dẫn kỹ thuật", "Hỗ trợ trồng, chăm sóc đến khi thu hoạch."),
+        ],
+        "ghi_chu": "Ví dụ: loại đất, diện tích, thời gian muốn nhận cây…",
+        "hoi": ("Bà con hay hỏi trước khi đặt giống", [
+            ("Bao lâu thì có măng?", "Đúng giống và chăm đúng kỹ thuật thì khoảng 6–8 tháng sau trồng là có măng. Trồng và chăm bình thường thì khoảng 8–12 tháng."),
+            ("Một hecta trồng bao nhiêu cây?", "Với khoảng cách chuẩn 3 m × 3 m, mỗi hecta trồng khoảng 1.000 cây."),
+            ("Trồng vào mùa nào?", "Trồng được quanh năm, miễn là có nguồn nước tưới."),
+            ("Đất xấu có trồng được không?", "Được. Tre Tứ Quý chịu được đất bạc màu, cát trắng, sỏi đá, đất san lấp. Đất cần cao ráo hoặc thoát nước tốt."),
+            ("Nông trại có giao đi xa không?", "Có. Nông trại đã giao giống từ Nam ra Bắc, qua xe khách, nhà xe hoặc giao tận vườn với đơn lớn. Mua ít thường có sẵn cây, giao trong 3–7 ngày tùy xa gần. Mua nhiều thì nông trại ươm khoảng 45 ngày rồi giao."),
+        ], ("kien-thuc/", "Xem các bài kỹ thuật trồng →")),
+    },
+    "MK01": {
+        "cam_ket": [
+            "<b>Không cần trả tiền trước.</b> Nông trại gọi lại xác nhận đơn và phí giao.",
+            "<b>Măng non phơi nắng tự nhiên,</b> không chất bảo quản.",
+            "<b>Hạn sử dụng 12 tháng,</b> để nơi khô ráo.",
+        ],
+        "ghi_chu": "Ví dụ: ngày muốn nhận hàng, gói làm quà…",  # chữ mờ trong ô Ghi chú của biểu mẫu
+        "so": [
+            ("100%", "măng tre non, không chất bảo quản"),
+            ("7–8 tiếng", "ngâm nước vo gạo là măng nở đều"),
+            ("12 tháng", "hạn sử dụng kể từ ngày sản xuất"),
+            ("500g, 1kg", "chọn túi hoặc hộp, tùy nhà ăn nhiều hay ít"),
+        ],
+        "vi_sao": ("Vì sao nên chọn măng khô của nông trại?", [
+            f"<b>Biết rõ nguồn gốc:</b> măng thu hoạch và phơi tại Nông Trại Hạnh Phúc, {DIA_CHI_XA}.",
+            "<b>Chỉ lấy phần non:</b> ngâm nở là dùng được hết, không phải bỏ phần già.",
+            "<b>Luộc chín rồi phơi nắng:</b> giữ mùi thơm và màu vàng nâu tự nhiên của măng tre.",
+            "<b>Không chất bảo quản.</b> Ngâm và luộc kỹ trước khi nấu là yên tâm dùng.",
+        ]),
+        "buoc": [
+            ("Chọn túi hoặc hộp", "Chọn túi 500g hay hộp 1kg, điền tên, số điện thoại và địa chỉ ở phần “Đặt mua ngay” cuối trang."),
+            ("Nông trại gọi lại", "Xác nhận đơn, báo phí giao và ngày giao."),
+            ("Giao khắp cả nước", "Nông trại đóng gói và gửi tới địa chỉ bà con đã ghi."),
+            ("Ngâm, luộc rồi nấu", "Làm theo hướng dẫn ở trên. Cần hỏi thêm, bà con gọi hoặc nhắn Zalo cho nông trại."),
+        ],
+        "hoi": ("Hỏi đáp về măng khô Tứ Quý", [
+            ("Măng khô Tứ Quý giá bao nhiêu?", "Túi 500g giá {gia:Túi 500g}, hộp 1kg giá {gia:Hộp 1kg}, chưa gồm phí giao. Nông trại gọi lại báo phí giao trước khi gửi hàng."),
+            ("Ngâm măng khô bao lâu thì nở?", "Ngâm nước vo gạo 7–8 tiếng, tiện nhất là ngâm qua đêm. Miếng dày thì ngâm lâu hơn, tới một ngày, và thay nước 2–3 lần."),
+            ("Luộc măng khô mấy lần thì nấu được?", "Luộc 2–3 lần, mỗi lần 15–20 phút, mở nắp nồi và thay nước mới. Măng mềm, nước luộc trong là nấu được."),
+            ("Măng khô để được bao lâu?", "12 tháng kể từ ngày sản xuất nếu để nơi khô ráo. Mở túi rồi thì buộc kín miệng để măng không bị ẩm."),
+            ("Măng khô có dùng chất bảo quản không?", "Không. Măng của nông trại được luộc chín rồi phơi khô dưới nắng, không dùng chất bảo quản."),
+            ("Tre Tứ Quý là giống tre gì?", 'Là giống tre đặc ruột, cho măng quanh năm. Bà con xem <a href="kien-thuc/cach-phan-biet-tre-tu-quy.html">cách phân biệt tre Tứ Quý</a>, hoặc mua <a href="san-pham.html">cây giống tre Tứ Quý</a> về trồng lấy măng.'),
+            ("Nông trại có giao đi xa không?", "Có, nông trại giao khắp cả nước. Bà con để lại địa chỉ, nông trại gọi lại báo phí và ngày giao."),
+        ]),
+    },
+}

@@ -28,7 +28,7 @@
     toastEl.innerHTML = '<span>' + esc(msg) + '</span>' + (label ? '<button type="button">' + esc(label) + '</button>' : '');
     toastEl.hidden = false;
     if (label) toastEl.querySelector('button').onclick = function () { toastEl.hidden = true; fn(); };
-    toastT = setTimeout(function () { toastEl.hidden = true; }, label ? 8000 : 4000);
+    toastT = setTimeout(function () { toastEl.hidden = true; }, Math.max(label ? 8000 : 4000, msg.length * 90)); // câu dài thì để lâu hơn cho kịp đọc
   }
   function fail(e) { toast(e.message || 'Có lỗi, vui lòng thử lại.'); }
 
@@ -65,7 +65,13 @@
     return c ? '<img src="' + esc(c) + '" alt="" loading="lazy">' : v ? ytImg(v) : '<img alt="" src="assets/logo-mark.png">';
   }
   function priceText(p) { return !p.price ? 'Giá liên hệ' : (p.price === p.priceMax || !p.priceMax ? vnd(p.price) : vnd(p.price) + ' – ' + vnd(p.priceMax)) + (p.unit ? ' / ' + p.unit : ''); }
-  function linkOf(p) { return new URL((window.SP_TRANG || {})[p.id] || 'sp.html?id=' + encodeURIComponent(p.id), location.href).href; } // giống productUrl trong shop.js
+  // Trang riêng của từng sản phẩm. Đăng xong một lúc máy mới dựng trang (_src/nguon/tu_dong.py), nên hỏi lại danh sách khi mở trang quản lý và mỗi lần mở menu
+  var TRANG = window.SP_TRANG || {};
+  function hoiTrang() {
+    if (!DEMO) fetch('assets/sp-trang.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (t) { TRANG = t; }).catch(function () {});
+  }
+  hoiTrang();
+  function linkOf(p) { return new URL(TRANG[p.id] || 'sp.html?id=' + encodeURIComponent(p.id), location.href).href; } // giống productUrl trong shop.js
 
   /* ---------- máy chủ ---------- */
   function api(action, data) {
@@ -195,6 +201,7 @@
     var li = b.closest('.row'), p = find(li.dataset.id), a = b.dataset.a;
     if (a === 'menu') {
       var had = $('.menu-pop', li); closeMenu(); if (had) return;
+      hoiTrang();
       var m = document.createElement('div'); m.className = 'menu-pop' + (li.getBoundingClientRect().bottom > innerHeight - 330 && li.getBoundingClientRect().top > 400 ? ' up' : '');
       m.innerHTML = '<button type="button" data-a="sua">Sửa sản phẩm</button><button type="button" data-a="nhan">Nhân bản</button>' +
         '<button type="button" data-a="het">' + (p.soldOut ? 'Có hàng trở lại' : 'Báo hết hàng') + '</button>' +
@@ -218,7 +225,11 @@
     }
     else if (a === 'phuc') api('xoa', { id: p.id, value: false }).then(function () { p.deleted = false; rows(); toast('Đã khôi phục, đang ở trạng thái ẩn.'); }).catch(fail);
   }
-  function share(p) {
+  function share(p, luon) {
+    if (!DEMO && !TRANG[p.id] && !luon) {
+      toast('Trang riêng của sản phẩm này đang được tạo, thường mất 10–30 phút sau khi đăng. Gửi link lúc này thì Zalo, Facebook chưa hiện ảnh và tên sản phẩm.', 'Vẫn gửi', function () { share(p, true); });
+      return;
+    }
     var u = linkOf(p);
     if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: p.name, text: p.name + ' – ' + priceText(p), url: u }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Đã chép link. Dán vào Zalo hoặc Facebook để gửi khách.'); }, function () { prompt('Link sản phẩm:', u); });
