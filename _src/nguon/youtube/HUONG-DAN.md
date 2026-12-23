@@ -9,7 +9,8 @@ Theo thứ tự:
 1. Video khách chưa xem được (riêng tư, cho hội viên, đang phát trực tiếp, không cho xem ở trang khác) thì không lên.
 2. Video nằm trong danh sách phát **"Tre Tứ Quý: Không lên web"** thì không lên, đang có thì gỡ ngay.
 3. Video nằm trong một trong 8 danh sách phát "Tre Tứ Quý: ..." thì vào đúng nhóm đó, máy không đoán nữa.
-4. Còn lại, video đăng sau `TU_NGAY` (trong `video.py`) thì máy tự xếp theo tên (`_src/nguon/chu_de.py`). Tên phải nói tới tre hoặc măng, có chữ Tứ Quý hoặc #tretuquy, không có chữ nào của chuyện khác (nuôi dê, cây vả, món ăn, đồ tre...), và có dấu hiệu của đúng một nhóm.
+4. Video của thư viện soạn tay (`GALLERY` trong `_src/content.py`) giữ nhóm ghi sẵn.
+5. Còn lại, video đăng sau `TU_NGAY` (trong `video.py`) thì máy tự xếp theo tên (`_src/nguon/chu_de.py`). Tên phải nói tới tre hoặc măng, có chữ Tứ Quý hoặc #tretuquy, không có chữ nào của chuyện khác (nuôi dê, cây vả, món ăn, đồ tre...), và có dấu hiệu của đúng một nhóm.
 
 Các danh sách phát khác trên kênh không ảnh hưởng gì tới web. Máy không đọc phần mô tả, vì gần như video nào trên kênh cũng dán sẵn đoạn giới thiệu tre Tứ Quý.
 
@@ -27,12 +28,14 @@ Máy tự cập nhật (`_src/nguon/tu_dong.py`) chạy `video.py` ở mỗi lư
 
 ## Nối lần đầu (Ngài đăng nhập tài khoản Google giữ kênh)
 
-1. Trên kênh, tạo 8 danh sách phát **công khai** đúng tên trong `_src/nhom_video.py`, xếp các video đang có trên web vào. Tạo thêm danh sách "Tre Tứ Quý: Không lên web", để **không công khai**, để trống.
-2. Vào script.google.com, tạo **Dự án mới**, đặt tên "Đọc kênh YouTube". Dán `DocKenh.gs`. Trong **Cài đặt dự án**, tích "Hiển thị tệp kê khai appsscript.json" rồi dán `appsscript.json`.
-3. Chạy hàm `thu` một lần, bấm cho phép xem YouTube. Nhật ký phải kể đủ 9 danh sách phát và số video dành cho hội viên đúng như trên kênh. Thiếu danh sách "Không lên web" (YouTube chỉ kể danh sách không công khai cho đúng chủ kênh) thì vào **Cài đặt dự án > Thuộc tính tập lệnh**, thêm mã `PL...` của nó vào cuối `DANH_SACH`, cách một dấu cách, rồi chạy lại `thu`.
+Bước 1 và 2 đã làm xong ngày 23/12/2026. Bước 3 đang chờ Ngài bấm cho phép.
+
+1. Trên kênh, tạo 8 danh sách phát **công khai** đúng tên trong `_src/nhom_video.py`, xếp các video đang có trên web vào. Tạo thêm danh sách "Tre Tứ Quý: Không lên web", để **không công khai**, để trống. Chép mã từng danh sách (`PL...`, ngắn hay dài đều được) vào `_src/nhom_video.py`.
+2. Vào script.google.com, tạo **Dự án mới**, đặt tên "Đọc kênh YouTube". Trong **Cài đặt dự án**, tích "Hiển thị tệp kê khai appsscript.json", rồi thêm **Thuộc tính của tập lệnh** tên `DANH_SACH`, giá trị là mã của cả 9 danh sách phát, cách nhau một dấu cách (YouTube chỉ kể danh sách không công khai cho đúng chủ kênh, có mã thì luôn hỏi được). Dán `DocKenh.gs` và `appsscript.json`.
+3. Chọn hàm `thu`, bấm **Chạy**, rồi **Xem lại quyền**, chọn tài khoản, qua trang "chưa xác minh" (**Nâng cao**, đi tới Đọc kênh YouTube), bấm cho phép xem YouTube. Người phải tự bấm: trình duyệt trong app Claude chặn cửa sổ cấp quyền do Claude mở. Nhật ký phải kể đủ 9 danh sách phát và số video dành cho hội viên đúng như trên kênh.
 4. **Triển khai > Ứng dụng web**: thực thi dưới danh nghĩa **Tôi**, quyền truy cập **Bất kỳ ai**. Chép link `/exec` vào `LINK` trong `video.py`.
-5. Mở link `/exec`, chép mã từng danh sách phát (`PL...`) vào `_src/nhom_video.py`.
-6. Chạy `python3 _src/nguon/video.py`, rồi so với kênh: video hội viên và video riêng tư không được có trong `_src/video.json`.
+5. Chạy `python3 _src/nguon/video.py`, rồi so với kênh: video hội viên và video riêng tư không được có trong `_src/video.json`, 32 video của thư viện soạn tay (`GALLERY` trong `_src/content.py`) phải có đủ.
+6. Dựng lại web, chạy các bài kiểm tra. `LINK` vào `main` là từ lúc đó video tự lên web theo lịch, nên hỏi Ngài trước khi gộp.
 
 ## Hay gặp
 
