@@ -51,6 +51,7 @@ textarea.in{line-height:1.55;resize:vertical;field-sizing:content;min-height:150
 .ql-head p{margin:.15rem 0 0;color:var(--muted)}
 .ql-tools{display:grid;grid-template-columns:minmax(200px,1fr) auto;gap:.7rem;align-items:center;margin-bottom:1rem}
 .ql-tools .cats{margin:0;padding:3px 0}
+.vd-tools{grid-template-columns:minmax(0,1fr)}.vd-tools .sp-search{max-width:560px}
 .ql .cats button span{color:var(--muted);margin-left:.4em;font-weight:500}.ql .cats button[aria-pressed=true] span{color:#cfe0d4}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .row{display:grid;grid-template-columns:28px 76px 1fr auto auto;gap:.9rem;align-items:center;background:#fff;border-radius:20px;padding:10px 12px 10px 6px;position:relative}

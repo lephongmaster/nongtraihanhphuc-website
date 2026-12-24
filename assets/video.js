@@ -97,7 +97,7 @@
     function ds(l) {
       loc = l || loc; het = DAI;
       app.innerHTML = '<div class="ql-head"><div><h1>Video</h1><p id="sum"></p></div></div><section id="hoi"></section><div id="vd-cu"></div>' +
-        '<div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tên video, nhóm" aria-label="Tìm video" value="' + esc(tu) + '"></label>' +
+        '<div class="ql-tools vd-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tên video, nhóm" aria-label="Tìm video" value="' + esc(tu) + '"></label>' +
         '<div class="cats" role="group" aria-label="Lọc video"></div></div><ul class="rows" id="vd"></ul><div id="vd-them"></div><div id="vd-bo"></div>';
       $('input[type=search]').addEventListener('input', function () { tu = this.value; het = DAI; if (kho) hang(); });
       ['.cats', '#vd-cu', '#vd-them'].forEach(function (o) { $(o).addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { loc = b.dataset.f; het = DAI; hang(); } }); });
