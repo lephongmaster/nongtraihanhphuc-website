@@ -379,7 +379,11 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 .shop-side{position:sticky;top:90px}
 .cart{background:#fff;border-radius:var(--r);box-shadow:var(--sh2);padding:1.5rem}
 .cart .empty{color:var(--muted);font-size:.95rem}
-.ci{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;padding:.7rem 0;border-bottom:1px dashed #e3e0d2}
+/* Giỏ hàng: ô hẹp (điện thoại, cột bên trên máy tính) thì tên và giá chiếm trọn bề ngang, nút số lượng và nút xóa ở dòng dưới. Ô rộng thì tất cả trên một dòng */
+#cart-items{container-type:inline-size}
+.ci{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:.5rem .8rem;align-items:center;padding:.7rem 0;border-bottom:1px dashed #e3e0d2}
+.ci>img{grid-row:span 2;align-self:start}.ci>div:not(.qty){grid-column:2/-1}.ci>.qty{justify-self:start}
+@container (min-width:480px){.ci{grid-template-columns:52px minmax(0,1fr) auto auto;gap:.6rem}.ci>img{grid-row:auto;align-self:center}.ci>div:not(.qty){grid-column:auto}}
 .ci b{display:block;font-size:.95rem;line-height:1.35}.ci span{font-size:.85rem;color:var(--muted)}
 .rm{background:none;border:0;font-size:1.4rem;color:#b5523b;cursor:pointer;padding:0 .2rem}
 .cart-total{margin:.8rem 0 0;font-size:1.05rem}
@@ -417,7 +421,6 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 .pcard h3 a{color:inherit;text-decoration:none}
 .pcard h3 a:hover{color:var(--g600)}
 .more-link{font-size:.9rem;font-weight:700;text-decoration:none;margin:-.4rem 0 .9rem}
-.ci{grid-template-columns:52px 1fr auto auto}
 .ci img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--sand)}
 .ci b a{color:inherit;text-decoration:none}
 /* kiểm tra form */
