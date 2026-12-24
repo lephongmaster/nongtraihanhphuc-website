@@ -259,14 +259,19 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 .btn-zalo{background:#0068ff;color:#fff;box-shadow:0 8px 24px rgba(0,104,255,.3)}
 .btn-zalo:hover{box-shadow:0 14px 30px rgba(0,104,255,.42)}
 
-/* xem video phóng to */
-.lightbox{position:fixed;inset:0;z-index:100;background:rgba(5,20,12,.92);display:none;align-items:center;justify-content:center;padding:4vw}
+/* xem video phóng to. Khung video tính theo cả bề ngang lẫn bề cao nên luôn nằm trọn trong màn hình; --chua là chỗ chừa cho dấu X ở trên và tên video ở dưới */
+.lightbox{--chua:176px;--cao:calc(100vh - var(--chua));position:fixed;inset:0;z-index:100;background:rgba(5,20,12,.92);display:none;align-items:center;justify-content:center;padding:60px 16px 16px}
+@supports(height:100dvh){.lightbox{--cao:calc(100dvh - var(--chua))}}
 .lightbox.on{display:flex}
-.lb-in{position:relative;width:min(1000px,100%);color:#fff;text-align:center}
-.lb-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:0 auto}
-.lb-frame.v{aspect-ratio:9/16;height:min(80vh,900px);width:auto}
+.lb-in{width:100%;color:#fff;text-align:center}
+.lb-in p{margin:.7rem auto 0;max-width:1000px;font-size:.95rem;line-height:1.5}
+.lb-frame{position:relative;width:min(1000px,100%,var(--cao)*16/9);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:0 auto}
+.lb-frame.v{width:min(506px,100%,var(--cao)*9/16);aspect-ratio:9/16}
 .lb-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.lb-x{position:absolute;right:-6px;top:-48px;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer}
+.lb-x{position:absolute;right:6px;top:6px;width:48px;height:48px;padding:0;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer}
+@media(min-width:700px){.lightbox{--chua:128px}}
+/* điện thoại xoay ngang: dấu X nằm cạnh video, bớt dòng tên cho video lớn */
+@media(max-height:480px){.lightbox{--chua:24px;padding:12px 64px}.lb-in p{display:none}}
 
 /* hiện dần khi cuộn; trình duyệt không chạy mã thì chữ vẫn hiện đủ */
 @media (scripting:enabled){
@@ -436,8 +441,9 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
 .addr-wrap{position:relative}
 .addr-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:2px solid var(--g400);border-radius:14px;box-shadow:var(--sh2);overflow:hidden;max-height:340px;overflow-y:auto}
 .addr-sug[hidden]{display:none}
-.addr-h{margin:0;padding:.45rem .9rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g600);background:#f1f8f2}
-.addr-sug button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eef1ec;padding:.6rem .9rem;font:inherit;cursor:pointer;color:var(--ink)}
+.addr-h{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0;padding:.2rem .3rem .2rem .9rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g600);background:#f1f8f2}
+.addr-sug button{display:block;width:100%;margin:0;text-align:left;background:none;border:0;border-top:1px solid #eef1ec;padding:.6rem .9rem;font:inherit;cursor:pointer;color:var(--ink)}
+.addr-sug .addr-x{flex:none;width:auto;min-height:44px;border:0;border-radius:8px;padding:0 .8rem;font-size:.95rem;font-weight:700;color:var(--g800);text-transform:none;letter-spacing:0;text-decoration:underline;text-underline-offset:3px}
 .addr-sug button b{display:block;font-size:.93rem;font-weight:700;color:var(--g900)}
 .addr-sug button small{display:block;font-size:.8rem;color:var(--muted);font-weight:400;line-height:1.35}
 .addr-sug button.old b{color:#6b5a1f}

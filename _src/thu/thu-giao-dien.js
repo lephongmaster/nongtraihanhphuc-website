@@ -305,6 +305,22 @@ async function khach(b){ // khách mở link sản phẩm mới đăng, Google t
    for(let n;n=w.nextNode();)for(const m of n.textContent.matchAll(/[^ ]+/g)){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);if(new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1)ngat.push(m[0])}
    return[chu.clientWidth>=170,ngat]}));
   A.deepEqual(o,[[true,[]],[true,[]]],w+': tên hoặc giá trong giỏ hàng bị ép hẹp')}
+ // khung gợi ý địa chỉ: danh sách về trễ khi khách đã sang ô khác, hay máy tự điền giúp, thì không bung ra che nút đặt hàng; vừa bung đã trúng tay thì không đổi địa chỉ; gõ đủ tới tỉnh, vừa chọn xong hay bấm Đóng thì thôi
+ for(const [tr,ph] of[['dat-hang.html','#order-form'],['san-pham.html','#pd-order-form']]){let tha;const tre=new Promise(k=>tha=k);await g.setViewportSize({width:390,height:844});
+  await c.route('**/vn-dia-chi.json',async r=>{await tre;await r.fallback()},{times:1});await g.goto(U+tr);const i=n=>g.locator(ph+' [name='+n+']'),khung=g.locator('.addr-sug'),goi=khung.locator('button[data-i]'),ap='Ấp 3, xã Phú Hòa',co=async x=>{await g.waitForTimeout(60);A.equal(await khung.isVisible(),x)};
+  await i('address').click();await g.keyboard.type(ap);await i('note').click();tha();await g.evaluate(()=>VNAddress._load());await co(false);
+  await i('name').click();await i('address').evaluate((t,v)=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))},ap+' ');await co(false);
+  await i('address').fill('');await i('address').click();await g.keyboard.type(ap);await goi.first().evaluate(x=>x.click());A.equal(await i('address').inputValue(),ap,'khung vừa bung đã đổi địa chỉ');await co(true);await khung.locator('.addr-x').click();await co(false);
+  await i('address').press('End');await g.keyboard.type(' ');await co(true);await g.waitForTimeout(450);await goi.first().click();A(/^Ấp 3, Xã Phú Hòa, Tỉnh /.test(await i('address').inputValue()));await co(false);await i('address').click();await co(false);
+  await i('address').fill('');await g.keyboard.type(ap+', Đồng Na');await co(true);await g.keyboard.type('i');await co(false);
+  const cham=n=>g.evaluate(x=>document.body.dispatchEvent(new PointerEvent(x,{bubbles:true})),n);await g.keyboard.press('Backspace');await co(true);await cham('pointerdown');await cham('pointercancel');await co(true);await cham('pointerup');await co(false); // vuốt trang thì khung còn, chạm ra ngoài thì đóng
+  await i('address').fill('');await g.keyboard.type('Đồng Nai, xã Phú Hòa');await g.waitForTimeout(450);await goi.first().click();A.equal(await i('address').inputValue(),'Đồng Nai, Xã Phú Hòa');await i('address').click();await co(false)}
+ // khung xem video: cỡ màn hình nào cũng nằm trọn và ở giữa, tên dài nhất YouTube cho phép vẫn đủ chỗ, dấu X đủ lớn, bấm trúng, không đè lên video; bấm ra ngoài cũng đóng
+ await g.goto(U+'thu-vien.html');for(const [w,h] of[[320,568],[360,640],[390,844],[844,390],[768,1024],[1366,625],[1920,1080]]){await g.setViewportSize({width:w,height:h});for(const s of['1','0']){
+  await g.locator(`.g-item[data-short="${s}"]`).first().evaluate(e=>{e.dataset.title='Gửi cây giống tre Tứ Quý đi Úc '.repeat(4).slice(0,100);e.click()});
+  A.deepEqual(await g.evaluate(()=>{const k=q=>document.querySelector(q).getBoundingClientRect(),f=k('#lbf'),x=k('.lb-x'),t=k('#lbt'),trong=r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
+   return[trong(f),Math.abs(f.left+f.right-innerWidth)<3,Math.abs(f.width/f.height-(document.querySelector('#lbf.v')?9/16:16/9))<.02,trong(t),trong(x)&&x.width>=44&&x.height>=44,x.bottom<=f.top||x.left>=f.right,!!(document.elementFromPoint(x.left+x.width/2,x.top+x.height/2)||document.body).closest('.lb-x')]}),Array(7).fill(true),`khung xem video ${w}x${h} ${s==='1'?'dọc':'ngang'}`);
+  await(s==='1'?g.click('.lb-x'):g.mouse.click(w>1000?200:5,h/2));A(await g.isHidden('#lb'))}}
  await g.setViewportSize({width:1366,height:800});await g.evaluate(()=>localStorage.clear());
  // ảnh nhỏ bị che một phần ở mép dải: bấm vào phải ra đúng ảnh đó
  await g.goto(U+'sp.html?id=TQ01');await g.waitForURL(U+'san-pham.html');await g.goto(U+'san-pham.html?id=SP02');await g.waitForURL(U+'sp.html?id=SP02');await g.goto(U+'sp.html');await g.waitForURL(U+'dat-hang.html');

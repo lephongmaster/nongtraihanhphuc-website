@@ -61,7 +61,7 @@ textarea.in{line-height:1.55;resize:vertical;field-sizing:content;min-height:150
 .grip{align-self:stretch;border:0;background:none;color:#9aa89e;cursor:grab;touch-action:none;padding:0;display:grid;place-items:center;border-radius:12px}
 .grip svg{width:18px;height:18px;fill:currentColor}
 .row-t{min-width:0;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:.3rem 0;cursor:pointer}
-.row-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.05rem;line-height:1.35}
+.row-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.05rem;line-height:1.45;padding-top:.08em;margin-top:-.08em;clip-path:inset(0 0 .09em)} /* chữ hoa hai dấu (Ổ, Ế) cao quá dòng: ở dòng đầu thì hiện đủ dấu, ở dòng thứ ba bị gọn thì dấu không ló ra dưới tên */
 .row-t span{display:block;color:var(--g600);font-weight:700}
 .row-t small{display:block;color:var(--muted);font-size:.9rem}
 .row-t small i{font-style:normal;color:#9a4a10;font-weight:600}
