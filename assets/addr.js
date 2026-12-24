@@ -191,8 +191,8 @@
       var b = e.target.closest('button[data-i]');
       if (b && Date.now() - moLuc > 400) pick(+b.getAttribute('data-i')); // khung vừa bung ra dưới ngón tay: khách định bấm chỗ khác
     });
-    // iPhone có lúc vẫn giữ con trỏ trong ô khi khách chạm ra ngoài
-    document.addEventListener('pointerdown', function (e) { if (!box.hidden && !wrap.contains(e.target)) close(); });
+    // iPhone có lúc vẫn giữ con trỏ trong ô khi khách chạm ra ngoài. Dùng pointerup: vuốt trang để xem tiếp danh sách thì khung không bị đóng
+    document.addEventListener('pointerup', function (e) { if (!box.hidden && !wrap.contains(e.target)) close(); });
   }
 
   window.VNAddress = { attach: attach, _search: function (t) { return load().then(function () { return search(t); }); }, _load: load };
