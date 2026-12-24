@@ -1,6 +1,6 @@
 /* Mục "Bài viết" của trang quản lý: danh sách bài và khung đăng bài. quan-ly.js gọi BAI_VIET(q), q là các tiện ích dùng chung.
  * Bài đăng ở đây nằm trong Google Sheets (trang BaiViet). Máy đọc theo lịch rồi dựng thành kien-thuc/<địa chỉ>.html: _src/nguon/bai_viet.py, _src/build.py.
- * Các bài viết sẵn trong _src/content.py thì chỉ xem, không sửa ở đây. */
+ * Bài viết sẵn trong _src/content.py (mã CU-<địa chỉ>) cũng sửa, ẩn được: lần đầu sửa thì bài được chép vào Google Sheets, từ đó web dùng bản này. */
 (function () {
   'use strict';
   var K_NHAP = 'nthp_ql_nhap_bai', K_CUM = 'nthp_ql_cum', WEB = 'https://nongtraihanhphuc.com/', HTML_DAI = 45000; // một ô Google Sheets chứa tối đa 50.000 ký tự
@@ -10,76 +10,91 @@
     var S = q.S, app = q.app, $ = q.$, esc = q.esc;
     // BAI_TU_LEN: chủ web có cho máy tự đưa bài lên web theo lịch không (BAI_VIET_TU_LEN trong _src/content.py)
     var tuLen = q.DEMO || window.BAI_TU_LEN, WEB_DOI = q.DEMO ? 'Đây là bản xem thử, web thật không đổi.' : tuLen ? 'Web sẽ đổi theo, thường trong khoảng 1 giờ.' : 'Nhắn Claude “Đưa bài viết mới lên web” thì web mới đổi.';
-    var E = null, soan = null, bang = null, co = {}, web = [], loc = 'all', tu = '', dangTai = false; // E: bài đang soạn; web: các bài đang có trên web; co: cỡ thật của ảnh bìa
+    var ban = BAN_NHAP(q, K_NHAP), E = null, soan = null, bang = null, co = {}, goc = null, web = [], loc = 'all', tu = '', dangTai = false; // E: bài đang soạn; web: các bài đang có trên web; goc: bản gốc các bài viết sẵn; co: cỡ thật của ảnh bìa
 
     function taiWeb() { return fetch('assets/bai-viet.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (a) { web = a; }).catch(function () {}); }
     function tim(id) { return S.posts.filter(function (b) { return b.id === id; })[0]; }
-    function tren(b) { return web.filter(function (w) { return w.id === b.id; })[0]; } // bản của bài này đang nằm trên web
+    function maCua(w) { return w.id || w.ma; } // ma: bài viết sẵn, chủ web chưa sửa lần nào
+    function laGoc(id) { return /^CU-/.test(id); }
+    function tren(b) { return web.filter(function (w) { return maCua(w) === b.id; })[0]; } // bản của bài này đang nằm trên web
+    function moiBai() { // bài trong Google Sheets, rồi tới bài viết sẵn chưa sửa lần nào
+      return S.posts.concat(web.filter(function (w) { return w.ma && !tim(w.ma); }).map(function (w) { return { id: w.ma, tieuDe: w.tieuDe, nhom: w.nhom, tomTat: w.tomTat, diaChi: w.diaChi, anh: w.anh, show: true }; }));
+    }
+    function layGoc(id) {
+      return (goc ? Promise.resolve(goc) : fetch('assets/bai-cu.json', { cache: 'no-store' }).then(function (r) { return r.json(); })).then(function (a) {
+        goc = a; return Object.assign({ show: true }, a.filter(function (b) { return b.id === id; })[0]);
+      }, function () { throw new Error('Chưa mở được bài. Vui lòng kiểm tra mạng rồi thử lại.'); });
+    }
+    function thieu(x) { return /^Không tìm thấy bài này trong Sheet/.test(x.message); } // máy chủ (QuanLy.gs) báo bài chưa có trong Google Sheets
+    function doi(viec, b, v) { // ẩn, hiện, xóa một bài. Bài viết sẵn chưa có trong Google Sheets thì chép vào đó trước
+      var la = !tim(b.id), goi = function () { return q.api(viec, { id: b.id, value: v }); };
+      if (la) S.posts.push(b);
+      return q.lanLuot(b.id, function () {
+        return goi().catch(function (x) { if (!laGoc(b.id) || !thieu(x)) throw x; return layGoc(b.id).then(function (g) { return q.api('luuBai', { post: g }); }).then(goi); });
+      }).then(function (r) { if (!tim(b.id)) S.posts.push(b); return r; }, function (x) { if (la) S.posts = S.posts.filter(function (y) { return y !== b; }); throw x; });
+    }
     function linkOf(diaChi) { return WEB + 'kien-thuc/' + diaChi + '.html'; }
-    function anhBia(b) { return b.bia ? '<img src="' + esc(q.imgUrl(b.bia)) + '" data-co="' + esc(b.bia) + '" alt="">' : q.ytId(b.video) ? q.ytImg(q.ytId(b.video)) : ''; }
+    function anhBia(b) { return b.bia ? '<img src="' + esc(q.imgUrl(b.bia)) + '" data-co="' + esc(b.bia) + '" alt="">' : b.anh ? '<img src="assets/img/240/' + esc(b.anh) + '.webp" alt="" loading="lazy">' : q.ytId(b.video) ? q.ytImg(q.ytId(b.video)) : ''; }
 
     /* ---------- danh sách ---------- */
     function lech(b) { var w = tren(b); return !q.DEMO && (b.show && !b.deleted ? !w || w.luc !== b.capNhat : !!w); } // web chưa giống bản đã lưu ở đây
     function tinhTrang(b) { // [loại để lọc, chữ hiện ra]
       if (b.deleted) return ['xoa', lech(b) ? 'Đã xóa, trang đang chờ gỡ' : 'Đã xóa'];
-      if (!b.show) return ['an', lech(b) ? 'Đang ẩn, trang đang chờ gỡ' : b.dang ? 'Đang ẩn' : 'Chưa đăng'];
+      if (!b.show) return ['an', lech(b) ? 'Đang ẩn, trang đang chờ gỡ' : b.dang || laGoc(b.id) ? 'Đang ẩn' : 'Chưa đăng'];
       return ['hien', !lech(b) ? 'Đang hiện trên web' : tren(b) ? 'Đang hiện, bản sửa đang chờ lên' : 'Đang chờ lên web'];
     }
     var LOC = [['all', 'Tất cả'], ['hien', 'Đã đăng'], ['an', 'Chưa đăng, đang ẩn'], ['xoa', 'Đã xóa']];
 
     function ds() {
-      var nhap = q.get(K_NHAP); E = null;
+      E = null;
       app.innerHTML = '<div class="ql-head"><div><h1>Bài viết</h1><p id="sum"></p></div><a class="btn" href="#viet-bai">Viết bài mới</a></div>' +
-        (nhap ? '<p class="note">Có bài đang viết dở' + (nhap.tieuDe ? ': <b>' + esc(nhap.tieuDe) + '</b>' : '') + '. <a href="#' + (nhap.moi ? 'viet-bai' : 'sua-bai=' + encodeURIComponent(nhap.id)) + '">Viết tiếp</a> <button type="button" class="linkbtn" id="drop">Bỏ</button></p>' : '') +
-        '<div id="cho"></div><div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tiêu đề, nhóm bài" aria-label="Tìm bài viết" value="' + esc(tu) + '"></label>' +
-        '<div class="cats" role="group" aria-label="Lọc bài viết"></div></div><ul class="rows"></ul><div id="cu"></div>';
-      if (nhap) document.getElementById('drop').onclick = function () { localStorage.removeItem(K_NHAP); ds(); };
+        '<div id="dodang"></div><div id="cho"></div><div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tiêu đề, nhóm bài" aria-label="Tìm bài viết" value="' + esc(tu) + '"></label>' +
+        '<div class="cats" role="group" aria-label="Lọc bài viết"></div></div><ul class="rows" id="bv"></ul>';
+      ban.ve(document.getElementById('dodang'), 'Có bài đang viết dở', 'tieuDe', 'Viết tiếp', function (e) { return e.moi ? 'viet-bai' : 'sua-bai=' + encodeURIComponent(e.id); });
       $('input[type=search]').addEventListener('input', function () { tu = this.value; hang(); });
       $('.cats').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { loc = b.dataset.f; hang(); } });
       $('.rows').addEventListener('click', bam);
       $('.rows').addEventListener('change', function (e) {
         if (e.target.type !== 'checkbox') return;
-        var b = tim(e.target.closest('.row').dataset.id), v = e.target.checked;
+        var b = cuaHang(e.target), v = e.target.checked;
         hien(b, v, (!v ? 'Đã ẩn. ' : tuLen ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
       });
-      hang(); if (!q.DEMO) TINH_TRANG(app, esc);
+      hang(); TINH_TRANG(app, esc);
       taiWeb().then(hang);
     }
     setInterval(function () { // có bài đang chờ thì thỉnh thoảng xem lại, máy đưa lên xong là chữ "Đang chờ" tự đổi
-      if (document.hidden || !document.getElementById('cu')) return;
+      if (document.hidden || !document.getElementById('bv')) return;
       var cho = S.posts.filter(lech); if (!cho.length) return;
       taiWeb().then(function () { var len = cho.filter(function (b) { return !lech(b); }); if (len.length) { hang(); q.toast(len.length > 1 ? 'Web đã cập nhật ' + len.length + ' bài.' : len[0].show ? 'Bài “' + len[0].tieuDe + '” đã lên web.' : 'Bài “' + len[0].tieuDe + '” đã gỡ khỏi web.'); } });
     }, 9e4);
     function hang() {
-      var ul = $('.rows'); if (!ul || !document.getElementById('cu')) return;
-      var chu = q.plain(tu).split(/\s+/).filter(Boolean), song = S.posts.filter(function (b) { return !b.deleted; }), cu = web.filter(function (w) { return !w.id; }), cho = S.posts.filter(lech).length;
+      var ul = document.getElementById('bv'); if (!ul) return;
+      var chu = q.plain(tu).split(/\s+/).filter(Boolean), het = moiBai(), song = het.filter(function (b) { return !b.deleted; }), hienRa = song.filter(function (b) { return b.show; }).length, cho = S.posts.filter(lech).length;
       function khop(b) { var t = q.plain(b.tieuDe + ' ' + b.nhom); return chu.every(function (w) { return t.indexOf(w) >= 0; }); }
-      document.getElementById('sum').textContent = song.filter(function (b) { return b.show; }).length + ' bài đã đăng ở đây, ' + cu.length + ' bài có sẵn trên web';
+      function moc(b) { var i = web.indexOf(tren(b)); return laGoc(b.id) ? i < 0 ? -1e9 : -i : b.dang || b.capNhat; } // mới nhất đứng đầu, bài viết sẵn nằm sau, đúng thứ tự trên web
+      document.getElementById('sum').textContent = hienRa + ' bài đang hiện' + (song.length > hienRa ? ', ' + (song.length - hienRa) + ' bài chưa hiện' : '');
       document.getElementById('cho').innerHTML = cho && web.length && !tuLen ? '<p class="note">' + cho + ' bài đang chờ. ' + WEB_DOI + '</p>' : '';
       $('.cats').innerHTML = LOC.map(function (l) {
-        var n = l[0] === 'all' ? song.length : S.posts.filter(function (b) { return tinhTrang(b)[0] === l[0]; }).length;
+        var n = l[0] === 'all' ? song.length : het.filter(function (b) { return tinhTrang(b)[0] === l[0]; }).length;
         return l[0] !== 'all' && !n && loc !== l[0] ? '' : '<button type="button" data-f="' + l[0] + '" aria-pressed="' + (loc === l[0]) + '">' + l[1] + '<span>' + n + '</span></button>';
       }).join('');
-      var ra = S.posts.filter(function (b) { return (loc === 'all' ? !b.deleted : tinhTrang(b)[0] === loc) && khop(b); }).sort(function (a, b) { return (b.dang || b.capNhat) - (a.dang || a.capNhat); });
+      var ra = het.filter(function (b) { return (loc === 'all' ? !b.deleted : tinhTrang(b)[0] === loc) && khop(b); }).sort(function (a, b) { return moc(b) - moc(a); });
       ul.innerHTML = ra.map(function (b) {
         return '<li class="row nodrag' + (b.show ? '' : ' off') + '" data-id="' + esc(b.id) + '">' + (anhBia(b) || '<img alt="" src="assets/logo-mark.png">') +
-          '<button type="button" class="row-t" data-a="sua"><b>' + esc(b.tieuDe || 'Chưa có tiêu đề') + '</b><span>' + esc(tinhTrang(b)[1]) + '</span><small>' + [esc(b.nhom), new Date(b.dang || b.capNhat).toLocaleDateString('vi-VN')].filter(Boolean).join(' · ') + '</small></button>' +
+          '<button type="button" class="row-t" data-a="sua"><b>' + esc(b.tieuDe || 'Chưa có tiêu đề') + '</b><span>' + esc(tinhTrang(b)[1]) + '</span><small>' + [esc(b.nhom), b.capNhat && new Date(!laGoc(b.id) && b.dang || b.capNhat).toLocaleDateString('vi-VN')].filter(Boolean).join(' · ') + '</small></button>' +
           '<div class="side">' + (b.deleted ? '<button type="button" class="linkbtn" data-a="phuc">Khôi phục</button>' :
             '<label class="sw"><input type="checkbox" role="switch"' + (b.show ? ' checked' : '') + ' aria-label="Hiện trên web"></label><button type="button" class="more-b" data-a="menu" aria-label="Thao tác khác" aria-haspopup="true">⋯</button>') + '</div></li>';
-      }).join('') || '<li class="empty"><h2>' + (chu.length ? 'Không tìm thấy bài nào' : loc === 'all' ? 'Chưa có bài nào đăng ở đây' : 'Không có bài trong mục này') + '</h2><p>' + (chu.length ? 'Thử gõ ngắn hơn hoặc xóa ô tìm kiếm.' : 'Bấm “Viết bài mới”, viết hoặc dán bài vào, chọn ảnh bìa là xong.') + '</p></li>';
-      cu = loc === 'all' ? cu.filter(khop) : [];
-      document.getElementById('cu').innerHTML = cu.length ? '<h2 class="cu-h">Bài có sẵn trên web</h2><ul class="rows">' + cu.map(function (w) {
-        return '<li class="row nodrag"><img src="assets/img/240/' + esc(w.anh) + '.webp" alt="" loading="lazy"><a class="row-t" href="kien-thuc/' + esc(w.diaChi) + '.html" target="_blank" rel="noopener"><b>' + esc(w.tieuDe) + '</b><small>' + esc(w.nhom) + '</small></a></li>';
-      }).join('') + '</ul><p class="hint">Các bài này viết sẵn trong mã của trang web, chưa sửa được ở đây.</p>' : '';
+      }).join('') || (web.length || chu.length ? '<li class="empty"><h2>' + (chu.length ? 'Không tìm thấy bài nào' : 'Không có bài trong mục này') + '</h2><p>' + (chu.length ? 'Thử gõ ngắn hơn hoặc xóa ô tìm kiếm.' : 'Bấm “Viết bài mới”, viết hoặc dán bài vào, chọn ảnh bìa là xong.') + '</p></li>' : '');
     }
+    function cuaHang(e) { var id = e.closest('.row').dataset.id; return moiBai().filter(function (b) { return b.id === id; })[0]; }
     function hien(b, v, chu) {
-      b.show = v; hang();
-      return q.api('hienBai', { id: b.id, value: v }).then(function (r) { Object.assign(b, r.post); hang(); q.toast(chu, 'Hoàn tác', function () { hien(b, !v, 'Đã hoàn tác.'); }); })
+      b = tim(b.id) || b; var p = doi('hienBai', b, v); b.show = v; hang();
+      return p.then(function (r) { Object.assign(tim(b.id) || b, r.post); hang(); q.toast(chu, 'Hoàn tác', function () { hien(b, !v, 'Đã hoàn tác.'); }); })
         .catch(function (e) { b.show = !v; hang(); q.fail(e); });
     }
     function bam(e) {
       var nut = e.target.closest('[data-a]'); if (!nut) return;
-      var li = nut.closest('.row'), b = tim(li.dataset.id), a = nut.dataset.a;
+      var li = nut.closest('.row'), b = cuaHang(nut), a = nut.dataset.a;
       if (a === 'menu') {
         var dangMo = $('.menu-pop', li); q.closeMenu(); if (dangMo) return;
         var m = document.createElement('div'), r = li.getBoundingClientRect(); m.className = 'menu-pop' + (r.bottom > innerHeight - 250 && r.top > 320 ? ' up' : '');
@@ -94,10 +109,10 @@
       else if (a === 'phuc') xoa(b, false);
     }
     function xoa(b, v, hienLai) {
-      b.deleted = v; b.show = false; hang();
-      q.api('xoaBai', { id: b.id, value: v }).then(function (r) {
-        Object.assign(b, r.post); hang();
-        if (v) q.toast('Đã xóa “' + b.tieuDe + '”.', 'Hoàn tác', function () { b.deleted = false; hang(); q.api('xoaBai', { id: b.id, value: false }).then(function () { if (hienLai) return hien(b, true, 'Đã đăng lại.'); }).catch(q.fail); });
+      b = tim(b.id) || b; var p = doi('xoaBai', b, v); b.deleted = v; b.show = false; hang();
+      p.then(function (r) {
+        Object.assign(tim(b.id) || b, r.post); hang();
+        if (v) q.toast('Đã xóa “' + b.tieuDe + '”.', 'Hoàn tác', function () { b = tim(b.id) || b; b.deleted = false; hang(); doi('xoaBai', b, false).then(function () { if (hienLai) return hien(b, true, 'Đã đăng lại.'); }).catch(q.fail); });
         else q.toast('Đã khôi phục, bài đang ẩn.');
       }).catch(function (x) { b.deleted = !v; b.show = !!hienLai; hang(); q.fail(x); });
     }
@@ -110,17 +125,25 @@
 
     /* ---------- soạn bài ---------- */
     function mo(id) { // id = null: bài mới
-      var nhap = q.get(K_NHAP), moi = id === null, b = moi ? null : tim(id), noi = location.hash;
+      var moi = id === null, nhap = ban.tim(moi ? '' : id), b = moi ? null : tim(id), noi = location.hash, sanCo = !moi && !b && laGoc(id);
       E = null; taiWeb().then(function () { if (E && bang) bang.cham(); });
-      if (!moi && !b) { location.hash = 'bai-viet'; q.toast('Không tìm thấy bài này.'); return; }
-      if (nhap && nhap.moi === moi && (moi || nhap.id === id)) { E = nhap; return ve(); }
+      if (!moi && !b && !sanCo) { location.hash = 'bai-viet'; q.toast('Không tìm thấy bài này.'); return; }
+      if (nhap) { E = nhap; if (b) E.show = b.show; ve(); return soBan(); }
       if (moi) { E = { moi: true, id: 'BV' + Date.now().toString(36).toUpperCase(), tieuDe: '', nhom: '', tomTat: '', diaChi: '', html: '', bia: '', video: '', show: true, dang: 0 }; return ve(); }
       app.innerHTML = '<p class="ql-load">Đang mở bài…</p>';
-      q.api('docBai', { id: id }).then(function (r) { if (location.hash !== noi) return; E = Object.assign({}, r.post, { moi: false, tuDat: true }); ve(); })
+      q.api('docBai', { id: id }).then(function (r) { return r.post; }, function (x) { if (!sanCo || !thieu(x)) throw x; return layGoc(id); }).then(function (p) {
+        if (location.hash !== noi) return;
+        if (!p.id) throw new Error('Không tìm thấy bài này.');
+        E = Object.assign({}, p, { moi: false, tuDat: true, dang: p.dang || (laGoc(id) ? 1 : 0) }); ve(); // bài viết sẵn đã lên web từ lâu nên cũng giữ nguyên địa chỉ
+      })
         .catch(function (x) { q.fail(x); if (location.hash === noi) location.hash = 'bai-viet'; });
     }
+    function soBan() { // bài đang soạn có bị lưu ở nơi khác sau khi mở ra ở đây không. Bài viết sẵn chưa sửa lần nào thì chưa có capNhat
+      var b = E && !E.moi && tim(E.id), id = E && E.id; if (b && b.capNhat > (E.capNhat || 0)) ban.cu(E, 'Bài này', function () { mo(id); });
+    }
+    function lamMoi() { if (document.getElementById('bv')) { taiWeb().then(hang); TINH_TRANG(app, esc); } else soBan(); } // quan-ly.js vừa lấy lại dữ liệu từ máy chủ
     function khac() { // mọi bài khác: tiêu đề, tóm tắt, địa chỉ không được trùng
-      var toi = E.id; return S.posts.filter(function (b) { return b.id !== toi && !b.deleted; }).concat(web.filter(function (w) { return w.id !== toi && !tim(w.id); }));
+      var toi = E.id; return S.posts.filter(function (b) { return b.id !== toi && !b.deleted; }).concat(web.filter(function (w) { return maCua(w) !== toi && !tim(maCua(w)); }));
     }
     function datDiaChi() { // địa chỉ tự theo tiêu đề tới khi chủ web tự gõ hoặc bài đã lên web
       if (E.tuDat || E.dang) return;
@@ -134,10 +157,10 @@
         .concat(khac().filter(function (b) { return b.show !== false; }).map(function (b) { return { ten: b.tieuDe, den: linkOf(b.diaChi), loai: 'Bài viết' }; }));
     }
 
-    function giu() { E.touched = true; var ok = q.set(K_NHAP, E), s = $('.bar .state'); if (s) s.textContent = ok ? 'Bài đang viết được giữ trên máy này' : 'Máy này hết chỗ giữ bài viết dở'; }
+    function giu() { E.touched = true; q.nghi(); var ok = ban.giu(E), s = $('.bar .state'); if (s) s.textContent = ok ? 'Bài đang viết được giữ trên máy này' : 'Máy này hết chỗ giữ bài viết dở'; }
     var hen = 0;
     function henGiu() { clearTimeout(hen); var toi = E, khung = soan; hen = setTimeout(function () { if (E !== toi) return; E.html = khung.html(); giu(); }, 400); }
-    addEventListener('pagehide', function () { if (E && E.touched && soan) { E.html = soan.html(); q.set(K_NHAP, E); } });
+    addEventListener('pagehide', function () { if (E && E.touched && soan) { E.html = soan.html(); ban.giu(E); } });
 
     function ve() {
       var nhom = NHOM.slice(); S.posts.forEach(function (b) { if (b.nhom && nhom.indexOf(b.nhom) < 0) nhom.push(b.nhom); });
@@ -280,13 +303,14 @@
       if (dau) { (dau.dataset.e === 'html' ? dau : dau.closest('.f') || dau).scrollIntoView({ block: 'center' }); return; }
       if (dang && !E.dang && !E.nhac && bang.con()) { E.nhac = true; giu(); bang.nhac(chu); return; } // bài mới còn mục chưa chuẩn: nhắc đúng một lần, không chặn
       tat.forEach(function (b) { b.disabled = true; }); nut.textContent = 'Đang lưu…';
-      q.api('luuBai', { post: { id: E.id, tieuDe: SEO.nfc(E.tieuDe).trim(), nhom: SEO.nfc(E.nhom).trim(), tomTat: SEO.nfc(E.tomTat).trim(), diaChi: E.diaChi, html: E.html, bia: E.bia, video: E.video.trim(), show: dang } }).then(function (r) {
-        var truoc = tim(toi.id), cum = q.get(K_CUM) || {}; if (truoc) Object.assign(truoc, r.post); else S.posts.unshift(r.post);
+      var bai = { id: E.id, tieuDe: SEO.nfc(E.tieuDe).trim(), nhom: SEO.nfc(E.nhom).trim(), tomTat: SEO.nfc(E.tomTat).trim(), diaChi: E.diaChi, html: E.html, bia: E.bia, video: E.video.trim(), show: dang };
+      q.lanLuot(E.id, function () { return q.api('luuBai', { post: bai }); }).then(function (r) {
+        var truoc = tim(toi.id), cum = q.get(K_CUM) || {}; if (truoc) Object.assign(truoc, r.post, { anh: '' }); else S.posts.unshift(r.post);
         cum[toi.id] = toi.cum || undefined; q.set(K_CUM, cum);
-        clearTimeout(hen); localStorage.removeItem(K_NHAP); if (E === toi) { E = null; loc = 'all'; tu = ''; location.hash = 'bai-viet'; }
-        q.toast(!dang ? 'Đã lưu, chưa hiện trên web.' : (tuLen && !toi.dang ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
+        clearTimeout(hen); ban.bo(toi); if (E === toi) { E = null; loc = 'all'; tu = ''; location.hash = 'bai-viet'; }
+        q.toast(!dang ? (toi.show && !toi.moi ? 'Đã lưu và ẩn. ' + WEB_DOI : 'Đã lưu, chưa hiện trên web.') : (tuLen && !toi.dang ? 'Đã đăng. ' : 'Đã lưu. ') + WEB_DOI);
       }).catch(function (x) { q.fail(x); tat.forEach(function (b) { b.disabled = false; }); nut.textContent = chu; });
     }
-    return { ds: ds, mo: mo };
+    return { ds: ds, mo: mo, lamMoi: lamMoi };
   };
 })();

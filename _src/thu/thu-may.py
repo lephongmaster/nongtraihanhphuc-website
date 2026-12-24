@@ -72,7 +72,7 @@ class CuaHang:
         """Bỏ các bài viết chủ web đang đăng thật, để bài thử nào cũng bắt đầu từ web chưa có bài nào."""
         g = s.t + "/goc/"; cu = json.load(open(g + "_src/bai_viet.json", encoding="utf-8"))
         if not cu["bai"]: return
-        for f in [f"{g}kien-thuc/{b['slug']}.html" for b in cu["bai"]] + [f for a in cu["anh"].values() for f in glob.glob(f"{g}assets/img/**/{a}*", recursive=True)]: os.remove(f)
+        for f in [f"{g}kien-thuc/{b['slug']}.html" for b in cu["bai"] if not b.get("an")] + [f for a in cu["anh"].values() for f in glob.glob(f"{g}assets/img/**/{a}*", recursive=True)]: os.remove(f)
         open(g + "_src/bai_viet.json", "w").write('{\n "bai": [],\n "anh": {}\n}\n')
         subprocess.run([sys.executable, "_src/build.py", s.t + "/dung"], cwd=g, check=True, capture_output=True); shutil.copytree(s.t + "/dung", g, dirs_exist_ok=True)
     def git(s, *a, o="/web"):
@@ -189,8 +189,8 @@ def bai_viet():
     c.luot(ds, bai=[sua, moi], TRE="4000"); tu = json.loads(c.doc("_src/bai_viet.json"))
     assert c.moi and "Ngâm măng khô nhanh mềm</h1>" in c.doc(T) and "* Sửa bài viết" in c.ra and list(tu["anh"]) == [ANH2] and not c.co(f"assets/img/{a1}.webp") and not c.co(f"assets/img/960/{a1}.webp") and than(c, T).count("<img") == 2, c.ra
     c.anh(ANH3, 500, 400); c.luot(ds, bai=[sua, moi], TRE="4000"); assert c.moi and than(c, T).count("<img") == 3 and c.co("assets/img/" + json.loads(c.doc("_src/bai_viet.json"))["anh"][ANH3] + ".webp"), c.ra
-    for hong in ("mat mang", "<html>lỗi</html>", '{"ok":false}', '{"ok":true,"tong":0,"posts":[]}', '{"ok":true,"tong":2,"posts":["x"]}'):
-        c.luot(ds, bai=hong); assert not c.moi and "lượt sau thử lại: {'bai_viet'" in c.ra, c.ra
+    for hong in ("mat mang", "<html>lỗi</html>", '{"ok":false}', '{"ok":true,"tong":0,"posts":[]}', '{"ok":true,"tong":2,"posts":["x"]}', '{"ok":true,"tong":2,"posts":[],"an":null}', '{"ok":true,"tong":2,"posts":[],"an":[["x"]]}'):
+        c.luot(ds, bai=hong); assert not c.moi and "lượt sau thử lại: {'bai_viet'" in c.ra and "Traceback" not in c.ra, c.ra
     c.luot(goc, bai=json.dumps({"ok": True, "tong": 2, "posts": []}))  # ẩn hết bài, ẩn cả sản phẩm mà bài dẫn tới: web trở lại như chưa từng có bài nào
     con = [f for f in c.git("ls-files").splitlines() if f not in dau]; assert c.moi and not con and not c.that(T) and "* Gỡ bài viết: Ngâm măng khô nhanh mềm" in c.ra, (con, c.ra)
     for f in ("index.html", DS, "assets/bai-viet.json", "_src/bai_viet.json"): assert c.doc(f) == open(c.t + "/goc/" + f, encoding="utf-8").read(), f
@@ -217,6 +217,38 @@ def bai_la():
     assert 'class="yt doc" data-vid="AAAAAAAAAAA"' in than(c, "kien-thuc/bai-4.html") and 'class="yt" data-vid="CCCCCCCCCCC"' in than(c, "kien-thuc/bai-5.html") and "<figure" not in than(c, "kien-thuc/bai-8.html") and 'data-vid="ZZZZZZZZZZZ"' in than(c, "kien-thuc/bai-9.html")
     loc = re.findall(r'data-slug="([^"]*)"', c.doc("kien-thuc/index.html")); assert loc == ["chon-giong", "ky-thuat-trong", "cham-soc", "thu-hoach", "dat-giong", "an-uong", "che-bien-mang"], loc
     c.luot(goc, bai=ds + hong); assert not c.moi, c.ra
+    c.dep()
+
+def bai_cu():
+    """15 bài viết tay cũng sửa, ẩn được. Lưu lại không đổi chữ nào thì trang y nguyên. Sửa thì chỉ bài đó đổi, đứng chỗ cũ, giữ ngày đăng và các video sau.
+    Ẩn thì trang và mọi link tới nó mất, hiện lại thì trở lại đúng như cũ. Bản sửa hỏng thì khách vẫn thấy bản cũ."""
+    c = CuaHang(); sp_ = list(c.sp.values()); goc = lambda f: open(f"{c.t}/goc/{f}", encoding="utf-8").read(); T = lambda b: f"kien-thuc/{b['diaChi']}.html"
+    luc = int((time.time() - 5 * 3600) * 1000); g = {b["diaChi"]: {**b, "dang": luc, "capNhat": luc} for b in json.loads(goc("assets/bai-cu.json"))}; thu_tu = lambda: [x["diaChi"] for x in json.loads(c.doc("assets/bai-viet.json"))]
+    tra = lambda ds, *an: json.dumps({"ok": True, "tong": len(ds) + len(an), "an": ["CU-" + x for x in an], "posts": [b for b in ds if b["id"][3:] not in an]})
+    than_goc = lambda b: re.search(r'<div class="wrap narrow post-body">(.*?)<div class="cta-box">', goc(T(b)), re.S)[1]
+    link_toi = lambda x: [f for f in c.git("ls-files", "*.html").splitlines() if re.search(rf'href="[^"]*{x}\.html', c.doc(f))]
+    assert len(g) == 15 and all(b["id"] == "CU-" + x and b["video"] and "../" not in b["html"] and "class=\"facts" not in b["html"] for x, b in g.items())
+    c.luot(sp_, bai=tra(list(g.values()))); assert c.moi and c.git("diff", "--name-only", "HEAD~1").splitlines() == ["_src/bai_viet.json", "assets/bai-cu.json", "assets/bai-viet.json"] and "* Sửa" not in c.ra and c.doc("assets/bai-cu.json") == "[]\n", c.ra
+    assert [(x["id"], x["luc"]) for x in json.loads(c.doc("assets/bai-viet.json"))] == [("CU-" + x, luc) for x in g]
+    # sửa một bài: có ba ô số liệu, hai video, nằm trong chân trang và trang chủ
+    h = g["cach-dao-ho-trong-tre"]; s = {**h, "tieuDe": "Đào hố trồng tre đúng cách", "nhom": "Chăm sóc", "html": h["html"] + "<p>Câu mới thêm.</p>", "capNhat": luc + 1000}
+    c.luot(sp_, bai=tra([s])); t, m = c.doc(T(h)), goc(T(h)); ld = next(json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t) if '"Article"' in x)
+    assert c.moi and "* Sửa bài viết Đào hố trồng tre đúng cách (kien-thuc/cach-dao-ho-trong-tre.html)" in c.ra and "Đào hố trồng tre đúng cách</h1>" in t and "Câu mới thêm." in t and '<li><strong><span class="nb">50–60 cm</span></strong>: độ sâu hố</li>' in t, c.ra
+    pill = re.compile(r'<a class="pill" href="([^"]+)'); assert pill.findall(t) == pill.findall(m) and len(pill.findall(t)) == 2 and ld["datePublished"] == "2026-12-08T13:51:12+07:00" < ld["dateModified"] and ld["image"] == [f"{WEB}assets/img/{pill.findall(m)[0][-11:]}.webp"], ld
+    assert thu_tu() == list(g) and all("Đào hố trồng tre đúng cách" in c.doc(f) and h["tieuDe"] not in c.doc(f) for f in ("index.html", "kien-thuc/index.html", "san-pham.html")) and all(than(c, T(b)) == than_goc(b) for b in g.values() if b != h)
+    s2 = {**s, "video": "", "bia": DRIVE.format(ANH1), "capNhat": int(time.time() * 1000)}; c.luot(sp_, bai=tra([s2])); assert not c.moi and "chờ ảnh. Giữ bản đang có" in c.ra, c.ra  # bỏ video, thay bằng ảnh bìa
+    c.anh(ANH1, 1600, 1000); c.luot(sp_, bai=tra([s2])); t = than(c, T(h)); assert c.moi and 'class="yt' not in t and "Xem video gốc" not in t and t.count("<img") == 1, c.ra
+    # ẩn: bài đang được trang chủ, chân trang và bài khác dẫn tới. Máy chủ bản cũ không nói bài nào ẩn thì vẫn ẩn. Bài mới được dùng lại địa chỉ của bài đã ẩn
+    A, B = "sai-lam-khi-chon-mua-giong-tre", "cach-thay-lua-tre"; assert len(link_toi(A)) > 9 and link_toi(B)
+    c.luot(sp_, bai=tra(list(g.values()), A, B)); assert c.moi and not c.co(T(g[A])) and not c.that(T(g[A])) and not link_toi(A) and not link_toi(B) and A not in c.doc("sitemap.xml") and "* Gỡ bài viết: " + g[A]["tieuDe"] in c.ra and "13 bài" in c.doc("index.html") and g[A]["tieuDe"] not in c.doc("assets/bai-cu.json"), (link_toi(A), c.ra)
+    assert thu_tu() == [x for x in g if x not in (A, B)] and than(c, T(h)) == than_goc(h)
+    c.luot(sp_, bai=[b for x, b in g.items() if x not in (A, B)]); assert not c.moi, c.ra
+    c.luot(sp_, bai=tra([bv("BV1", "Bài viết lại từ đầu", B, video="https://youtu.be/kQYGSiLfK2Q")], A, B)); assert c.moi and "Bài viết lại từ đầu</h1>" in c.doc(T(g[B])) and thu_tu()[0] == B and link_toi(B), c.ra
+    c.luot(sp_, bai=tra(list(g.values()))); assert c.moi and c.doc(T(g[A])) == goc(T(g[A])) and than(c, T(g[B])) == than_goc(g[B]) and thu_tu() == list(g), c.ra  # hiện lại: giữ cả ngày cập nhật cũ
+    # đổi địa chỉ thì không nhận, bản sửa không đạt bài kiểm tra thì khách vẫn thấy bản cũ
+    c.sua("_src/thu/so-seo.py", "    for l in loi: print", """    loi.extend(f"{p}: link hỏng thu.html" for p in D if "XHỎNGX" in D[p]["chu"])\n    for l in loi: print"""); c.git("fetch", "-q", o="/web")
+    c.luot(sp_, bai=tra([{**g[A], "diaChi": "dia-chi-khac"}, {**g[B], "html": "<p>XHỎNGX</p>", "capNhat": luc + 5}, *[b for x, b in g.items() if x not in (A, B, "cach-dao-ho-trong-tre")], {**s, "capNhat": luc + 9}]))
+    assert c.moi and not c.co("kien-thuc/dia-chi-khac.html") and "địa chỉ khác với bài gốc" in c.ra and "XHỎNGX" not in c.doc(T(g[B])) and "Câu mới thêm." in c.doc(T(h)) and c.doc(T(g[A])).count(g[A]["tieuDe"]) > 1 and [x[1] for x in c.ghi()] == ["pages/builds", "issues"] and "“" + g[B]["tieuDe"] + "”" in c.ghi()[1][2]["body"], (c.goi, c.ra)
     c.dep()
 
 def viet_tay():
@@ -351,7 +383,7 @@ def kenh_video():
     c.dep()
 
 if __name__ == "__main__":
-    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, truc_trac, tach_muc, kenh_video)}
+    NHOM = {f.__name__: f for f in (doi_song, viet_tay, ten_la, bai_viet, bai_la, bai_cu, truc_trac, tach_muc, kenh_video)}
     with concurrent.futures.ThreadPoolExecutor() as ex:
         viec = {n: ex.submit(NHOM[n]) for n in sys.argv[1:] or NHOM}
         hong = 0

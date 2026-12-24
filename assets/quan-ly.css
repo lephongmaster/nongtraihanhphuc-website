@@ -177,7 +177,6 @@ details.adv summary{padding:.6rem 0}
 textarea.in.tt{min-height:96px}
 .imgs.bia:not(.first){grid-template-columns:minmax(0,380px)}.bia .im{aspect-ratio:16/10}
 .pv .acard-img>div{display:contents}
-.ql .cu-h{margin:2rem 0 .8rem}
 a.row-t{text-decoration:none}
 
 /* video */

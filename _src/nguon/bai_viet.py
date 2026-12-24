@@ -3,19 +3,21 @@
 - _src/bai_viet.json: các bài để build.py dựng trang ("bai", mới nhất đứng đầu, cùng kiểu với ARTICLES trong content.py) và tên ảnh đã chép về web ("anh"),
 - assets/img: ảnh trong bài, ảnh bìa, ảnh bìa video.
 Bài bị ẩn hoặc xóa thì trang của nó không còn, hiện lại thì trang trở lại đúng địa chỉ cũ.
+Các bài viết tay trong ARTICLES cũng sửa, ẩn được: khi đó chúng có một dòng trong trang quản lý, mã CU-<địa chỉ>, và bản đó thay cho bản trong content.py.
 Một bài có gì chưa ổn (ảnh chưa chép được, thiếu nội dung) thì chỉ bài đó giữ bản đang có trên web, các bài khác và sản phẩm vẫn lên bình thường.
 Chủ web chưa cho bài viết tự lên web (BAI_VIET_TU_LEN trong content.py) thì phải có DUA_BAI_VIET=true mới đọc.
 Chạy tay: DUA_BAI_VIET=true python3 _src/nguon/bai_viet.py"""
-import datetime, html, json, os, re, sys, time, unicodedata
+import datetime, html, json, os, re, sys, time, unicodedata, urllib.parse
 from html.parser import HTMLParser
 from chung import SRC, de_nguyen, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, slug, tai_json
 sys.path.insert(0, SRC)
-from content import ARTICLES, BAI_VIET_TU_LEN
+from content import ARTICLES, BAI_VIET_TU_LEN, DOMAIN, ma_bai_cu
 
 VN = datetime.timezone(datetime.timedelta(hours=7))
 CHO_ANH = 3600   # giây. Bài vừa lưu mà ảnh chưa chép được thì chờ các lượt sau; quá lâu thì đăng bài, bỏ ảnh hỏng
 TOI_DA = 300     # giây. Lượt này đã chép ảnh lâu thế thì các bài mới còn lại để lượt sau, khỏi quá giờ rồi mất hết
 BAT_DAU = time.time()
+CU = {ma_bai_cu(a["slug"]): a for a in ARTICLES}
 
 class ChuaDuoc(Exception):
     """Bài này để lượt sau."""
@@ -115,25 +117,38 @@ def viet(ks, ten_anh):
         ra.append(f'<{the}{lop}>{chu}{"</a>" if link else ""}</{the}>')
     return "".join(ra) + (f"</{ds}>" if ds else "")
 
+def bai_goc(a):
+    """Một bài trong ARTICLES -> bản để mở trong khung soạn của trang quản lý. Ba ô số liệu (lớp facts) thành gạch đầu dòng vì khung soạn không có kiểu này."""
+    t = re.sub(r'<div class="facts">(.*?)</div></div>', lambda m: "<ul>" + re.sub(r"<div><b>(.*?)</b><span>(.*?)</span>(</div>)?", r"<li><strong>\1</strong>: \2</li>", m[1]) + "</ul>", a["body"])
+    t = re.sub(r'<a href="([^"]*)"', lambda m: f'<a href="{urllib.parse.urljoin(f"https://{DOMAIN}/kien-thuc/", m[1])}"', t)
+    return {"id": ma_bai_cu(a["slug"]), "tieuDe": a["title"], "nhom": a["cat"], "tomTat": a["summary"], "diaChi": a["slug"], "html": viet(Doc(t).ks, {}), "bia": "", "video": "https://youtu.be/" + a["videos"][0]}
+
+def nhu_goc(b, a):
+    """Bản đã lưu b còn y như bài viết tay a không: chủ web lưu lại mà không đổi gì, hoặc ẩn rồi hiện lại."""
+    g = bai_goc(a)
+    return [b["title"], b["cat"], b["summary"], b["body"], b["bia"], b["videos"]] == [g["tieuDe"], g["nhom"], g["tomTat"], g["html"], "", a["videos"][:1]]
+
 # ---------------- Một bài ----------------
 def tai_ds(dang_co):
-    """Các bài đang cho hiện. None: máy chủ quản lý là bản cũ, chưa có phần bài viết."""
+    """(các bài đang cho hiện, mã các bài viết tay đang bị ẩn). None: máy chủ quản lý là bản cũ, chưa có phần bài viết."""
     try: d = tai_json(link_quan_ly() + "?bai=1", 20_000_000)
     except (OSError, ValueError) as e: loi_nguon(f"không đọc được bài viết: {e}")
     if not isinstance(d, dict) or not d.get("ok"): loi_nguon("máy chủ báo lỗi khi đọc bài viết")
     if "posts" not in d: return None
-    if not isinstance(d["posts"], list) or not all(isinstance(p, dict) for p in d["posts"]): loi_nguon("danh sách bài viết có dữ liệu lạ")
+    an = d.get("an", [b["id"] for b in dang_co if b.get("an")])  # máy chủ không nói bài nào ẩn (bản cũ) thì giữ như đang có
+    if not all(isinstance(ds, list) and all(isinstance(x, kieu) for x in ds) for ds, kieu in ((d["posts"], dict), (an, str))): loi_nguon("danh sách bài viết có dữ liệu lạ")
     if dang_co and not d.get("tong"): loi_nguon("bảng bài viết trống trơn, trong khi web đang có bài")  # chủ web ẩn hết bài thì "tong" vẫn khác 0
-    return d["posts"]
+    return d["posts"], [ma for ma in an if ma in CU]
 
 def gio(ms):
     return datetime.datetime.fromtimestamp(ms / 1000, VN).isoformat(timespec="seconds")
 
-def mot_bai(p, cu, da_dung, ten, moi_chep):
+def mot_bai(p, cu, trung, ten, moi_chep):
     """Một bài trong danh sách -> một mục như trong ARTICLES, thêm id, bia (tên ảnh bìa chủ web chọn), dang (lúc đăng), luc (lần lưu cuối, trang quản lý so
-    để biết bản mới đã lên web chưa). ten: mã ảnh -> tên trên web, chép thêm ảnh nào thì ghi vào đó và vào moi_chep."""
+    để biết bản mới đã lên web chưa). trung(mã, địa chỉ): bài khác đã dùng địa chỉ này chưa. ten: mã ảnh -> tên trên web, chép thêm ảnh nào thì ghi vào đó và vào moi_chep."""
     tieu_de, nhom, tom_tat, dia_chi = (mot_dong(p.get(k)) for k in ("tieuDe", "nhom", "tomTat", "diaChi")); luc = int(p.get("capNhat") or 0)
-    if dia_chi in da_dung: raise ChuaDuoc(f"địa chỉ {dia_chi} đã có bài khác dùng")
+    if trung(mot_dong(p["id"]), dia_chi): raise ChuaDuoc(f"địa chỉ {dia_chi} đã có bài khác dùng")
+    if CU.get(mot_dong(p["id"]), {}).get("slug", dia_chi) != dia_chi: raise ChuaDuoc("địa chỉ khác với bài gốc")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", dia_chi) or dia_chi == "index": raise ChuaDuoc(f"địa chỉ trang lạ {dia_chi!r}")
     ks = Doc(str(p.get("html") or "")).ks
     if len(tieu_de) < 2 or not nhom or len(tom_tat) < 50 or not any(k["the"] != "figure" for k in ks): raise ChuaDuoc("thiếu tiêu đề, nhóm, tóm tắt hoặc nội dung")
@@ -162,31 +177,38 @@ def mot_bai(p, cu, da_dung, ten, moi_chep):
 def ke(cu, moi):
     """Kể thay đổi bằng lời, thành ghi chú trong lịch sử của web."""
     a, b = ({x["id"]: x for x in ds} for ds in (cu, moi))
-    for ma, x in b.items():
-        ten, bo_luc = f'{x["title"]} (kien-thuc/{x["slug"]}.html)', lambda v: {k: v[k] for k in v if k != "luc"}
-        if ma not in a: print("* Đăng bài viết", ten)
-        elif a[ma] != x: print("* Sửa bài viết" if bo_luc(a[ma]) != bo_luc(x) else "* Lưu lại, không đổi chữ nào, bài viết", ten)
-    for ma in a.keys() - b.keys(): print("* Gỡ bài viết:", a[ma]["title"])
+    hien = lambda d, ma: not d[ma].get("an") if ma in d else ma in CU  # bài có trang trên web không
+    bo_luc = lambda x: {k: v for k, v in x.items() if k != "luc"}
+    for ma in dict.fromkeys([*b, *a]):
+        x, y = a.get(ma, {}), b.get(ma, {}); ten = (y or x)["title"]; trang = f'(kien-thuc/{(y or x)["slug"]}.html)'
+        if x == y: continue
+        if not hien(b, ma): print("* Gỡ bài viết:", ten)
+        elif not hien(a, ma): print("* Đăng bài viết", ten, trang)
+        else: print("* Lưu lại, không đổi chữ nào, bài viết" if (bo_luc(x) == bo_luc(y) if x and y else nhu_goc(x or y, CU[ma])) else "* Sửa bài viết", ten, trang)
 
 def main():
     if not BAI_VIET_TU_LEN and os.environ.get("DUA_BAI_VIET") != "true": return print("Chủ web chưa cho bài viết tự lên web, bỏ qua")
     kho = doc_json("bai_viet.json", {"bai": [], "anh": {}}); cu = kho["bai"]
     ds = tai_ds(cu)
     if ds is None: return print("Máy chủ quản lý chưa có phần bài viết")
-    truoc, da_dung, ten, moi_chep, moi, giu = {b["id"]: b for b in cu}, {a["slug"] for a in ARTICLES}, dict(kho["anh"]), set(), [], de_nguyen()
+    ds, an = ds
+    truoc, da_dung, ten, moi_chep, moi, giu = {b["id"]: b for b in cu}, {a["slug"]: ma for ma, a in CU.items() if ma not in an}, dict(kho["anh"]), set(), [], de_nguyen()  # da_dung: địa chỉ -> mã bài
+    trung = lambda ma, dia_chi: da_dung.get(dia_chi, ma) != ma
     for p in ds:
         ma = mot_dong(p.get("id"))
         if not ma or ma in {b["id"] for b in moi}: print("Bỏ qua một dòng không có mã hoặc trùng mã:", mot_dong(p.get("tieuDe"))); continue
         try:
             if ma in giu: raise ChuaDuoc("chưa đạt bài kiểm tra")
-            b = mot_bai(p, truoc.get(ma, {}), da_dung, ten, moi_chep)
+            b = mot_bai(p, truoc.get(ma, {}), trung, ten, moi_chep)
         except Exception as e:  # dữ liệu lạ kiểu gì cũng chỉ bài này phải chờ
-            b = truoc.get(ma) if truoc.get(ma, {}).get("slug") not in da_dung else None
+            b = truoc.get(ma); b = None if b and trung(ma, b["slug"]) else b
             print(f"Bài {ma} {mot_dong(p.get('tieuDe'))!r}: {e}.", "Giữ bản đang có trên web" if b else "Chưa lên web", "và thử lại ở lượt sau")
-        if b: moi.append(b); da_dung.add(b["slug"])
-    moi += [b for ma, b in truoc.items() if ma in giu - {mot_dong(p.get("id")) for p in ds} and b["slug"] not in da_dung]
-    moi.sort(key=lambda b: b["dang"], reverse=True)
-    dung = {b["bia"] for b in moi} | set(re.findall(r'<img src="([^"]+)"', "".join(b["body"] for b in moi)))  # tính cả ảnh của bản cũ đang giữ lại
+        if b: moi.append(b); da_dung[b["slug"]] = ma
+    con = {mot_dong(p.get("id")) for p in ds}
+    moi += [b for ma, b in truoc.items() if ma in giu - con and not trung(ma, b["slug"])]
+    moi += [{"id": ma, "slug": CU[ma]["slug"], "title": CU[ma]["title"], "an": True} for ma in an if ma not in giu | con]
+    moi.sort(key=lambda b: b.get("dang", ""), reverse=True)
+    dung = {b.get("bia") for b in moi} | set(re.findall(r'<img src="([^"]+)"', "".join(b.get("body", "") for b in moi)))  # tính cả ảnh của bản cũ đang giữ lại
     anh = {k: t for k, t in ten.items() if t in dung}
     for t in (set(kho["anh"].values()) | moi_chep) - dung:
         import anh as A

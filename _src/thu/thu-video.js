@@ -78,10 +78,10 @@ async function web(b,U,ten,vp){
   const tong=await g.locator('#video .g-item').count();for(let i=0;i<40&&await g.locator('#video [data-them]:visible').count();i++)await g.click('#video [data-them]');
   A.equal((await o('#video')).length,tong,'"Xem thêm video" phải hiện hết');A.equal(Number((await g.textContent('.page-hero a[href="#video"]')).match(/\d+/)[0]),tong);
   for(const n of await g.locator('#video [data-f]').evaluateAll(b=>b.map(e=>e.dataset.f))){await g.click(`#video [data-f="${n}"]`);x=await o('#video');A(x.length>0,n);A(n==='all'||x.every(e=>e.n.includes(n)),n+' lẫn nhóm khác')}
-  for(const s of await g.locator('#catf [data-slug]').evaluateAll(b=>b.map(e=>e.dataset.slug))){await g.click(`#catf [data-slug="${s}"]`);
-   const co=await g.locator(`#video [data-f="${s}"]`).count();A.equal(await g.isVisible('#video'),!!co);if(co)A((await o('#video')).every(e=>e.n.includes(s)))}
+  let s1='';for(const s of await g.locator('#catf [data-slug]').evaluateAll(b=>b.map(e=>e.dataset.slug))){await g.click(`#catf [data-slug="${s}"]`);
+   const co=await g.locator(`#video [data-f="${s}"]`).count();A.equal(await g.isVisible('#video'),!!co);if(co){s1=s1||s;A((await o('#video')).every(e=>e.n.includes(s)))}}
   await g.click('#catf [data-c="all"]');A(await g.isVisible('#video'));
-  const s1=await g.locator('#video [data-f]').nth(1).getAttribute('data-f');await g.goto(U+'thu-vien.html');await g.goto(U+'kien-thuc/#'+s1);await g.waitForTimeout(150);A((await o('#video')).every(e=>e.n.includes(s1)),'mở link theo nhóm')}
+  if(s1){await g.goto(U+'thu-vien.html');await g.goto(U+'kien-thuc/#'+s1);await g.waitForTimeout(150);A((await o('#video')).every(e=>e.n.includes(s1)),'mở link theo nhóm')}}
  // trang Vườn bà con
  await g.goto(U+'thu-vien.html');await anh('vườn bà con');await tran('vườn bà con');
  for(const n of ['visit','delivery','harvest']){await g.click(`[data-f="${n}"]`);const x=[...await o('.gmoi'),...await o('.gallery')];A(x.length&&x.every(e=>e.n.includes(n)),n)}

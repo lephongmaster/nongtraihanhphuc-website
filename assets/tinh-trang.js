@@ -24,8 +24,11 @@
     }).join('');
   }
   window.TINH_TRANG = function (app, esc) {
+    if (window.SHOP_DEMO) return; // bản xem thử không gọi ra ngoài
+    var dau = app.querySelector('.ql-head');
     hoi().then(function (k) {
-      var dau = app.querySelector('.ql-head'); if (!dau || app.querySelector('.tt')) return;
+      if (!app.contains(dau)) return; // đã chuyển sang mục khác
+      var cu = app.querySelector('.tt'); if (cu) cu.remove();
       var d = document.createElement('div'), nghi = Date.now() - k.xong > NGHI && !k.dang; d.className = 'tt ' + (k.thu || nghi ? 'note' : 'hint');
       d.innerHTML = k.thu ? loiMay(k.thu, esc)
         : nghi ? '<p>Máy tự cập nhật web đang nghỉ' + (k.xong ? ' từ ' + gio(k.xong) : '') + '. Web vẫn chạy, chỉ có bài và trang sản phẩm mới phải chờ.</p><p>Cho máy chạy lại: mở <a href="https://github.com/' + KHO + '/actions/workflows/tu-dong.yml" target="_blank" rel="noopener">trang của máy</a>, đăng nhập GitHub, có nút “Enable workflow” thì bấm, rồi bấm “Run workflow” hai lần.</p>'
