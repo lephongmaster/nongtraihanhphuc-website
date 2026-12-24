@@ -56,13 +56,14 @@
   }
   // Ảnh bìa video, thử theo cùng thứ tự với shop.js. YouTube trả ảnh xám 120x90 khi thiếu nên phải xem cả kích thước.
   var YT_ANH = ['oardefault', 'oar2', 'maxresdefault', 'hq720', 'hqdefault'], ytOk = {}; // ytOk: ảnh đã tìm được, để bản xem trước không dò lại mỗi lần gõ chữ
-  function ytImg(v) { return '<img src="' + (ytOk[v] || 'assets/img/' + v + '.webp') + '" data-yt="' + v + '" alt="">'; }
+  function ytImg(v, k) { return '<img src="' + (ytOk[v] || (k >= 0 ? anhYt(v, k) : 'assets/img/' + v + '.webp')) + '" data-yt="' + v + '" data-f="' + (k >= 0 ? k + 1 : 0) + '" alt="">'; } // k: bỏ qua ảnh trên web, thử từ ảnh thứ k của YouTube
+  function anhYt(v, k) { return 'https://i.ytimg.com/vi/' + v + '/' + YT_ANH[k] + '.jpg'; }
   function ytNext(e) {
     var im = e.target, f = +(im.dataset.f || 0);
     if (!im.dataset.yt || f > YT_ANH.length) return;
     if (e.type === 'load' && im.naturalWidth > 120) { ytOk[im.dataset.yt] = im.getAttribute('src'); return; }
     im.dataset.f = f + 1;
-    im.src = f < YT_ANH.length ? 'https://i.ytimg.com/vi/' + im.dataset.yt + '/' + YT_ANH[f] + '.jpg' : 'assets/logo-mark.png';
+    im.src = f < YT_ANH.length ? anhYt(im.dataset.yt, f) : 'assets/logo-mark.png';
   }
   app.addEventListener('load', ytNext, true);
   app.addEventListener('error', ytNext, true);
@@ -88,7 +89,8 @@
   }
   function xong() { if (!--dangGhi && !S.luc) lamMoi(); }
   function lanLuot(k, viec) { // việc của cùng một món, một bài, một đơn làm lần lượt: bấm liền hai cái thì cái sau chờ cái trước xong, kẻo máy chủ làm ngược thứ tự
-    var p = (cuoi[k] || Promise.resolve()).then(viec); cuoi[k] = p.catch(function () {}); return p;
+    ghi++; dangGhi++; // đếm từ lúc xếp hàng, kẻo lấy lại dữ liệu lúc còn việc chờ gửi
+    var p = (cuoi[k] || Promise.resolve()).then(viec); cuoi[k] = p.catch(function () {}); p.then(xong, xong); return p;
   }
   function goi(action, data) {
     if (DEMO) return demoApi(action, data || {});
@@ -594,11 +596,11 @@
   var nhap = BAN_NHAP({ $: $, esc: esc, get: get, set: set, toast: toast }, K_DRAFT);
   var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, lanLuot: lanLuot, toast: toast, nghi: nghi, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, taiAnh: taiAnh, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
     trangCua: function (id) { return TRANG[id]; } });
-  var vid = VIDEO({ S: S, app: app, $: $, esc: esc, plain: plain, api: function (viec, d) { return lanLuot(d.id, function () { return api(viec, d); }); }, toast: toast, fail: fail, ytImg: ytImg, closeMenu: closeMenu, DEMO: DEMO });
+  var vid = VIDEO({ S: S, app: app, $: $, esc: esc, plain: plain, api: function (viec, d) { return lanLuot('video', function () { return api(viec, d); }); }, toast: toast, fail: fail, ytImg: ytImg, closeMenu: closeMenu, DEMO: DEMO }); // trả lời liền mấy chục video thì gửi lần lượt: gửi cùng lúc thì máy chủ báo bận
   function route() {
     if (!S.ready) return;
     closeMenu();
-    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h), vd = !!S.videos && h === 'video';
+    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h), vd = !!S.videos && /^video(?:-cu)?$/.test(h);
     var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; nav.children[2].hidden = !S.videos; // máy chủ bản cũ chưa có phần bài viết, phần video
     document.getElementById('ql-out').hidden = !!DEMO;
     [!od && !bv && !vd, bv, vd, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
@@ -607,7 +609,7 @@
     else {
       E = null;
       if (bv) { if (h === 'bai-viet') bai.ds(); else bai.mo(h === 'viet-bai' ? null : decodeURIComponent(h.slice(8))); }
-      else if (vd) vid.ds();
+      else if (vd) vid.ds(h === 'video-cu' && 'cu');
       else if (od) viewOrders(); else { viewList(); vid.ve(); }
     }
     vid.tai(); // có video mới đang chờ trả lời thì hỏi

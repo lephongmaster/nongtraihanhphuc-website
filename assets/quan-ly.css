@@ -186,13 +186,19 @@ a.row-t{text-decoration:none}
 .hoi{display:grid;grid-template-columns:184px minmax(0,1fr);gap:1rem 1.3rem;background:#fff;border-radius:22px;padding:1.2rem 1.3rem;box-shadow:inset 0 0 0 2px var(--gold)}
 .hoi small{color:var(--muted)}
 .hoi h3{font-size:1.12rem;line-height:1.4;margin:.15rem 0 .8rem;overflow-wrap:anywhere}
+.hoi p{margin:-.4rem 0 .8rem;color:#9a4a10;font-weight:600;font-size:.95rem}
 .hoi .in{max-width:360px}
 .hoi-a{position:relative;grid-row:span 2;align-self:start;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--sand)}
+.hoi-a.ng{aspect-ratio:16/9}
 .hoi-a img{width:100%;height:100%;object-fit:cover}
 .hoi-a span{position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(10,25,16,.72);color:#fff;padding-left:3px}
 .hoi-n{display:flex;flex-wrap:wrap;gap:.6rem;align-self:end}
 .hoi-n b{flex:1 0 100%;font-size:1.08rem}
 .menu-pop .f{margin:.3rem 1em .8rem}
+.rows:has(.hoi){gap:10px}@media (min-width:1000px){.rows:has(.hoi){grid-template-columns:1fr 1fr}}
+#vd-cu p{margin:0}#vd-cu p.note{margin-bottom:1rem}
+#vd-cu div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem 1.2rem}
+#vd-them .plus+.plus{margin-left:.5rem}
 #vd-bo{margin-top:1.6rem}
 #vd-bo .row{background:#fff}#vd-bo .plus{margin:0}
 #vd-bo small::first-letter{text-transform:uppercase}
@@ -244,6 +250,7 @@ a.row-t{text-decoration:none}
  .so-n{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1.1rem;padding-inline:1.1rem}
  .so-b.post-body{padding:.9rem 1rem}
  .hoi{grid-template-columns:112px minmax(0,1fr);gap:.9rem 1rem;padding:1.1rem}
+ .hoi:has(.ng){grid-template-columns:minmax(0,1fr)}
  .hoi-a{grid-row:auto}.hoi-n{grid-column:1/-1}.hoi-n .btn{flex:1 1 auto}
 }
 @media (min-width:641px){.row .side{display:contents}}

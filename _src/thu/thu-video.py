@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Thử nguồn video (nguon/video.py) bằng dữ liệu giả: không vào mạng, không ghi gì vào kho mã.
 Chạy: python3 _src/thu/thu-video.py  (đạt thì in "VIDEO OK")"""
-import contextlib, copy, datetime, http.server, io, json, os, subprocess, sys, tempfile, threading
+import contextlib, copy, datetime, http.server, io, json, os, re, subprocess, sys, tempfile, threading, urllib.error
 sys.dont_write_bytecode = True
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
@@ -38,11 +38,12 @@ class Thu:
     def chay(self, d, gio=GIO, **k):
         anh.IMG = anh.anh_nho.IMG = self.anh
         with contextlib.redirect_stdout(io.StringIO()): doi, ke = V.dong_bo(copy.deepcopy(d), NHOM, copy.deepcopy(self.tl), self.tep, self.lam, gio, bo=BO, **k)
-        self.kho = json.load(open(self.tep, encoding="utf-8")) if os.path.exists(self.tep) else {"video": [], "cho": [], "bo_qua": [], "vuong": {}}
+        self.kho = json.load(open(self.tep, encoding="utf-8")) if os.path.exists(self.tep) else {"video": [], "cho": [], "bo_qua": [], "cu": [], "vuong": {}}
         self.ds = {v["id"]: v for v in self.kho["video"]}
         return doi, "\n".join(ke)
     def web(self): return {int(m[-6:]): "+".join(v["nhom"]) for m, v in self.ds.items()}
     def cho(self): return {int(v["id"][-6:]): "+".join(v["nhom"]) for v in self.kho["cho"]}
+    def cu(self): return {v["id"]: v.get("ly_do") or "+".join(v["nhom"]) for v in self.kho["cu"]}
 
 
 # 1. Chủ web bấm "Có" thì video vào đúng nhóm, tên gọn, có ảnh bìa đủ cỡ, mới nhất đứng đầu
@@ -68,14 +69,14 @@ doi, ke = t.chay(dl(A, cham_soc=[ma(1)], delivery=[ma(2)]))
 assert "* Đổi tên video: Trồng tre đúng cách" in ke and "* Chuyển nhóm video: Trồng tre đúng cách (Chăm sóc)" in ke
 assert doi and t.ds[ma(1)]["t"] == "Trồng tre đúng cách" and t.ds[ma(1)]["nhom"] == ["cham-soc"] and t.ds[ma(2)]["nhom"] == ["delivery"] and len(t.da_lam) == 2
 
-# 3b. Chưa trả lời thì không video nào lên. Chỉ hỏi video hợp với web; không hợp thì kể riêng; video cũ, video hội viên thì không hỏi
+# 3b. Chưa trả lời thì không video nào lên. Chỉ hỏi video hợp với web; không hợp thì kể riêng; video cũ thì để ở "cu"; video hội viên thì không nhắc tới
 t = Thu(); hop = "Cách trồng Tre Tứ Quý trên đất phèn #tretuquy"
 B = {ma(1): vid("Giao 1200 cây giống Tre Tứ Quý về Đắk Lắk #tretuquy"), ma(2): vid("Tại sao măng Tre Tứ Quý lên quá nhỏ? #mangtre #tretuquy"),
      ma(3): vid("Nuôi dê dưới tán Tre Tứ Quý #tretuquy"), ma(4): vid("Cách chăm sóc mai tứ quý #tretuquy"), ma(5): vid("Một ngày ở vườn Tre Tứ Quý #tretuquy"),
      ma(6): vid(hop, dang=V.TU_NGAY), ma(7): vid(hop, hoiVien=True), ma(8): vid(hop, dang="2026-12-21T11:00:32Z"), ma(9): vid(hop, kenh="UCkhac")}
 doi, ke = t.chay(dl(B)); assert doi and not t.ds and t.cho() == {1: "delivery", 2: "cham-soc", 5: "", 8: "ky-thuat-trong"} and [v["id"] for v in t.kho["bo_qua"]] == [ma(4), ma(3)], (t.kho, ke)
 assert "* Chờ chủ web trả lời: Giao 1200 cây giống Tre Tứ Quý về Đắk Lắk (Giao giống)" in ke and "* Chờ chủ web trả lời: Một ngày ở vườn Tre Tứ Quý (chưa rõ nhóm)" in ke and "* Không hỏi vì không hợp với web: Nuôi dê dưới tán Tre Tứ Quý (nói chuyện khác: nuôi)" in ke
-assert "* Thêm" not in ke and "(đang dành cho hội viên)" in ke and all(x not in open(t.tep, encoding="utf-8").read() for x in (ma(6), ma(7), ma(9))) and not t.da_lam
+assert "* Thêm" not in ke and "(đang dành cho hội viên)" in ke and all(x not in open(t.tep, encoding="utf-8").read() for x in (ma(7), ma(9))) and not t.da_lam and t.cu() == {ma(6): "ky-thuat-trong"}, t.kho["cu"]
 doi, ke = t.chay(dl(B)); assert not doi and "* " not in ke, ke
 # Có thì lên, đúng nhóm chủ web chọn. Không thì thôi. Chưa trả lời thì vẫn chờ. Video máy bỏ qua mà chủ web muốn thì cũng lên
 t.tl = {ma(1): CO(), ma(2): KHONG, ma(5): CO("visit"), ma(3): CO("cham-soc", "harvest")}
@@ -89,13 +90,14 @@ _, ke = t.chay(dl(B), GIO + phut(17)); assert 2 not in t.web() and 2 in t.cho() 
 # Đã có câu "Có" thì đổi tên thành gì cũng ở lại; rời nhóm trên YouTube cũng ở lại
 B[ma(5)]["ten"] = "Nuôi ong lấy mật"; _, ke = t.chay(dl(B)); assert t.web()[5] == "thu-hoach" and "* Đổi tên video: Nuôi ong lấy mật" in ke, ke
 # Danh sách phát trên YouTube: nói nhóm khi hỏi, video cũ nằm trong đó cũng được hỏi. "Không lên web" thì thắng cả câu "Có", và trang quản lý biết vì sao
-t = Thu(); _, ke = t.chay(dl(B, visit=[ma(1)], harvest=[ma(6), ma(3)])); assert not t.ds and t.cho() == {1: "visit", 2: "cham-soc", 3: "harvest", 6: "harvest", 8: "ky-thuat-trong"}, (t.kho, ke)
+t = Thu(); _, ke = t.chay(dl(B, visit=[ma(1)], harvest=[ma(6), ma(3)])); assert not t.ds and t.cho() == {1: "visit", 2: "cham-soc", 3: "harvest", 6: "harvest", 8: "ky-thuat-trong"} and not t.kho["cu"], (t.kho, ke)
 t.tl = {ma(1): CO(), ma(6): CO("cham-soc"), ma(8): CO()}; t.chay(dl(B, visit=[ma(1)], harvest=[ma(6)], bo=[ma(8), ma(2)])); assert t.web() == {1: "visit", 6: "cham-soc"} and 2 not in t.cho() and list(t.kho["vuong"]) == [ma(8)] and "Không lên web" in t.kho["vuong"][ma(8)], t.kho
 _, ke = t.chay(dl(B, visit=[ma(1)], bo=[ma(1), ma(8)])); assert t.web() == {6: "cham-soc"} and "* Gỡ video: Giao 1200" in ke, ke
 # Đã đồng ý mà chưa lên được: chưa biết nhóm, khách chưa xem được, mã không có trên kênh. Lý do không nói video riêng tư hay dành cho hội viên
 t = Thu(co=(4, 7, 9, 77)); t.chay(dl(B)); assert not t.ds and t.kho["vuong"] == {ma(4): "chưa chọn nhóm", ma(7): V.KHO_XEM, ma(9): V.KHO_XEM, ma(77): V.KHO_XEM}, t.kho["vuong"]
-# Chỉ kể 20 video bỏ qua gần nhất
+# Chỉ kể 20 video bỏ qua gần nhất, còn lại xếp vào video cũ, không mất video nào
 t = Thu(); t.chay(dl({ma(i): vid(f"Nuôi rùa ngày {i}", dang=f"2027-01-{i:02}T07:00:00Z") for i in range(1, 30)})); assert [v["id"] for v in t.kho["bo_qua"]] == [ma(i) for i in range(29, 9, -1)]
+assert list(t.cu()) == [ma(i) for i in range(9, 0, -1)] and all(t.cu().values()), t.kho["cu"]
 
 # 3c. Video có trên web từ trước khi có phần hỏi (và thư viện soạn tay): ở lại, không hỏi. Đổi tên, bỏ khỏi danh sách phát cũng ở lại. "Không" hoặc xóa trên YouTube thì gỡ
 t = Thu(); C = {ma(i): vid(f"Chuyện vườn {i}", dang="2023-05-01T03:00:00Z") for i in range(1, 7)}; tay = {ma(1): "visit", ma(2): "harvest", ma(3): "delivery"}
@@ -106,7 +108,22 @@ t.tl = {ma(1): KHONG, ma(6): CO("dat-giong")}; t.chay(dl(C), tay=tay); assert t.
 t.tl = {}; t.chay(dl(C), tay=tay); assert t.web() == {1: "visit", 2: "harvest", 3: "delivery", 6: "dat-giong"}, t.web()   # đổi nhóm rồi rút câu trả lời: video vẫn ở lại vì có trên web từ trước
 del C[ma(3)]; t.chay(dl(C), tay=tay); assert 3 in t.web(); t.chay(dl(C), GIO + phut(16), tay=tay); assert set(t.web()) == {1, 2, 6}, t.web()
 
-# 3d. Hơn 600 tên video thật (mọi video trên kênh tới 21/12/2026, và tên gặp ở kênh khác), đã ghi sẵn nhóm đúng. "khac" là không liên quan, "chung" là
+# 3d. Video cũ chưa có trên web: kể hết trong "cu", kèm nhóm xếp sẵn hoặc lý do không hợp, không nằm trong "cho" nên không nhắn chủ web.
+# Khách chưa xem được trên YouTube (riêng tư, không công khai, dành cho hội viên...) thì không một chữ nào lọt ra tệp công khai hay nhật ký
+cu = lambda ten, **k: vid(ten, dang="2024-05-01T03:00:00Z", **k); XEP = next(iter(nhom_video.CU)); t = Thu()
+D = {ma(1): cu("Cách chăm sóc Tre Tứ Quý mùa khô #tretuquy"), ma(2): cu("Nuôi dê dưới tán Tre Tứ Quý", rong=1280), ma(3): cu("Một ngày ở vườn Tre Tứ Quý"), XEP: cu("Tên không nói gì"), ma(8): vid("Cách trồng Tre Tứ Quý trên đất phèn"),
+     **{ma(20 + i): cu(f"Bí mật {i}", **k) for i, k in enumerate(({"hoiVien": True}, {"trangThai": "private", "congKhai": False}, {"trangThai": "unlisted"}, {"congKhai": False}, {"kenh": "UCkhac"}, {"tuoi": True}, {"nhung": False}, {"trucTiep": "upcoming"}))}}
+doi, ke = t.chay(dl(D)); tep = open(t.tep, encoding="utf-8").read()
+assert doi and t.cu() == {ma(1): "cham-soc", ma(2): "nói chuyện khác: nuôi", ma(3): "", XEP: nhom_video.CU[XEP]} and t.cho() == {8: "ky-thuat-trong"} and not t.ds, t.kho
+assert [v.get("ngang", False) for v in t.kho["cu"]] == [v["id"] == ma(2) for v in t.kho["cu"]] and "Bí mật" not in tep + ke and not any(ma(20 + i) in tep + ke for i in range(8)) and "chọn: còn 4" in ke, (tep, ke)
+doi, ke = t.chay(dl(D)); assert not doi and "* " not in ke, ke
+# "Có" thì lên đúng nhóm được chọn, kể cả video máy thấy không hợp; "Không" thì thôi hỏi; chưa trả lời thì vẫn ở đó
+t.tl = {ma(1): CO("cham-soc"), ma(2): CO("visit"), ma(3): KHONG}; _, ke = t.chay(dl(D)); assert t.web() == {1: "cham-soc", 2: "visit"} and t.cu() == {XEP: nhom_video.CU[XEP]} and "* Thêm video: Cách chăm sóc Tre Tứ Quý mùa khô (Chăm sóc)" in ke, (t.kho, ke)
+# Đã đồng ý rồi mà chủ web chuyển video sang riêng tư: gỡ ngay, không nhắc tên nữa. Rút câu "Có": gỡ sau ít phút, về lại "Video cũ" chứ không thành video mới
+D[ma(2)] |= {"trangThai": "private", "congKhai": False}; t.chay(dl(D)); assert t.web() == {1: "cham-soc"} and t.kho["vuong"] == {ma(2): V.KHO_XEM} and "Nuôi dê" not in open(t.tep, encoding="utf-8").read(), t.kho
+del t.tl[ma(1)]; t.chay(dl(D), GIO + phut(1)); assert 1 in t.web(); t.chay(dl(D), GIO + phut(17)); assert not t.ds and ma(1) in t.cu() and t.cho() == {8: "ky-thuat-trong"}, t.kho
+
+# 3e. Hơn 600 tên video thật (mọi video trên kênh tới 21/12/2026, và tên gặp ở kênh khác), đã ghi sẵn nhóm đúng. "khac" là không liên quan, "chung" là
 # đúng chủ đề mà không thuộc nhóm nào. Không được lọt video lạ nào, không được xếp nhầm nhóm nào, kể cả khi mọi tên đều gắn #tretuquy
 TEN = [x.split("\t") for x in open(os.path.join(SRC, "thu", "ten-video.tsv"), encoding="utf-8").read().splitlines()[1:]]
 sai = [(n, dung, x) for dung, ten in TEN for x in (ten, ten + " #tretuquy") for n in [chu_de.nhan(x)[0]] if n and n not in dung.split("/")]
@@ -149,6 +166,26 @@ t.chay(dl(hai, visit=[ma(1), ma(2)]), GIO + phut(60 * 24)); assert set(t.ds) == 
 # 8. Chủ web đồng ý cả trăm video cùng lúc: mỗi lượt làm một phần, lượt nào cũng xong, cuối cùng đủ hết
 t = Thu(co=range(1, 41)); nhieu = {ma(i): vid(f"Video {i}") for i in range(1, 41)}
 for con in (15, 30, 40, 40): t.chay(dl(nhieu, visit=list(nhieu))); assert len(t.ds) == con, len(t.ds)
+
+# 8b. Video cũ có ô cắt ảnh bìa chọn sẵn: đồng ý cả trăm cái cũng lên hết trong một lượt. Bảng ô cắt phải đúng dạng, ảnh cắt ra đúng khuôn, khung hình đã khác lúc chọn thì không dùng
+for m, (ten, x0, y0, x1, y1, vt, *cua) in anh.KHUNG_CHON.items():
+    assert V.MA.match(m) and re.fullmatch("(oar|maxres|sd|hq)[123]", ten) and 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1 and re.fullmatch("[0-9a-f]{16}", vt) and all(map(V.MA.match, cua)), m
+    if ten[0] == "m": assert min(abs((x1 - x0) * 16 / 9 / (y1 - y0) / k - 1) for k in (720 / 998, 16 / 9)) < .02, m
+bang, tai_that = anh.KHUNG_CHON, anh.tai
+def khung(im): b = io.BytesIO(); im.save(b, "JPEG", quality=95); return b.getvalue()
+def tai_gia(b):
+    def f(url, *a, **k):
+        assert url == "https://i.ytimg.com/vi/muontuvideo/oar2.jpg", url
+        if b is None: raise urllib.error.HTTPError(url, 404, "", {}, None)
+        return b, "image/jpeg"
+    return f
+canh = Image.radial_gradient("L").resize((1080, 1920)).rotate(20).convert("RGB"); anh.KHUNG_CHON = {ma(1): ["oar2", 0, .2, 1, .9797, anh.van_tay(canh), "muontuvideo"]}; anh.IMG = anh.anh_nho.IMG = tempfile.mkdtemp()
+for b in (None, khung(canh.rotate(90)), khung(Image.new("RGB", (120, 90), "#888")), b"<html>"): anh.tai = tai_gia(b); assert anh.bia_chon(ma(1)) is None and not anh.co_san(ma(1))
+anh.tai = tai_gia(khung(canh)); assert anh.bia_chon(ma(2)) is None
+with contextlib.redirect_stdout(io.StringIO()): assert anh.bia_video(ma(1), True, True) == (anh.van_tay(canh), False) and anh.bia_video(ma(1)) is None
+assert Image.open(os.path.join(anh.IMG, ma(1) + ".webp")).size == (720, 998)
+anh.KHUNG_CHON = nhieu; t = Thu(co=range(1, 41)); t.chay(dl(nhieu, visit=list(nhieu))); assert len(t.ds) == 40
+anh.KHUNG_CHON, anh.tai = bang, tai_that
 
 # 9. Tên video: giữ lời Ngài đặt, chỉ bỏ hashtag, số điện thoại, tên kênh
 for goc, gon in (("Cách Ủ Phân | Nông Trại Hạnh Phúc", "Cách Ủ Phân"), ("BÁN MĂNG KHÔ | 0979.978.394", "Bán Măng Khô"), ("Khi nào lên măng?#tretuquy", "Khi nào lên măng?"),

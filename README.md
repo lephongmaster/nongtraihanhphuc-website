@@ -20,7 +20,7 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 | Bài viết, kể cả 15 bài đầu tiên | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
-| Video mới | Đăng lên YouTube, rồi trang `quan-ly.html` hỏi "Đưa video này lên web không?" (có nhắn Telegram, email). Chủ web bấm Có thì lượt sau máy mới đưa lên, chưa bấm hoặc bấm Không thì không lên. Video không hợp với web thì không hỏi. Gỡ, đổi nhóm: cũng ở mục Video. Cách chạy và cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
+| Video mới | Đăng lên YouTube, rồi trang `quan-ly.html` hỏi "Đưa video này lên web không?" (có nhắn Telegram, email). Chủ web bấm Có thì lượt sau máy mới đưa lên, chưa bấm hoặc bấm Không thì không lên. Video không hợp với web thì không hỏi. Video cũ trên kênh chưa có trên web: mở `quan-ly.html#video-cu`, trả lời lúc nào cũng được. Gỡ, đổi nhóm: cũng ở mục Video. Cách chạy và cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 

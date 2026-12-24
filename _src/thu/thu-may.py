@@ -381,6 +381,11 @@ def kenh_video():
     assert trang() == dung
     v[A]["hoiVien"] = True; tra_loi(**{A: "thu-hoach", B: None}); kenh(v, thu_hoach=[A], bo=[S]); c.luot([sp("SP01", "Măng luộc")] + goc, **K); t = trang(); assert c.moi and c.ra.count("* Gỡ video") == 3 and not any(x in t for x in (A, B, S)) and c.doc("thu-vien.html").count("data-vid=") == len(cu) - 1, c.ra
     q = json.loads(c.doc("assets/video.json")); assert list(q["vuong"]) == [A] and "hội viên" not in c.doc("assets/video.json") and "CÁCH TỦ" not in c.doc("assets/video.json"), q  # tệp công khai không nói vì sao khách chưa xem được
+    # video cũ: để riêng ở "cu", không nhắn chủ web; bấm Có thì lên đúng nhóm. Video cũ đang riêng tư thì không một chữ nào lọt ra
+    D, E = "DDDDDDDDDD4", "EEEEEEEEEE5"; c.anh(D + "-oar2", 1080, 1920); f = {"dang": "2024-05-01T03:00:00Z"}
+    v = {D: {"ten": "Cách chăm sóc Tre Tứ Quý mùa khô", **f}, E: {"ten": "Chuyện riêng của nhà", "trangThai": "private", "congKhai": False, **f}}; kenh(v); tra_loi(); c.luot(goc, **K)
+    assert c.moi and hoi("cu") == [D] and not hoi() and not c.nhac and D not in trang() and "chủ web muốn thì chọn: còn 1" in c.ra and "KHÔNG ĐẠT" not in c.ra and not any(x in c.doc("assets/video.json") + c.doc("_src/video.json") + c.ra for x in (E, "Chuyện riêng")), c.ra
+    tra_loi(**{D: "cham-soc"}); c.luot(goc, **K); assert c.moi and not hoi("cu") and f'data-type="cham-soc" data-vid="{D}"' in c.doc("kien-thuc/index.html") and "* Thêm video: Cách chăm sóc Tre Tứ Quý mùa khô (Chăm sóc)" in c.ra and not c.nhac, c.ra
     c.dep()
 
 if __name__ == "__main__":
