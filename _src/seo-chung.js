@@ -16,7 +16,7 @@
   function cat(t, n) {
     if (t.length <= n) return t;
     var c = t.slice(0, n + 1), k = c.lastIndexOf(' ');
-    return (k > n / 2 ? c.slice(0, k) : t.slice(0, n)).replace(/[\s,;:.–-]+$/, '');
+    return (k > n / 2 ? c.slice(0, k) : t.slice(0, n)).replace(/[\ud800-\udbff]$/, '').replace(/[\s,;:.–-]+$/, ''); // chỗ cắt rơi vào giữa một biểu tượng (🎋 là hai nửa) thì bỏ nửa còn sót
   }
 
   /** Địa chỉ trang, chưa có ".html". daCo: các địa chỉ đã có trang khác dùng. Bỏ phần trong ngoặc cho ngắn, trùng thì thêm lại phần đó, vẫn trùng thì thêm mã. */

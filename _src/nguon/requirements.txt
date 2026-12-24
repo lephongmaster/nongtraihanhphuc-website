@@ -1,2 +1,5 @@
 # Gói Python cho máy tự cập nhật web (tu_dong.py). Ghi đúng phiên bản để lần nào chạy cũng ra kết quả như nhau.
-Pillow==13.0.0
+# --hash là dấu niêm phong của tệp trên pypi.org (Linux, Python 3.12 và 3.13): tệp tải về khác một ly là pip không cài. Đổi phiên bản thì lấy dấu mới ở pypi.org, mục Download files > view hashes.
+Pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca \
+    --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582

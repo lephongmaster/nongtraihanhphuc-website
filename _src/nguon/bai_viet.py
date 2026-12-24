@@ -8,7 +8,7 @@ Chủ web chưa cho bài viết tự lên web (BAI_VIET_TU_LEN trong content.py)
 Chạy tay: DUA_BAI_VIET=true python3 _src/nguon/bai_viet.py"""
 import datetime, html, json, os, re, sys, time, unicodedata
 from html.parser import HTMLParser
-from chung import SRC, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, slug, tai
+from chung import SRC, de_nguyen, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, slug, tai_json
 sys.path.insert(0, SRC)
 from content import ARTICLES, BAI_VIET_TU_LEN
 
@@ -118,7 +118,7 @@ def viet(ks, ten_anh):
 # ---------------- Một bài ----------------
 def tai_ds(dang_co):
     """Các bài đang cho hiện. None: máy chủ quản lý là bản cũ, chưa có phần bài viết."""
-    try: d = json.loads(tai(link_quan_ly() + "?bai=1", 20_000_000)[0])
+    try: d = tai_json(link_quan_ly() + "?bai=1", 20_000_000)
     except (OSError, ValueError) as e: loi_nguon(f"không đọc được bài viết: {e}")
     if not isinstance(d, dict) or not d.get("ok"): loi_nguon("máy chủ báo lỗi khi đọc bài viết")
     if "posts" not in d: return None
@@ -173,15 +173,18 @@ def main():
     kho = doc_json("bai_viet.json", {"bai": [], "anh": {}}); cu = kho["bai"]
     ds = tai_ds(cu)
     if ds is None: return print("Máy chủ quản lý chưa có phần bài viết")
-    truoc, da_dung, ten, moi_chep, moi = {b["id"]: b for b in cu}, {a["slug"] for a in ARTICLES}, dict(kho["anh"]), set(), []
+    truoc, da_dung, ten, moi_chep, moi, giu = {b["id"]: b for b in cu}, {a["slug"] for a in ARTICLES}, dict(kho["anh"]), set(), [], de_nguyen()
     for p in ds:
         ma = mot_dong(p.get("id"))
         if not ma or ma in {b["id"] for b in moi}: print("Bỏ qua một dòng không có mã hoặc trùng mã:", mot_dong(p.get("tieuDe"))); continue
-        try: b = mot_bai(p, truoc.get(ma, {}), da_dung, ten, moi_chep)
+        try:
+            if ma in giu: raise ChuaDuoc("chưa đạt bài kiểm tra")
+            b = mot_bai(p, truoc.get(ma, {}), da_dung, ten, moi_chep)
         except Exception as e:  # dữ liệu lạ kiểu gì cũng chỉ bài này phải chờ
             b = truoc.get(ma) if truoc.get(ma, {}).get("slug") not in da_dung else None
             print(f"Bài {ma} {mot_dong(p.get('tieuDe'))!r}: {e}.", "Giữ bản đang có trên web" if b else "Chưa lên web", "và thử lại ở lượt sau")
         if b: moi.append(b); da_dung.add(b["slug"])
+    moi += [b for ma, b in truoc.items() if ma in giu - {mot_dong(p.get("id")) for p in ds} and b["slug"] not in da_dung]
     moi.sort(key=lambda b: b["dang"], reverse=True)
     dung = {b["bia"] for b in moi} | set(re.findall(r'<img src="([^"]+)"', "".join(b["body"] for b in moi)))  # tính cả ảnh của bản cũ đang giữ lại
     anh = {k: t for k, t in ten.items() if t in dung}

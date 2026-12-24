@@ -19,7 +19,7 @@ def _goi():
 try: _goi()
 except ImportError:
     if sys.prefix == sys.base_prefix: raise                             # chỉ tự cài trong môi trường ảo của máy tự cập nhật
-    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--only-binary=:all:", "-r", GOI], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--require-hashes", "--only-binary=:all:", "-r", GOI], capture_output=True, text=True)
     if r.returncode: raise ImportError("pip: " + r.stderr.strip()[-300:])
     importlib.invalidate_caches(); _goi()
 

@@ -2,7 +2,9 @@
 """Dùng chung cho các nguồn trong thư mục này. Quy ước của một nguồn (san_pham.py, bai_viet.py, video.py...), do tu_dong.py chạy theo lịch:
 - Chỉ đọc (GET). Đọc lỗi, danh sách rỗng hoặc dữ liệu lạ thì thoát mã khác 0 (loi_nguon), tu_dong.py bỏ mọi thứ nguồn đó vừa ghi, web giữ bản cũ.
 - Dữ liệu không đổi thì không ghi tệp nào.
-- Có đổi thì in mỗi thay đổi một dòng bắt đầu bằng "* ", dòng đó thành ghi chú trong lịch sử của web."""
+- Có đổi thì in mỗi thay đổi một dòng bắt đầu bằng "* ", dòng đó thành ghi chú trong lịch sử của web.
+- Nguồn có nhiều mục (sản phẩm, bài viết) thì mục có mã trong de_nguyen() phải để y như đang có trên web: tu_dong.py nhờ vậy tìm ra mục làm hỏng cả mẻ
+  và vẫn đưa các mục khác lên. Khi đó khai thêm nguồn vào DANH_SACH trong tu_dong.py."""
 import json, os, re, subprocess, sys, time, unicodedata, urllib.error, urllib.request
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +27,10 @@ def tai(url, toi_da=5_000_000, lan=3, cho=(5, 20)):
             if i == lan - 1 or isinstance(e, ValueError) or isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 404, 410): raise
             time.sleep(cho[min(i, len(cho) - 1)])
 
+def tai_json(url, toi_da=5_000_000):
+    """JSON từ máy chủ của trang quản lý. Chữ bị cắt giữa một biểu tượng (🎋 là hai nửa) thì bỏ nửa còn sót, để lại là lúc ghi tệp sẽ lỗi."""
+    return json.loads(json.dumps(json.loads(tai(url, toi_da)[0]), ensure_ascii=False).encode("utf-8", "ignore"))
+
 def doc_json(ten, trong=None):
     """Đọc _src/<ten>, chưa có tệp thì trả giá trị "trong"."""
     f = os.path.join(SRC, ten)
@@ -36,6 +42,9 @@ def ghi(ten, chu):
     if os.path.exists(f) and open(f, encoding="utf-8").read() == chu: return False
     with open(f, "w", encoding="utf-8") as o: o.write(chu)
     return True
+
+def de_nguyen():
+    return set(json.loads(os.environ.get("DE_NGUYEN") or "[]"))
 
 def link_quan_ly():
     """Link máy chủ của trang quản lý. SP_LINK: máy chủ giả để chạy thử."""

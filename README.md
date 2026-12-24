@@ -20,7 +20,7 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 | Bài viết mới | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
-| Video mới | Đăng lên YouTube và chọn danh sách phát "Tre Tứ Quý: ...". `_src/nguon/video.py` tự lấy về, cách nối kênh ở `_src/nguon/youtube/HUONG-DAN.md`. Nhóm video: `_src/nhom_video.py` |
+| Video mới | Đăng lên YouTube, rồi trang `quan-ly.html` hỏi "Đưa video này lên web không?" (có nhắn Telegram, email). Chủ web bấm Có thì lượt sau máy mới đưa lên, chưa bấm hoặc bấm Không thì không lên. Video không hợp với web thì không hỏi. Gỡ, đổi nhóm: cũng ở mục Video. Cách chạy và cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
 | Phông chữ | `_src/tools/cat_phong.py` |
 | Trang quản lý sản phẩm | `_src/quan-ly/`, cách cài ở `HUONG-DAN-CAI-DAT.md` |
 
@@ -31,18 +31,28 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 `.github/workflows/tu-dong.yml` đặt lịch 10 phút một lần, miễn phí vì kho mã công khai. GitHub giãn ra: đo ngày 23/12/2026 là 42–48 phút một lượt, có khi bỏ lượt. Nói với chủ web là “thường trong khoảng 1 giờ”, đừng hứa đúng phút.
 
 1. **Đọc**: từng nguồn trong `_src/nguon` (sản phẩm: `san_pham.py`, bài viết: `bai_viet.py`, video YouTube: `video.py`) đọc dữ liệu mới, ghi vào `_src/*.json`, chép ảnh về `assets/img`. Nguồn nào lỗi thì giữ dữ liệu cũ của nguồn đó.
-2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py`, `thu-giao-dien.js trang chu` và `thu-video.js web`. Không đạt thì bỏ hết, web giữ nguyên.
+2. **Dựng và kiểm tra**: dựng lại web từ dữ liệu cũ phải ra đúng web đang có, rồi mới dựng với dữ liệu mới, chạy `so-seo.py`, `thu-giao-dien.js trang chu` và `thu-video.js web`. Không đạt thì thử lại từng sản phẩm, từng bài vừa đổi: mục hỏng giữ nguyên bản đang có trên web, các mục khác vẫn lên. Web đang có mà cũng không đạt thì bỏ hết, web giữ nguyên.
 3. **Đưa lên**: ghi vào `main`, gọi GitHub Pages dựng lại, mở web thật xem đã đổi chưa.
+4. **Nhắn chủ web** (`nhac.py`): có video mới đang chờ trả lời thì nhờ máy chủ trang quản lý nhắn Telegram và email, mỗi video một lần.
 
 - Chạy ngay không chờ lịch: tab Actions > Tự cập nhật web > Run workflow. Chạy tay từng nguồn: `python3 _src/nguon/san_pham.py`. Thử cả quy trình không cần mạng: `python3 _src/thu/thu-may.py`.
-- Cần người xem thì máy mở một issue "Máy tự cập nhật web cần xem lại" (GitHub gửi email cho chủ web), hết lỗi thì tự đóng. Báo ngay: dữ liệu mới không đạt bài kiểm tra, web không khớp mã nguồn, hoặc hơn 6 phút không mở được web thật. Google hay GitHub bận nhất thời thì lượt sau tự thử lại, chỉ báo nếu tới khoảng 7 giờ sáng vẫn chưa được.
+- Cần người xem thì máy mở một issue "Máy tự cập nhật web cần xem lại" (GitHub gửi email cho chủ web), hết lỗi thì tự đóng. Báo ngay: có mục không đạt bài kiểm tra (ghi rõ mục nào, vì sao, sửa thế nào), web không khớp mã nguồn, hoặc hơn 6 phút không mở được web thật. Google hay GitHub bận nhất thời thì lượt sau tự thử lại, chỉ báo nếu tới khoảng 7 giờ sáng vẫn chưa được.
+- Trang quản lý có dòng tình trạng (`_src/quan-ly/tinh-trang.js`): máy chạy lần cuối lúc nào, hoặc phần chữ phía trên `<details>` của issue đó, hoặc cách cho máy chạy lại khi máy nghỉ hơn 5 giờ. Đọc thông tin công khai của GitHub, không cần khóa. Vì vậy phần chữ này phải viết cho chủ web hiểu, chi tiết cho người sửa để trong `<details>`.
 - Sản phẩm chủ web tự đăng được máy đặt địa chỉ theo tên, giữ nguyên dù sau này đổi tên. Tiêu đề và mô tả cho Google theo quy tắc trong `_src/seo-chung.js`. Muốn viết riêng thì thêm vào `SP_SEO` (`content.py`) với `trang` đúng địa chỉ đang có trong `_src/sp_tu_dong.json`.
 - Ẩn hoặc xóa sản phẩm thì trang của nó không còn, hiện lại thì trang trở lại địa chỉ cũ. Riêng `san-pham.html` luôn còn, báo tạm hết hàng.
 - Bài viết chủ web đăng nằm ở trang tính BaiViet, máy đọc qua link `/exec?bai=1`, chép ảnh về web rồi ghi `_src/bai_viet.json`. Bài lên cùng kiểu trang với 15 bài đầu, đứng trước các bài đó. Ẩn hoặc xóa thì trang không còn, link ở bài khác đang trỏ tới nó tự thành chữ thường. Ảnh chưa chép được thì bài chờ, quá một giờ thì lên trước, có ảnh thì thêm vào sau.
-- Bài viết có tự lên web theo lịch hay không là do chủ web cho phép: `BAI_VIET_TU_LEN` trong `_src/content.py`. Đang là `False` thì bài mới, bài sửa, bài ẩn đều chờ tới khi có người chạy tay và đánh dấu "Đưa cả bài viết trong trang quản lý lên web" (qua API: `-f 'inputs[bai_viet]=true'`), và trang quản lý nhắc chủ web như vậy. Đổi giá trị này thì dựng lại web.
+- Bài viết có tự lên web theo lịch hay không là do chủ web cho phép: `BAI_VIET_TU_LEN` trong `_src/content.py`, đang là `True` (chủ web chọn ngày 24/12/2026): bấm "Đăng lên web" là bài tự lên, bài lưu nháp thì không. Đổi thành `False` thì bài mới, bài sửa, bài ẩn đều chờ tới khi có người chạy tay và đánh dấu "Đưa cả bài viết trong trang quản lý lên web" (qua API: `-f 'inputs[bai_viet]=true'`), và trang quản lý nhắc chủ web như vậy. Đổi giá trị này thì dựng lại web.
 - Khung soạn bài (`_src/quan-ly/soan.js`) và `bai_viet.py` cùng nhận một danh sách kiểu chữ, thứ khác thì bỏ, giữ lại chữ. Thêm kiểu mới (bảng, trích dẫn...) thì sửa cả hai, `thu-giao-dien.js bai` so hai bên với nhau.
 - Thêm nguồn mới: viết `_src/nguon/<tên>.py` theo quy ước ở đầu `chung.py`, thêm tên vào `NGUON` trong `tu_dong.py`. Không thêm lịch chạy thứ hai.
 - GitHub tắt lịch chạy khi kho mã 60 ngày không có thay đổi nào, nên sau 45 ngày yên ắng máy ghi một dòng vào `_src/nhat-ky-may.json`.
+
+## Chống phá
+
+- Kho mã này ai cũng đọc được. Không ghi vào đây mật khẩu, mã bot, Chat ID, dữ liệu khách. Tìm ra chỗ yếu thì vá cho web và máy chủ thật xong rồi mới ghi vào đây.
+- Trình duyệt chỉ chạy mã của chính web: `chan_ma_la()` trong `build.py` ghi luật đó (Content-Security-Policy) vào từng trang. Đoạn mã viết thẳng trong trang phải mang dấu `KY`, không có dấu thì `build.py` dừng. Đừng viết `onclick="..."`, trình duyệt sẽ không chạy. Dùng thêm dịch vụ ngoài (đo lượt xem, khung chat, bản đồ...) thì phải thêm địa chỉ vào luật.
+- Chữ khách và chủ web gõ không bao giờ được thành mã: vào trang thì qua `E()`, `nhung()` (`build.py`), `esc()` (các tệp `.js`), bài viết qua bộ lọc của `bai_viet.py`, vào Google Sheets thì qua `an_()`.
+- Gói phần mềm mà máy tự cập nhật cài đều có dấu niêm phong (hash) trong `_src/nguon/requirements*.txt` và `_src/nguon/nut/package-lock.json`, tệp tải về khác là không cài. Đổi phiên bản thì đổi cả dấu.
+- Sửa máy chủ, trang quản lý hay cách dựng trang thì chạy thêm `thu-an-ninh.js`, `thu-ma-doc.js`, `thu-chu-doc.py` và `thu-giao-dien.js khoa`.
 
 ## SEO
 

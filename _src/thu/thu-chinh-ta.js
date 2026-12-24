@@ -25,6 +25,9 @@ const LAP='Kỹ thuật chồng tre Tứ Quý. Muốn có măng sớm thì phả
 A.deepEqual(lap(LAP),['thuật chồng','phải chồng','chồng']);A.equal(C.suaChinhTa(LAP,C.chinhTa(LAP)),LAP.replace(/chồng/g,'trồng'));
 A.deepEqual(lap(LAP+' Vợ chồng tôi làm vậy.'),['thuật chồng','phải chồng']);A.deepEqual(lap(LAP,['phải chồng']),['thuật chồng']);A.deepEqual(lap(LAP,['chồng']),['thuật chồng','phải chồng']);
 
+// Chữ trùng tên có sẵn của máy (constructor) từng làm bài không mở được
+A.deepEqual(C.chinhTa('Hàm constructor này ko phải toString.').map(l=>[l.sai,...l.dung]),[['ko','không']]);
+
 // 4. Cố ý gõ lẫn từng chữ một trong các bài đúng ở trên, chữ nào thành một chữ khác có nghĩa cũng tính: xem bắt được bao nhiêu phần trăm
 const doi=(a,b)=>w=>w.replace(a,b),dau=(a,b)=>w=>w.normalize('NFD').replace(a,b).normalize('NFC'),NG='[aăâeêoôơuư]',goc=w=>w.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC');
 const KIEU={'s thành x':doi(/^s/,'x'),'x thành s':doi(/^x/,'s'),'tr thành ch':doi(/^tr/,'ch'),'ch thành tr':doi(/^ch/,'tr'),'l thành n':doi(/^l/,'n'),'n thành l':doi(/^n(?![gh])/,'l'),'r thành d':doi(/^r/,'d'),'d thành r':doi(/^d/,'r'),

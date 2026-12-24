@@ -1,15 +1,28 @@
 # Gói tìm chữ và khuôn mặt trong khung hình (anh_bia.py), Python 3.12. Máy tự cập nhật chỉ cài khi có video mới, các lượt khác khỏi tải.
-# Cài tay: pip install --no-deps --only-binary=:all: -r _src/nguon/requirements-anh.txt
+# Cài tay: pip install --no-deps --require-hashes --only-binary=:all: -r _src/nguon/requirements-anh.txt
 # Đã kê đủ gói phụ, trừ Pillow ở requirements.txt, nên cài với --no-deps: bản OpenCV không giao diện là đủ dùng.
-numpy==2.3.5
-onnxruntime==1.23.2
-flatbuffers==25.9.23
-protobuf==6.33.1
-packaging==25.0
-opencv-python-headless==4.12.0.88
-pyclipper==1.4.0
-PyYAML==6.0.3
-shapely==2.1.2
-six==1.17.0
-tqdm==4.67.1
-rapidocr-onnxruntime==1.4.4
+# --hash: dấu niêm phong của tệp trên pypi.org (Linux, Python 3.12), xem requirements.txt.
+numpy==2.3.5 \
+    --hash=sha256:0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28
+onnxruntime==1.23.2 \
+    --hash=sha256:0f9b4ae77f8e3c9bee50c27bc1beede83f786fe1d52e99ac85aa8d65a01e9b77
+flatbuffers==25.9.23 \
+    --hash=sha256:255538574d6cb6d0a79a17ec8bc0d30985913b87513a01cce8bcdb6b4c44d0e2
+protobuf==6.33.5 \
+    --hash=sha256:cbf16ba3350fb7b889fca858fb215967792dc125b35c7976ca4818bee3521cf0
+packaging==25.0 \
+    --hash=sha256:29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484
+opencv-python-headless==4.12.0.88 \
+    --hash=sha256:236c8df54a90f4d02076e6f9c1cc763d794542e886c576a6fee46ec8ff75a7a9
+pyclipper==1.4.0 \
+    --hash=sha256:d1f807e2b4760a8e5c6d6b4e8c1d71ef52b7fe1946ff088f4fa41e16a881a5ca
+PyYAML==6.0.3 \
+    --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+shapely==2.1.2 \
+    --hash=sha256:1e7d4d7ad262a48bb44277ca12c7c78cb1b0f56b32c10734ec9a1d30c0b0c54b
+six==1.17.0 \
+    --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+tqdm==4.67.1 \
+    --hash=sha256:26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2
+rapidocr-onnxruntime==1.4.4 \
+    --hash=sha256:971d7d5f223a7a808662229df1ef69893809d8457d834e6373d3854bc1782cbf

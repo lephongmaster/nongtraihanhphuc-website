@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Playwright cho máy tự cập nhật web (.github/workflows/tu-dong.yml). package-lock.json giữ dấu niêm phong của từng gói, npm ci thấy khác là dừng.",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}
