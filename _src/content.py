@@ -23,6 +23,7 @@ def ma_bai_cu(dia_chi):
     return "CU-" + dia_chi
 
 # slug, title, category, summary, [video ids], body (HTML). Bài nào có trong bai_viet.json (mã CU-...) thì web dùng bản đó, sửa ở đây không còn tác dụng
+# Link trong bài: gắn vào chữ có sẵn, viết đủ ../kien-thuc/<địa chỉ>.html hoặc ../<trang>.html. Nhờ vậy khi chủ web ẩn trang đó, bo_link_het() trong build.py tìm ra link mà bỏ
 ARTICLES = [
 dict(
  slug="cach-phan-biet-tre-tu-quy",
@@ -31,7 +32,7 @@ dict(
  summary="Mo măng xanh đều từ gốc đến ngọn, lá to dài 30–35 cm, thân thẳng và có rễ phụ ở các đốt: những dấu hiệu nhận ra tre Tứ Quý thật.",
  videos=["UnQhKOxYu-I"],
  body="""
-<p>Nhiều bà con hỏi làm sao để nhận ra đúng giống tre Tứ Quý giữa rất nhiều giống tre đang bán trên thị trường. Dưới đây là những đặc điểm mà Nông Trại Hạnh Phúc dùng để nhận diện.</p>
+<p>Nhiều bà con hỏi làm sao để nhận ra đúng <a href="../san-pham.html">giống tre Tứ Quý</a> giữa rất nhiều giống tre đang bán trên thị trường. Dưới đây là những đặc điểm mà Nông Trại Hạnh Phúc dùng để nhận diện.</p>
 <h2>1. Nhìn mo (bẹ) măng</h2>
 <p>Mo măng của tre Tứ Quý có <strong>màu xanh tươi, đều màu từ gốc đến ngọn</strong>. Phần trên của mo vươn ra, nhọn dần và cũng giữ màu xanh tươi, chỉa thẳng lên.</p>
 <h2>2. Nhìn lá</h2>
@@ -44,7 +45,7 @@ dict(
 </ul>
 <h2>4. Cho măng quanh năm</h2>
 <p>Đặc tính quan trọng nhất làm nên tên gọi “Tứ Quý”: tre <strong>cho măng đều và nhiều quanh năm, không phân biệt mùa nắng hay mùa mưa</strong>, miễn là được chăm sóc đúng kỹ thuật, đủ nước và đủ dinh dưỡng.</p>
-<div class="note"><strong>Lưu ý:</strong> Hiện có nơi bán giống tre Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”. Bà con nên xem kỹ các đặc điểm trên và mua ở nơi uy tín để tránh mất nhiều năm công sức.</div>
+<div class="note"><strong>Lưu ý:</strong> Hiện có nơi bán giống tre Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”. Bà con nên xem kỹ các đặc điểm trên và <a href="../kien-thuc/quy-trinh-dat-giong-tre-tu-quy.html">mua ở nơi uy tín</a> để tránh mất nhiều năm công sức.</div>
 """),
 dict(
  slug="sai-lam-khi-chon-mua-giong-tre",
@@ -92,7 +93,7 @@ dict(
 <h2>Bước 2: Kích thước hố</h2>
 <div class="facts"><div><b>50–60 cm</b><span>độ sâu hố</span></div><div><b>60–70 cm</b><span>độ rộng hố</span></div><div><b>3 m × 3 m</b><span>hàng cách hàng, cây cách cây</span></div></div>
 <p>Vì sao phải đào sâu và rộng? Bộ rễ tre Tứ Quý có đặc tính <strong>phát triển dần lên phía mặt đất</strong>. Hố sâu thì bộ rễ có chỗ phát triển lâu hơn, nhờ đó thời gian ăn măng dài hơn.</p>
-<p>Đào hố sâu là chưa đủ: nếu chăm sóc và cắt tỉa không đúng kỹ thuật thì thời gian thu măng vẫn ngắn. Xem thêm các bài về cắt tỉa và thay lứa tre.</p>
+<p>Đào hố sâu là chưa đủ: nếu chăm sóc và cắt tỉa không đúng kỹ thuật thì thời gian thu măng vẫn ngắn. Xem thêm các bài về <a href="../kien-thuc/cat-tia-tre-1-lan-trong-nam.html">cắt tỉa</a> và <a href="../kien-thuc/cach-thay-lua-tre.html">thay lứa tre</a>.</p>
 """),
 dict(
  slug="5-sai-lam-khi-trong-tre-qua-thua",
@@ -104,12 +105,12 @@ dict(
 <p>Nông Trại Hạnh Phúc ghé thăm một vườn tre đã trồng hơn 2 năm, chủ vườn chọn khoảng cách thưa hơn tiêu chuẩn. Kết quả là gặp phải 5 sai lầm đáng tiếc:</p>
 <ol class="steps">
 <li><strong>Tre dễ đổ ngã:</strong> khi lớn lên, cây không có điểm tựa với các bụi xung quanh.</li>
-<li><strong>Giảm năng suất:</strong> bụi đã đổ ngã thì không phát triển bình thường được. Trồng thưa còn buộc phải để nhiều cây mẹ hơn (7, 8, thậm chí 10 cây) cho bụi vững. Bụi tre đủ cây, đủ lá hấp thu nắng rồi thì <strong>không còn nhu cầu ra măng</strong>. Trồng đúng khoảng cách chỉ cần để <strong>3–4 cây mẹ, nhiều nhất 5 cây</strong>, cắt măng nào nó ra măng khác.</li>
+<li><strong>Giảm năng suất:</strong> bụi đã đổ ngã thì không phát triển bình thường được. Trồng thưa còn buộc phải để nhiều cây mẹ hơn (7, 8, thậm chí 10 cây) cho bụi vững. Bụi tre đủ cây, đủ lá hấp thu nắng rồi thì <strong>không còn nhu cầu ra măng</strong>. Trồng đúng khoảng cách chỉ cần để <a href="../kien-thuc/cach-chon-cay-tre-me.html"><strong>3–4 cây mẹ, nhiều nhất 5 cây</strong></a>, cắt măng nào nó ra măng khác.</li>
 <li><strong>Tốn công làm cỏ:</strong> trồng đúng khoảng cách thì khoảng 1,5 năm trở đi tre đã phủ tán, cỏ không mọc được. Trồng thưa thì 2–3 năm đầu vẫn phải làm cỏ nhiều.</li>
 <li><strong>Đất khô, tốn nước:</strong> vườn thoáng, gặp nắng đất khô nhanh, phải tưới bù nhiều.</li>
-<li><strong>Tốn công cắt tỉa:</strong> khoảng trống bên dưới rộng làm tre ra rất nhiều cành nhánh. Trồng đúng kỹ thuật chỉ cắt tỉa 2–3 lần/năm; trồng thưa có khi 7–8 lần/năm hoặc hơn.</li>
+<li><strong>Tốn công cắt tỉa:</strong> khoảng trống bên dưới rộng làm tre ra rất nhiều cành nhánh. <a href="../kien-thuc/cach-trong-cay-giong-da-uom.html">Trồng đúng kỹ thuật</a> chỉ cắt tỉa 2–3 lần/năm; trồng thưa có khi 7–8 lần/năm hoặc hơn.</li>
 </ol>
-<div class="note">Với khoảng cách chuẩn <strong>3 m × 3 m</strong>, mỗi hecta trồng được khoảng <strong>1.000 cây</strong>. Trồng thưa hơn thì số cây trên cùng diện tích giảm, sản lượng cũng giảm theo.</div>
+<div class="note">Với <a href="../kien-thuc/cach-dao-ho-trong-tre.html">khoảng cách chuẩn <strong>3 m × 3 m</strong></a>, mỗi hecta trồng được khoảng <strong>1.000 cây</strong>. Trồng thưa hơn thì số cây trên cùng diện tích giảm, sản lượng cũng giảm theo.</div>
 """),
 dict(
  slug="cach-trong-cay-giong-da-uom",
@@ -120,7 +121,7 @@ dict(
  body="""
 <p>Cây giống được nhân bằng phương pháp <strong>giâm cành</strong> có thân tiếp xúc với đất nên ra rễ rất nhiều, phát triển mạnh hơn các cách nhân giống khác.</p>
 <h2>Chuẩn bị trong thời gian chờ giống</h2>
-<p>Mua số lượng nhiều thì từ lúc đặt giống đến lúc nhận cây mất khoảng <strong>45 ngày</strong> (thời gian ươm cho cây ra rễ, ra mầm). Mua ít thường có sẵn cây, giao trong <strong>3–7 ngày</strong>. Bà con nên tận dụng thời gian chờ để <strong>xử lý đất và múc hố sẵn</strong>, nhận giống về là trồng ngay.</p>
+<p>Mua số lượng nhiều thì từ lúc đặt giống đến lúc nhận cây mất khoảng <strong>45 ngày</strong> (thời gian ươm cho cây ra rễ, ra mầm). Mua ít thường có sẵn cây, giao trong <strong>3–7 ngày</strong>. Bà con nên tận dụng thời gian chờ để <strong>xử lý đất và <a href="../kien-thuc/cach-dao-ho-trong-tre.html">múc hố sẵn</a></strong>, nhận giống về là trồng ngay.</p>
 <h2>Các bước trồng</h2>
 <ol class="steps">
 <li><strong>Đặt cây nằm nghiêng</strong> trong hố, giống như tư thế khi giâm cành.</li>
@@ -129,7 +130,7 @@ dict(
 <li><strong>Tưới đẫm</strong> khoảng 2/3 hố (không cần tưới đầy hố).</li>
 <li>Tưới <strong>liên tục 5 ngày</strong> để cây bén rễ nhanh.</li>
 </ol>
-<p>Chọn đúng giống và chăm đúng kỹ thuật, tre có thể cho măng chỉ sau <strong>khoảng 7–8 tháng</strong>. Mô hình này ít tốn công, ít dùng phân hóa học và thuốc bảo vệ thực vật, nên cho ra măng tươi sạch.</p>
+<p><a href="../kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">Chọn đúng giống</a> và chăm đúng kỹ thuật, tre có thể cho măng chỉ sau <strong>khoảng 7–8 tháng</strong>. Mô hình này ít tốn công, ít dùng phân hóa học và thuốc bảo vệ thực vật, nên cho ra măng tươi sạch.</p>
 """),
 dict(
  slug="bon-phan-cho-tre-moi-trong",
@@ -138,7 +139,7 @@ dict(
  summary="Bón khi bụi tre đâm măng đầu tiên (khoảng 3–4 tháng sau trồng). Ưu tiên phân bò, phân dê; không có thì dùng lân và urê.",
  videos=["I5bnKsBEGqA"],
  body="""
-<p>Bón phân <strong>đúng thời điểm</strong> giúp tre ra măng sớm và năng suất cao. Nông Trại Hạnh Phúc từng gặp bà con bón <strong>quá sớm</strong> làm tre chết rễ, yếu dần; còn bón <strong>quá trễ</strong> thì tre lâu ra măng, giảm giá trị kinh tế.</p>
+<p>Bón phân <strong>đúng thời điểm</strong> giúp tre ra măng sớm và năng suất cao. Nông Trại Hạnh Phúc từng gặp bà con bón <strong>quá sớm</strong> làm tre chết rễ, yếu dần; còn bón <strong>quá trễ</strong> thì <a href="../kien-thuc/vi-sao-tre-khong-ra-mang.html">tre lâu ra măng</a>, giảm giá trị kinh tế.</p>
 <h2>Thời điểm bón</h2>
 <p>Cách nhận biết rất đơn giản: <strong>khi bụi tre đâm lên mụt măng đầu tiên</strong> thì đó là lúc nên bón. Lúc này bộ rễ đã phát triển và hút được dinh dưỡng. Thường là khoảng <strong>3–4 tháng sau khi trồng</strong>.</p>
 <h2>Bón loại phân gì?</h2>
@@ -146,7 +147,7 @@ dict(
 <li>Giai đoạn này tre cần nhiều dinh dưỡng để phát triển bộ rễ. Nên dùng <strong>phân chuồng</strong>, đặc biệt là <strong>phân bò hoặc phân dê</strong>.</li>
 <li>Nếu không có phân chuồng, có thể dùng <strong>phân lân và phân urê</strong> để giúp tre phát triển bộ rễ và tăng độ xanh cho cành lá.</li>
 </ul>
-<div class="note">Mỗi loại đất cần lượng phân khác nhau. Bà con đặt giống tại nông trại sẽ được tư vấn loại phân phù hợp với đất của mình.</div>
+<div class="note">Mỗi <a href="../kien-thuc/thoi-diem-trong-va-loai-dat.html">loại đất</a> cần lượng phân khác nhau. Bà con đặt giống tại nông trại sẽ được tư vấn loại phân phù hợp với đất của mình.</div>
 """),
 dict(
  slug="cat-tia-tre-moi-trong-6-8-thang",
@@ -165,8 +166,8 @@ dict(
 <li>Cắt <strong>sát thân cây mẹ</strong> nhưng <strong>không được phạm vào thân</strong>.</li>
 </ul>
 <h2>Vì sao phải cắt?</h2>
-<p>Để tre dồn dinh dưỡng nuôi cây mẹ và bộ rễ. Bộ rễ càng mạnh thì tre càng cho nhiều măng. Nếu không cắt tỉa ở giai đoạn này, về sau tre tập trung nuôi cành nhánh, măng lên rất ít, bụi tre um tùm.</p>
-<p>Cắt đúng thì cây mẹ vươn cao, tạo tán ở trên, còn bên dưới thông thoáng: dễ đi lại và thu hoạch măng.</p>
+<p>Để tre dồn dinh dưỡng <a href="../kien-thuc/cach-chon-cay-tre-me.html">nuôi cây mẹ</a> và bộ rễ. Bộ rễ càng mạnh thì tre càng cho nhiều măng. Nếu không cắt tỉa ở giai đoạn này, về sau tre tập trung nuôi cành nhánh, măng lên rất ít, bụi tre um tùm.</p>
+<p>Cắt đúng thì cây mẹ vươn cao, tạo tán ở trên, còn bên dưới thông thoáng: dễ đi lại và <a href="../kien-thuc/cat-mang-dung-cach-mang-to.html">thu hoạch măng</a>.</p>
 """),
 dict(
  slug="cat-tia-tre-1-lan-trong-nam",
@@ -179,12 +180,12 @@ dict(
 <h2>Nguyên tắc chính</h2>
 <ul>
 <li>Trên thân tre có các <strong>mắt</strong>, đó là chỗ sẽ đâm chồi, ra cành. Phải <strong>cưa sát, loại bỏ toàn bộ cành và mắt</strong>, không để sót mầm ngủ nào. Không còn mắt thì không còn chỗ để đâm cành.</li>
-<li>Cắt khi cành <strong>còn non</strong>: dễ cắt, chỉ cần liềm, cây không mất sức. Để cành lên cao, cứng rồi thì phải dùng cưa, vừa cực vừa lâu.</li>
+<li><a href="../kien-thuc/cat-tia-tre-moi-trong-6-8-thang.html">Cắt khi cành <strong>còn non</strong></a>: dễ cắt, chỉ cần liềm, cây không mất sức. Để cành lên cao, cứng rồi thì phải dùng cưa, vừa cực vừa lâu.</li>
 <li>Cắt sát nhưng <strong>không cắt sâu vào thân</strong>, vì sẽ làm cây yếu.</li>
 <li>Măng nhỏ mọc trên cây (măng le) nếu quá nhỏ thì cắt bỏ luôn.</li>
 </ul>
 <h2>Lỗi sai hay gặp</h2>
-<p>Khi cưa cành đã cứng, nhiều người <strong>kéo cưa xéo</strong>, làm xước, khuyết vào thân tre. Thân bị khuyết gặp gió bão sẽ <strong>gãy đổ</strong>, buộc phải để cây mẹ khác thay thế: vừa mất thời gian vừa làm bụi tre yếu. Hãy cưa thẳng xuống, áp sát thân.</p>
+<p>Khi cưa cành đã cứng, nhiều người <strong>kéo cưa xéo</strong>, làm xước, khuyết vào thân tre. Thân bị khuyết gặp gió bão sẽ <strong>gãy đổ</strong>, buộc phải <a href="../kien-thuc/cach-thay-lua-tre.html">để cây mẹ khác thay thế</a>: vừa mất thời gian vừa làm bụi tre yếu. Hãy cưa thẳng xuống, áp sát thân.</p>
 """),
 dict(
  slug="cach-chon-cay-tre-me",
@@ -197,7 +198,7 @@ dict(
 <h2>Bụi tre cần bao nhiêu cây mẹ?</h2>
 <ul>
 <li><strong>Năm thứ nhất đến năm thứ hai: chỉ để 1–2 cây mẹ.</strong> Để quá nhiều (ví dụ 3 cây) thì bụi tre ra măng rất ít.</li>
-<li>Vườn trồng đúng khoảng cách: tối đa <strong>3–4 cây mẹ, nhiều nhất 5 cây</strong> mỗi bụi.</li>
+<li>Vườn <a href="../kien-thuc/5-sai-lam-khi-trong-tre-qua-thua.html">trồng đúng khoảng cách</a>: tối đa <strong>3–4 cây mẹ, nhiều nhất 5 cây</strong> mỗi bụi.</li>
 <li>Lý do: tre Tứ Quý là cây ưa nắng. Khi đã đủ số cây, đủ lá để hút nắng thì nó không ra thêm măng nữa.</li>
 </ul>
 <h2>Thế nào là một cây mẹ đạt?</h2>
@@ -209,7 +210,7 @@ dict(
 <li>Măng phải <strong>cách gốc cây hiện tại ít nhất 20–30 cm</strong>.</li>
 <li>Măng phải <strong>to bằng hoặc to hơn</strong> cây mẹ hiện có trong bụi.</li>
 </ul>
-<div class="note"><strong>Cảnh báo:</strong> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để giả mạo, bán cây giống trộn lẫn giống khác, giống già yếu hoặc giống đực. Bà con chỉ đặt giống qua số điện thoại chính thức của nông trại.</div>
+<div class="note"><strong>Cảnh báo:</strong> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để giả mạo, bán cây giống trộn lẫn giống khác, giống già yếu hoặc <a href="../kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">giống đực</a>. Bà con chỉ <a href="../kien-thuc/quy-trinh-dat-giong-tre-tu-quy.html">đặt giống</a> qua số điện thoại chính thức của nông trại.</div>
 """),
 dict(
  slug="cach-thay-lua-tre",
@@ -219,7 +220,7 @@ dict(
  videos=["-ZSgZPp2_GE", "xIOXa6kc_Kk"],
  body="""
 <h2>Thay lứa tre là gì?</h2>
-<p>Nhiều bà con nhầm là chặt bỏ vườn rồi trồng lại. Thực ra <strong>thay lứa</strong> là để lại vài búp măng đã chọn lọc cho lên thành <strong>cây tre mẹ mới</strong>, còn cây mẹ cũ thì cắt bỏ để nhường chỗ. Vườn trồng và chăm đúng kỹ thuật sẽ thu hoạch liên tục <strong>10–15 năm</strong>.</p>
+<p>Nhiều bà con nhầm là chặt bỏ vườn rồi trồng lại. Thực ra <strong>thay lứa</strong> là để lại vài búp măng đã chọn lọc cho lên thành <a href="../kien-thuc/cach-chon-cay-tre-me.html"><strong>cây tre mẹ mới</strong></a>, còn cây mẹ cũ thì cắt bỏ để nhường chỗ. Vườn trồng và chăm đúng kỹ thuật sẽ thu hoạch liên tục <strong>10–15 năm</strong>.</p>
 <h2>Vì sao phải thay?</h2>
 <p>Măng mọc ra từ các <strong>mầm măng ngủ</strong> dưới gốc. Cây mẹ mới còn nhiều mầm nên cho rất nhiều măng. Khi đã ra hết mầm ngủ, cây mẹ già hết sức, có ra măng thì cũng rất ít.</p>
 <h2>Nhận biết cây mẹ đã già</h2>
@@ -275,14 +276,14 @@ dict(
  body="""
 <p>“Trồng tre hai năm rồi, đủ nước, đủ phân mà không có măng” là câu hỏi Nông Trại Hạnh Phúc nhận được rất nhiều. Đây là các yếu tố quyết định sản lượng:</p>
 <ol class="steps">
-<li><strong>Giống:</strong> giống cái phát triển nhanh, ra nhiều măng; giống đực chỉ ra cành nhánh, ít hoặc không có măng. Chọn đúng giống thì chăm sóc nhẹ nhàng hơn rất nhiều.</li>
-<li><strong>Khoảng cách trồng:</strong> chuẩn <strong>3 m × 3 m</strong> (khoảng 1.000 cây/ha). Trồng thưa hơn thì ít cây hơn trên cùng diện tích, sản lượng giảm và tốn thêm công chăm.</li>
-<li><strong>Thời điểm bón phân</strong> và <strong>kỹ thuật cắt tỉa</strong>: cắt tỉa sai, sót mầm ngủ thì tre mọc chồi nách liên tục, dồn sức nuôi cành nhánh chứ không nuôi măng.</li>
-<li><strong>Số cây mẹ:</strong> năm 1–2 chỉ để 1–2 cây mẹ. Để quá nhiều cây mẹ thì bụi tre đủ lá, đủ nắng, không cần ra măng nữa.</li>
-<li><strong>Thay lứa:</strong> không thay cây mẹ đúng thời điểm thì cây già, hết mầm măng ngủ.</li>
+<li><strong>Giống:</strong> giống cái phát triển nhanh, ra nhiều măng; <a href="../kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">giống đực</a> chỉ ra cành nhánh, ít hoặc không có măng. Chọn đúng giống thì chăm sóc nhẹ nhàng hơn rất nhiều.</li>
+<li><strong>Khoảng cách trồng:</strong> chuẩn <strong>3 m × 3 m</strong> (khoảng 1.000 cây/ha). <a href="../kien-thuc/5-sai-lam-khi-trong-tre-qua-thua.html">Trồng thưa hơn</a> thì ít cây hơn trên cùng diện tích, sản lượng giảm và tốn thêm công chăm.</li>
+<li><strong><a href="../kien-thuc/bon-phan-cho-tre-moi-trong.html">Thời điểm bón phân</a></strong> và <strong><a href="../kien-thuc/cat-tia-tre-1-lan-trong-nam.html">kỹ thuật cắt tỉa</a></strong>: cắt tỉa sai, sót mầm ngủ thì tre mọc chồi nách liên tục, dồn sức nuôi cành nhánh chứ không nuôi măng.</li>
+<li><strong><a href="../kien-thuc/cach-chon-cay-tre-me.html">Số cây mẹ</a>:</strong> năm 1–2 chỉ để 1–2 cây mẹ. Để quá nhiều cây mẹ thì bụi tre đủ lá, đủ nắng, không cần ra măng nữa.</li>
+<li><strong><a href="../kien-thuc/cach-thay-lua-tre.html">Thay lứa</a>:</strong> không thay cây mẹ đúng thời điểm thì cây già, hết mầm măng ngủ.</li>
 </ol>
 <h2>Hiểu đúng đặc tính để có măng quanh năm</h2>
-<p>Tre Tứ Quý <strong>ưa nắng</strong>. Nó liên tục ra măng để tạo cây mới, lấy thêm tán lá hút nắng. Mỗi lần ta cắt măng, nó lại ra măng khác để thay thế. Hiểu điều này thì không cần “làm măng nghịch mùa”: chăm đúng kỹ thuật thì tre <strong>ra măng liên tục, không theo mùa</strong>.</p>
+<p>Tre Tứ Quý <strong>ưa nắng</strong>. Nó liên tục ra măng để tạo cây mới, lấy thêm tán lá hút nắng. Mỗi lần ta <a href="../kien-thuc/cat-mang-dung-cach-mang-to.html">cắt măng</a>, nó lại ra măng khác để thay thế. Hiểu điều này thì không cần “làm măng nghịch mùa”: chăm đúng kỹ thuật thì tre <strong>ra măng liên tục, không theo mùa</strong>.</p>
 <p>Tre Tứ Quý có sức chống chịu cao: đất bạc màu, cát trắng, sỏi đá vẫn phát triển. Ở vùng núi nhiều đá tảng, măng còn đội đá hoặc lách qua đá để mọc lên.</p>
 """),
 dict(
@@ -292,7 +293,7 @@ dict(
  summary="Ống cái đi giữa vườn, chia 2–3 vùng tưới, chôn ống dưới đất và dùng béc điều áp. Có nước thì trồng tre mùa nào cũng được.",
  videos=["9BzUwSjvBLA", "PuzlND8Z-74"],
  body="""
-<p>Tre Tứ Quý là cây bốn mùa: <strong>trồng vào thời điểm nào cũng được</strong>, điều quan trọng nhất là có <strong>nước tưới quanh năm</strong>. Đây là cách Nông Trại Hạnh Phúc lắp hệ thống tưới vừa tiết kiệm vừa bền.</p>
+<p>Tre Tứ Quý là cây bốn mùa: <a href="../kien-thuc/thoi-diem-trong-va-loai-dat.html"><strong>trồng vào thời điểm nào cũng được</strong></a>, điều quan trọng nhất là có <strong>nước tưới quanh năm</strong>. Đây là cách Nông Trại Hạnh Phúc lắp hệ thống tưới vừa tiết kiệm vừa bền.</p>
 <ol class="steps">
 <li><strong>Ống cái đi giữa vườn:</strong> dù nguồn nước ở đâu, thiết kế để ống chính nằm chính giữa, chia đôi khu đất. Như vậy chỉ cần đi ống nhánh một lần cho cả hai bên, tiết kiệm khoảng một nửa chi phí.</li>
 <li><strong>Chia vùng tưới:</strong> tùy công suất máy bơm. Nguồn nước gần thì chia 2 vùng; nguồn nước xa hoặc đất dốc thì chia 3 vùng. Mỗi lần chỉ mở một vùng, khóa van các vùng khác để nước mạnh, tưới đều.</li>
@@ -309,7 +310,7 @@ dict(
  videos=["pELkGmljsEk", "dUtXcHWe77c", "YWb8ECru6HI"],
  body="""
 <h2>Trồng lấy măng khác trồng lấy cây</h2>
-<p>Trồng để khai thác măng thì <strong>không để nhiều cây</strong>: phải kiềm chế sự phát triển của bụi tre, để bụi “thiếu cây” thì nó mới ra nhiều măng. Nhiều bà con không nắm kỹ thuật này nên vườn um tùm, chỉ nuôi cành lá mà măng không đạt. Phải có kỹ thuật thì mới có hiệu quả kinh tế.</p>
+<p>Trồng để khai thác măng thì <a href="../kien-thuc/cach-chon-cay-tre-me.html"><strong>không để nhiều cây</strong></a>: phải kiềm chế sự phát triển của bụi tre, để bụi “thiếu cây” thì nó mới ra nhiều măng. Nhiều bà con không nắm kỹ thuật này nên vườn um tùm, chỉ nuôi cành lá mà măng không đạt. Phải có kỹ thuật thì mới có hiệu quả kinh tế.</p>
 <h2>Trồng dưới đường dây điện cao thế</h2>
 <p>Vẫn trồng được, nhưng <strong>không để cây lên quá cao</strong>. Giữ chiều cao cây mẹ khoảng <strong>3,5–4 m</strong> rồi cắt ngọn (đọt), theo dõi thường xuyên để không vượt độ cao an toàn. Khi cây mẹ đã buông tán, phủ tán thì vườn đã phát triển tốt, không cần cây cao hơn.</p>
 <h2>Loại đất nào trồng được?</h2>
@@ -320,7 +321,7 @@ dict(
 <li><strong>Đất ruộng, đất thấp</strong>: phải lên luống, làm mương thoát nước; chỉ chịu ngập ngắn 1–2 ngày.</li>
 <li><strong>Đất xói mòn, sạt lở</strong>: bộ rễ tre giúp giữ đất, vừa có măng vừa bảo vệ đất.</li>
 </ul>
-<p>Điều kiện bắt buộc: đất cao ráo hoặc thoát nước tốt và có <strong>nước tưới quanh năm</strong>.</p>
+<p>Điều kiện bắt buộc: đất cao ráo hoặc thoát nước tốt và có <a href="../kien-thuc/lap-he-thong-tuoi-cho-tre.html"><strong>nước tưới quanh năm</strong></a>.</p>
 """),
 dict(
  slug="quy-trinh-dat-giong-tre-tu-quy",
@@ -340,11 +341,11 @@ dict(
 <ol class="steps">
 <li><strong>Liên hệ đặt giống</strong> qua điện thoại / Zalo <a href="tel:0979978394">0979.978.394</a>.</li>
 <li>Nông trại <strong>cắt và tuyển chọn cây giống</strong>, rồi <strong>ươm trực tiếp xuống đất</strong> khoảng <strong>45 ngày</strong> để cây ra rễ, ra cành. Cây ươm theo cách này phát triển nhanh hơn hẳn cách nhân giống truyền thống. Đơn mua ít mà có sẵn cây thì không phải chờ bước này.</li>
-<li>Trong thời gian chờ, bà con <strong>chuẩn bị đất và múc hố</strong> theo hướng dẫn.</li>
+<li>Trong thời gian chờ, bà con <strong>chuẩn bị đất và <a href="../kien-thuc/cach-dao-ho-trong-tre.html">múc hố</a></strong> theo hướng dẫn.</li>
 <li>Khi cây đã sẵn sàng, bà con <strong>đến nông trại nhận giống</strong>, hoặc nông trại <strong>gửi qua xe khách, nhà xe hay đơn vị vận chuyển</strong> tới khu vực của bà con. Với đơn lớn, nông trại có thể giao tận vườn.</li>
-<li>Bà con nhận cây và được <strong>hướng dẫn đầy đủ kỹ thuật</strong> từ lúc trồng đến lúc chăm sóc, thu hoạch.</li>
+<li>Bà con nhận cây và được <a href="../kien-thuc/"><strong>hướng dẫn đầy đủ kỹ thuật</strong></a> từ lúc trồng đến lúc chăm sóc, thu hoạch.</li>
 </ol>
-<p>Lợi ích khi chọn đúng giống: có măng sớm sau <strong>6–8 tháng</strong> trồng, năng suất cao và khai thác măng lâu dài <strong>10–15 năm</strong>.</p>
+<p>Lợi ích khi <a href="../kien-thuc/cach-phan-biet-tre-tu-quy.html">chọn đúng giống</a>: có măng sớm sau <strong>6–8 tháng</strong> trồng, năng suất cao và khai thác măng lâu dài <strong>10–15 năm</strong>.</p>
 """),
 ]
 
