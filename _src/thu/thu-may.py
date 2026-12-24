@@ -241,7 +241,8 @@ def bai_cu():
     # ẩn: bài đang được trang chủ, chân trang và bài khác dẫn tới. Máy chủ bản cũ không nói bài nào ẩn thì vẫn ẩn. Bài mới được dùng lại địa chỉ của bài đã ẩn
     A, B = "sai-lam-khi-chon-mua-giong-tre", "cach-thay-lua-tre"; assert len(link_toi(A)) > 9 and link_toi(B)
     c.luot(sp_, bai=tra(list(g.values()), A, B)); assert c.moi and not c.co(T(g[A])) and not c.that(T(g[A])) and not link_toi(A) and not link_toi(B) and A not in c.doc("sitemap.xml") and "* Gỡ bài viết: " + g[A]["tieuDe"] in c.ra and "13 bài" in c.doc("index.html") and g[A]["tieuDe"] not in c.doc("assets/bai-cu.json"), (link_toi(A), c.ra)
-    assert thu_tu() == [x for x in g if x not in (A, B)] and than(c, T(h)) == than_goc(h)
+    bo_link = re.sub(rf'<a href="[^"]*(?:{A}|{B})\.html">(.*?)</a>', r"\1", than_goc(h)); assert bo_link != than_goc(h)  # bài này có link tới một bài đang ẩn: link thành chữ thường, câu giữ nguyên
+    assert thu_tu() == [x for x in g if x not in (A, B)] and than(c, T(h)) == bo_link
     c.luot(sp_, bai=[b for x, b in g.items() if x not in (A, B)]); assert not c.moi, c.ra
     c.luot(sp_, bai=tra([bv("BV1", "Bài viết lại từ đầu", B, video="https://youtu.be/kQYGSiLfK2Q")], A, B)); assert c.moi and "Bài viết lại từ đầu</h1>" in c.doc(T(g[B])) and thu_tu()[0] == B and link_toi(B), c.ra
     c.luot(sp_, bai=tra(list(g.values()))); assert c.moi and c.doc(T(g[A])) == goc(T(g[A])) and than(c, T(g[B])) == than_goc(g[B]) and thu_tu() == list(g), c.ra  # hiện lại: giữ cả ngày cập nhật cũ

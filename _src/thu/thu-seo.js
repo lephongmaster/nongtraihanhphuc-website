@@ -9,7 +9,7 @@ A(BAI.length>=15);
 
 // 1. Bài thật: chính tả, câu quảng cáo không bị báo nhầm chỗ nào
 for(const b of BAI){const r=S.baiViet({...b,khac:BAI.filter(x=>x!==b)});for(const ma of['chinh-ta','noi-qua'])A.deepEqual(muc(r,ma).chu.map(l=>l.sai+' → '+l.dung),[],b.diaChi+' '+ma);
- A(chua(r).every(ma=>ma==='link'),b.diaChi+' chưa đạt '+chua(r))}
+ A.deepEqual(chua(r),[],b.diaChi+' chưa đạt '+chua(r))}
 
 // 2. Cố ý gõ sai từng kiểu trong bài thật: phải bắt được, và cách viết đúng phải nằm trong gợi ý
 const CHU=S.nfc(BAI.map(b=>[b.tieuDe,b.tomTat,S.docBai(b.html).chu].join('\n')).join('\n')),boThanh=w=>w.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC'),doiDau=(a,b)=>w=>w.normalize('NFD').replace(a,b).normalize('NFC');
