@@ -47,8 +47,8 @@ Trang tính **CaiDat**, ô B2 đã điền sẵn Gmail của anh/chị. Muốn g
    - Tên đăng nhập bot (phải kết thúc bằng `bot`): ví dụ `donhang_nongtrai_bot` (nếu trùng thì thêm số).
 4. BotFather trả về một **mã token** dạng `123456789:ABCdef...`. Copy mã này. **Không chia sẻ mã này cho ai.**
 5. Dán token vào trang tính **CaiDat**, ô **B3**.
-6. Trong Telegram, bấm vào đường link bot mà BotFather gửi (`t.me/ten_bot_cua_ban`) → bấm **Bắt đầu / Start** → gửi chữ `xin chào`.
-7. Quay lại Google Sheets, bấm menu **🛒 Cửa hàng → 2. Lấy Telegram Chat ID**. Ô B4 tự điền số.
+6. Trong Telegram, bấm vào đường link bot mà BotFather gửi (`t.me/ten_bot_cua_ban`) → bấm **Bắt đầu / Start**.
+7. Quay lại Google Sheets, bấm menu **🛒 Cửa hàng → 2. Lấy Telegram Chat ID**. Bảng tính hiện một số có 6 chữ số: gửi đúng số đó cho bot, xong bấm **OK**. Ô B4 tự điền. *(Ai cũng nhắn cho bot được, nhờ số này bảng tính chỉ nhận đúng Telegram của anh/chị, không gửi nhầm đơn hàng cho người lạ.)*
 8. Bấm **🛒 Cửa hàng → 3. Gửi thông báo thử**. Điện thoại sẽ nhận email và tin Telegram thử. ✅
 
 ## Phần D. Thêm / sửa sản phẩm (làm thường xuyên)
@@ -108,8 +108,10 @@ Video luôn đứng đầu, dù dán ở vị trí nào. Không dán video thì 
 
 - **Không xóa / đổi tên** 4 trang tính (SanPham, DonHang, CaiDat, BangGia), không đổi thứ tự các cột.
 - Nếu sau này sửa mã trong Apps Script: **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. Giữ nguyên link, không cần báo lại.
-- Giới hạn miễn phí của Google cho tài khoản Gmail thường: **100 email/ngày**, **20.000 lần gửi Telegram/ngày** (UrlFetch). Thừa sức cho một cửa hàng nhỏ. Nếu một ngày quá 100 đơn, email sẽ dừng nhưng đơn vẫn được ghi và Telegram vẫn báo.
+- Giới hạn miễn phí của Google cho tài khoản Gmail thường: **100 email/ngày**, **20.000 lần gửi Telegram/ngày** (UrlFetch). Thừa sức cho một cửa hàng nhỏ. Khi trong ngày chỉ còn gửi được 20 email thì email báo đơn dừng, để dành cho mã đăng nhập trang quản lý; đơn vẫn được ghi và Telegram vẫn báo.
 - Khách chỉ gửi được 1 đơn / 30 giây với cùng số điện thoại (chống bấm trùng). Có sẵn bẫy chống robot spam.
+- Chống người phá: trong 1 giờ có hơn 30 đơn thì đơn vẫn ghi đủ nhưng thôi nhắn từng đơn, hơn 200 đơn thì thôi ghi và mời khách gọi điện. Có lúc bán chạy hơn mức đó thì đổi `NHAN_TOI_DA`, `GHI_TOI_DA` ở đầu `Code.gs`.
+- Tin báo đơn ghi "có kèm link lạ" thì đừng mở link, gọi hỏi khách trước. Link trong tin đã bị tách ra cho khỏi bấm nhầm.
 
 ## Cập nhật lên bản có giá theo phân loại / số lượng (tháng 12/2026)
 

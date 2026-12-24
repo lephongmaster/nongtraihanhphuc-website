@@ -1,12 +1,12 @@
 // Thử phần soi chính tả của trang quản lý (_src/quan-ly/chinh-ta.js): chữ viết đúng không bị báo, lỗi hay gặp phải bắt được.
 // Chạy: node _src/thu/thu-chinh-ta.js  (đạt thì in "CHÍNH TẢ OK"). Thêm tên một tệp chữ thì chỉ soi tệp đó và in ra các chỗ bị báo.
-const C=require('../quan-ly/chinh-ta.js'),A=require('assert'),fs=require('fs'),path=require('path'),G=path.resolve(__dirname,'../..')+'/';
+const C=require('../quan-ly/chinh-ta.js'),A=require('assert'),fs=require('fs');
 const doc=f=>fs.readFileSync(f,'utf8').normalize('NFC'),bao=t=>C.chinhTa(t).map(l=>`[${l.sai} → ${l.dung.join(', ')||'?'}] (${l.ly}) …${t.slice(Math.max(0,l.tu-30),l.den+30).replace(/\n/g,' ')}…`);
 if(process.argv[2]){const b=bao(doc(process.argv[2]));console.log(b.join('\n')||'Không thấy lỗi nào');process.exit()}
 
-// 1. Chữ viết đúng: các câu, bài tự soạn để thử và mọi bài đang có trên web
+// 1. Chữ viết đúng: các câu, bài tự soạn để thử và 15 bài viết sẵn trong mã của web
 const DUNG=doc(__dirname+'/chinh-ta-dung.txt').replace(/^#.*$/gm,''),the=t=>t.replace(/<\/b><span>/g,' ').replace(/<\/?(?:b|strong|em|i|a|span)\b[^>]*>/g,'').replace(/<[^>]+>/g,'\n').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&[lg]t;/g,' ');
-const BAI=JSON.parse(doc(G+'assets/bai-viet.json')).filter(x=>!x.id).map(x=>the((/<article[\s\S]*?<\/article>/.exec(doc(`${G}kien-thuc/${x.diaChi}.html`))||[''])[0].split('<div class="src">')[0])).join('\n');
+const BAI=require('./bai-goc.js').bai.map(b=>the([b.tieuDe,b.tomTat,b.html].join('\n'))).join('\n');
 A(BAI.length>15000);A.deepEqual(bao(DUNG),[]);A.deepEqual(bao(BAI),[]);
 
 // 2. Lỗi hay gặp: "viết sai > chữ đúng phải có trong gợi ý"
@@ -24,6 +24,9 @@ const sot=SAI.filter(([s,d])=>!C.chinhTa(s).some(l=>l.dung.some(x=>x.toLowerCase
 const LAP='Kỹ thuật chồng tre Tứ Quý. Muốn có măng sớm thì phải chồng đúng cách. Bà con nhận cây thì chồng trong hai ngày.',lap=(t,bo)=>C.chinhTa(t,bo).map(l=>l.sai);
 A.deepEqual(lap(LAP),['thuật chồng','phải chồng','chồng']);A.equal(C.suaChinhTa(LAP,C.chinhTa(LAP)),LAP.replace(/chồng/g,'trồng'));
 A.deepEqual(lap(LAP+' Vợ chồng tôi làm vậy.'),['thuật chồng','phải chồng']);A.deepEqual(lap(LAP,['phải chồng']),['thuật chồng']);A.deepEqual(lap(LAP,['chồng']),['thuật chồng','phải chồng']);
+
+// Chữ trùng tên có sẵn của máy (constructor) từng làm bài không mở được
+A.deepEqual(C.chinhTa('Hàm constructor này ko phải toString.').map(l=>[l.sai,...l.dung]),[['ko','không']]);
 
 // 4. Cố ý gõ lẫn từng chữ một trong các bài đúng ở trên, chữ nào thành một chữ khác có nghĩa cũng tính: xem bắt được bao nhiêu phần trăm
 const doi=(a,b)=>w=>w.replace(a,b),dau=(a,b)=>w=>w.normalize('NFD').replace(a,b).normalize('NFC'),NG='[aăâeêoôơuư]',goc=w=>w.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC');

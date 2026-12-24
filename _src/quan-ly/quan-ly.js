@@ -1,12 +1,16 @@
-/* Trang quản lý: sản phẩm và đơn hàng ở đây, bài viết ở bai-viet.js. Máy chủ: _src/quan-ly/QuanLy.gs. Bản xem thử (SHOP_DEMO) lưu trong trình duyệt qua demo.js. */
+/* Trang quản lý: sản phẩm và đơn hàng ở đây, bài viết ở bai-viet.js, video ở video.js. Máy chủ: _src/quan-ly/QuanLy.gs. Bản xem thử (SHOP_DEMO) lưu trong trình duyệt qua demo.js. */
 (function () {
   'use strict';
   var API = (window.SHOP_ADMIN_API || '').trim(), DEMO = window.SHOP_DEMO ? window.DEMO : null, MEDIA = window.SP_MEDIA || {};
-  var K_TOKEN = 'nthp_ql_phien', K_DRAFT = 'nthp_ql_nhap', K_CUM = 'nthp_ql_cum'; // K_CUM: cụm khách hay tìm đã gõ cho từng sản phẩm
+  var K_TOKEN = 'nthp_ql_phien', K_MAY = 'nthp_ql_may', K_DRAFT = 'nthp_ql_nhap', K_CUM = 'nthp_ql_cum'; // K_MAY: phiên cũ đã hết quyền vào, để máy chủ nhận ra máy quen. K_CUM: cụm khách hay tìm đã gõ cho từng sản phẩm
   var TT = ['Mới', 'Đã gọi khách', 'Đã giao', 'Hủy'], DON_VI = ['cây', 'kg', 'bao', 'gói', 'hũ', 'cái'], NHAN = ['Mới', 'Bán chạy', 'Giảm giá'];
   var app = document.getElementById('app'), toastEl = document.getElementById('toast');
   var S = { products: [], orders: [], filter: 'all', q: '', ofilter: '', ready: false };
   var E = null, bang = null, co = {}; // E: sản phẩm đang soạn; bang: bảng Chuẩn SEO của nó; co: cỡ thật của từng ảnh
+  if (!DEMO && window.top !== window.self) { // trang khác nhúng trang này vào khung để phủ lớp giả lên, lừa chủ web bấm
+    app.innerHTML = '<div class="empty"><h2>Mở trang quản lý ở cửa sổ riêng</h2><a class="btn" href="quan-ly.html" target="_blank" rel="noopener">Mở trang quản lý</a></div>';
+    return;
+  }
 
   /* ---------- tiện ích ---------- */
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -76,13 +80,23 @@
   function linkOf(p) { return new URL(TRANG[p.id] || 'sp.html?id=' + encodeURIComponent(p.id), location.href).href; } // giống productUrl trong shop.js
 
   /* ---------- máy chủ ---------- */
+  var ghi = 0, dangGhi = 0, cuoi = Object.create(null); // số lệnh ghi đã gửi, số lệnh ghi chưa có trả lời, việc sau cùng của từng món
   function api(action, data) {
+    var p = goi(action, data);
+    if (action !== 'ds' && action !== 'docBai') { ghi++; dangGhi++; p.then(xong, function () { S.luc = 0; xong(); }); } // ghi hỏng thì không chắc máy chủ đã nhận hay chưa, phải hỏi lại
+    return p;
+  }
+  function xong() { if (!--dangGhi && !S.luc) lamMoi(); }
+  function lanLuot(k, viec) { // việc của cùng một món, một bài, một đơn làm lần lượt: bấm liền hai cái thì cái sau chờ cái trước xong, kẻo máy chủ làm ngược thứ tự
+    var p = (cuoi[k] || Promise.resolve()).then(viec); cuoi[k] = p.catch(function () {}); return p;
+  }
+  function goi(action, data) {
     if (DEMO) return demoApi(action, data || {});
     var body = Object.assign({ action: action, token: get(K_TOKEN) }, data || {});
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }, function () { throw new Error('Không kết nối được. Kiểm tra mạng rồi thử lại.'); })
       .then(function (r) {
-        if (r.auth) { localStorage.removeItem(K_TOKEN); S.ready = false; viewLogin(); }
+        if (r.auth) roiTrang();
         if (!r.ok) throw new Error(r.error || 'Có lỗi, vui lòng thử lại.');
         return r;
       });
@@ -106,6 +120,7 @@
       else if (a === 'don') db.orders.forEach(function (o) { if (o.id === d.id) o.status = d.status; });
       else if (/^(?:docBai|luuBai|hienBai|xoaBai)$/.test(a)) {
         var id = d.id || d.post.id, b = db.posts.filter(function (x) { return x.id === id; })[0];
+        if (!b && a !== 'luuBai') { no(new Error('Không tìm thấy bài này trong Sheet.')); return; }
         if (a === 'luuBai') { if (!b) db.posts.unshift(b = { dang: 0 }); Object.assign(b, d.post, { capNhat: Date.now(), deleted: false }); }
         else if (a === 'hienBai') {
           if (d.value && !(b.tieuDe.length > 7 && b.nhom && b.tomTat.length > 49 && b.html && b.diaChi && (b.bia || b.video))) { no(new Error('Bài chưa viết đủ. Mở bài ra điền rồi đăng.')); return; }
@@ -115,6 +130,10 @@
         if (b.show && !b.dang) b.dang = Date.now();
         r = { post: copy(b) }; if (a !== 'docBai') delete r.post.html;
       }
+      else if (a === 'video') {
+        r = { video: { id: d.id, ten: d.ten, co: d.co, nhom: d.nhom, luc: d.co === null ? 0 : Date.now() } };
+        db.videos = db.videos.filter(function (x) { return x.id !== d.id; }).concat(r.video);
+      }
       try {
         if (a === 'anh') r = { url: DEMO.saveImg('data:' + d.type + ';base64,' + d.data) };
         else DEMO.write(db);
@@ -122,34 +141,57 @@
       setTimeout(function () { ok(r); }, 120);
     });
   }
-  function load() {
-    return api('ds').then(function (r) { S.products = r.products; S.orders = r.orders; S.posts = r.posts; S.ready = true; badge(); });
+  function nhan(r) { S.products = r.products; S.orders = r.orders; S.posts = r.posts; S.videos = r.videos; S.ready = true; badge(); }
+  function load() { S.luc = Date.now(); return api('ds').then(nhan); }
+  // Trang này hay được để mở sẵn cả ngày, trong lúc đó chủ web sửa ở máy khác. Quay lại trang, chuyển mục, hay gõ tiếp sau một lúc nghỉ thì lấy lại dữ liệu, kẻo xem giá cũ rồi lưu đè lên giá mới
+  function lamMoi(tuoi) { // tuoi: dữ liệu cũ hơn chừng này mili giây thì mới hỏi lại. S.luc = 0: phải hỏi lại, càng sớm càng tốt
+    if (document.hidden || !S.ready || Date.now() - S.luc < (tuoi || 6e4)) return;
+    if (dangGhi) { S.luc = 0; return; } // chờ lưu xong, lúc đó xong() gọi lại
+    var truoc = ghi; S.luc = Date.now();
+    api('ds').then(function (r) {
+      if (!S.ready) return;
+      if (truoc !== ghi) { S.luc = 0; lamMoi(); return; } // vừa bấm gì đó trong lúc chờ: câu trả lời này đã cũ
+      if ($('.row.drag,.menu-pop,select:focus')) { S.luc = 0; return; } // đang kéo, đang mở menu hay ô chọn: vẽ lại là mất
+      nhan(r);
+      if (E) soBan(); else if (location.hash === '#don-hang') viewOrders(); else if (document.getElementById('bv') || !$('.rows')) bai.lamMoi(); else if (!document.getElementById('vd')) { rows(); TINH_TRANG(app, esc); }
+      vid.tai();
+    }).catch(function (e) { if (location.hash === '#don-hang') fail(e); });
   }
+  ['visibilitychange', 'focus'].forEach(function (n) { (n === 'focus' ? window : document).addEventListener(n, function () { lamMoi(); }); });
   function badge() {
     var n = S.orders.filter(function (o) { return o.status === 'Mới'; }).length, b = document.getElementById('ql-new');
     b.textContent = n; b.hidden = !n;
   }
 
   /* ---------- đăng nhập ---------- */
+  function roiTrang() {
+    if (get(K_TOKEN)) set(K_MAY, get(K_TOKEN));
+    localStorage.removeItem(K_TOKEN); S.ready = false; viewLogin();
+  }
   function viewLogin() {
-    document.getElementById('ql-nav').hidden = true;
+    document.getElementById('ql-nav').hidden = document.getElementById('ql-out').hidden = true;
     app.innerHTML = '<form class="login"><h1>Vào trang quản lý</h1><p>Mã đăng nhập sẽ được gửi vào Telegram và email nhận đơn hàng của nông trại. Không cần nhớ mật khẩu.</p>' +
       '<button class="btn" type="submit">Gửi mã cho tôi</button><span class="err" role="alert"></span></form>';
-    var f = $('.login'), sent = false;
+    var f = $('.login'), sent = false, so = 6, may = get(K_MAY) || '';
+    var yc = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); // mã gửi về chỉ dùng được ở đúng trang này
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var b = $('.btn', f), er = $('.err', f), t = b.textContent, code = sent ? $('.code', f).value.replace(/\D/g, '') : '';
+      if (b.disabled) return;
       er.textContent = '';
-      if (sent && code.length !== 6) { er.textContent = 'Mã có 6 chữ số.'; return; }
+      if (sent && code.length !== so) { er.textContent = 'Mã có ' + so + ' chữ số.'; return; }
       b.disabled = true; b.textContent = sent ? 'Đang vào…' : 'Đang gửi mã…';
-      (sent ? api('dangNhap', { code: code }) : api('xinMa')).then(function (r) {
+      api(sent ? 'dangNhap' : 'xinMa', { yc: yc, may: may, code: code }).then(function (r) {
         if (sent) { set(K_TOKEN, r.token); start(); return; }
-        sent = true;
-        f.innerHTML = '<h1>Nhập mã 6 số</h1><p>Mã đã gửi qua ' + esc(r.via.join(' và ')) + ', dùng được trong 10 phút.</p>' +
-          '<label class="f">Mã đăng nhập<input class="in code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>' +
+        sent = true; so = r.so || 6;
+        f.innerHTML = '<h1>Nhập mã ' + so + ' số</h1><p>Mã đã gửi qua ' + esc(r.via.join(' và ')) + ', dùng được trong 10 phút.</p>' +
+          '<label class="f">Mã đăng nhập<input class="in code" inputmode="numeric" autocomplete="one-time-code"></label>' +
           '<button class="btn" type="submit">Vào quản lý</button><span class="err" role="alert"></span><p><button type="button" class="linkbtn">Gửi lại mã</button></p>';
         $('.code', f).focus();
-        $('.code', f).addEventListener('input', function () { if (this.value.length === 6) f.requestSubmit(); });
+        $('.code', f).addEventListener('input', function () { // dán cả tin nhắn cũng nhận ra mã
+          var m = this.value.match(new RegExp('(?:\\d ?){' + so + '}'));
+          if (m) { this.value = m[0].replace(/\D/g, ''); f.requestSubmit(); }
+        });
         $('.linkbtn', f).onclick = viewLogin;
       }).catch(function (x) { er.textContent = x.message; b.disabled = false; b.textContent = t; });
     });
@@ -160,12 +202,10 @@
     ['off', 'Đang ẩn', function (p) { return !p.show && !p.deleted; }], ['out', 'Hết hàng', function (p) { return p.soldOut && !p.deleted; }], ['del', 'Đã xóa', function (p) { return p.deleted; }]];
 
   function viewList() {
-    var draft = get(K_DRAFT);
-    app.innerHTML = '<div class="ql-head"><div><h1>Sản phẩm</h1><p id="sum"></p></div><a class="btn" href="#moi">Đăng sản phẩm mới</a></div>' +
-      (draft ? '<p class="note">Có bản đang soạn dở' + (draft.name ? ': <b>' + esc(draft.name) + '</b>' : '') + '. <a href="#' + (draft.isNew ? 'moi' : 'sua=' + encodeURIComponent(draft.id)) + '">Soạn tiếp</a> <button type="button" class="linkbtn" id="drop">Bỏ</button></p>' : '') +
-      '<div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tên, mã, danh mục" aria-label="Tìm sản phẩm" value="' + esc(S.q) + '"></label>' +
+    app.innerHTML = '<section id="hoi"></section><div class="ql-head"><div><h1>Sản phẩm</h1><p id="sum"></p></div><a class="btn" href="#moi">Đăng sản phẩm mới</a></div>' +
+      '<div id="dodang"></div><div class="ql-tools"><label class="sp-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" placeholder="Tìm theo tên, mã, danh mục" aria-label="Tìm sản phẩm" value="' + esc(S.q) + '"></label>' +
       '<div class="cats" role="group" aria-label="Lọc sản phẩm"></div></div><ul class="rows"></ul>';
-    if (draft) document.getElementById('drop').onclick = function () { localStorage.removeItem(K_DRAFT); viewList(); };
+    nhap.ve(document.getElementById('dodang'), 'Có bản đang soạn dở', 'name', 'Soạn tiếp', function (e) { return e.isNew ? 'moi' : 'sua=' + encodeURIComponent(e.id); });
     $('input[type=search]').addEventListener('input', function () { S.q = this.value; rows(); });
     $('.cats').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.filter = b.dataset.f; rows(); } });
     var ul = $('.rows');
@@ -176,7 +216,7 @@
       flag(p, 'hien', 'show', v, v ? 'Đã hiện trên web.' : 'Đã ẩn khỏi web.');
     });
     dragSort(ul);
-    rows();
+    rows(); TINH_TRANG(app, esc);
   }
   function rows() {
     var ul = $('.rows'); if (!ul) return;
@@ -199,9 +239,10 @@
     }).join('') : '<li class="empty"><h2>' + (words.length ? 'Không tìm thấy sản phẩm' : S.filter === 'all' ? 'Chưa có sản phẩm nào' : 'Không có sản phẩm trong mục này') + '</h2><p>' +
       (words.length ? 'Thử gõ ngắn hơn hoặc xóa ô tìm kiếm.' : 'Bấm “Đăng sản phẩm mới”, chọn ảnh, điền tên và giá là xong.') + '</p></li>';
   }
+  function dat(viec, p, v) { return lanLuot(p.id, function () { return api(viec, { id: p.id, value: v }); }); }
   function flag(p, act, key, v, msg, undoMsg) {
-    p[key] = v; rows();
-    return api(act, { id: p.id, value: v }).then(function () {
+    p = find(p.id) || p; p[key] = v; rows();
+    return dat(act, p, v).then(function () {
       toast(msg, 'Hoàn tác', function () { flag(p, act, key, !v, undoMsg || 'Đã hoàn tác.'); });
     }).catch(function (e) { p[key] = !v; rows(); fail(e); });
   }
@@ -224,19 +265,22 @@
     }
     closeMenu();
     if (a === 'sua' && !p.deleted) location.hash = 'sua=' + encodeURIComponent(p.id);
-    else if (a === 'nhan') { var c = copy(p); c.id = ''; c.name += ' (bản sao)'; c.show = false; localStorage.removeItem(K_DRAFT); S.clone = c; location.hash = 'moi'; }
+    else if (a === 'nhan') {
+      if (nhap.tim('')) { toast('Còn một sản phẩm mới đang soạn dở. Soạn tiếp hoặc bỏ bản đó rồi hãy nhân bản.'); return; }
+      var c = copy(p); c.id = ''; c.name += ' (bản sao)'; c.show = false; S.clone = c; location.hash = 'moi';
+    }
     else if (a === 'het') flag(p, 'hetHang', 'soldOut', !p.soldOut, p.soldOut ? 'Đã báo còn hàng.' : 'Đã báo hết hàng.');
     else if (a === 'chia') share(p);
     else if (a === 'xoa') {
       var was = p.show; p.show = false;
       p.deleted = true; rows();
-      api('xoa', { id: p.id, value: true }).then(function () {
+      dat('xoa', p, true).then(function () {
         toast('Đã xóa “' + p.name + '”.', 'Hoàn tác', function () {
-          api('xoa', { id: p.id, value: false }).then(function () { p.deleted = false; rows(); if (was) return api('hien', { id: p.id, value: true }).then(function () { p.show = true; rows(); }); }).catch(fail);
+          p = find(p.id) || p; dat('xoa', p, false).then(function () { p.deleted = false; rows(); if (was) return dat('hien', p, true).then(function () { p.show = true; rows(); }); }).catch(fail);
         });
       }).catch(function (x) { p.deleted = false; p.show = was; rows(); fail(x); });
     }
-    else if (a === 'phuc') api('xoa', { id: p.id, value: false }).then(function () { p.deleted = false; rows(); toast('Đã khôi phục, đang ở trạng thái ẩn.'); }).catch(fail);
+    else if (a === 'phuc') dat('xoa', p, false).then(function () { p.deleted = false; rows(); toast('Đã khôi phục, đang ở trạng thái ẩn.'); }).catch(fail);
   }
   function share(p, luon) {
     if (!DEMO && !TRANG[p.id] && !luon) {
@@ -258,7 +302,7 @@
       var old = S.products.slice();
       var all = a.concat(S.products.filter(function (p) { return a.indexOf(p.id) < 0; }).map(function (p) { return p.id; }));
       S.products.sort(function (x, y) { return all.indexOf(x.id) - all.indexOf(y.id); });
-      api('sapXep', { ids: all }).then(function () { toast('Đã lưu thứ tự mới.'); }).catch(function (e) { S.products = old; rows(); fail(e); });
+      lanLuot('sapXep', function () { return api('sapXep', { ids: all }); }).then(function () { toast('Đã lưu thứ tự mới.'); }).catch(function (e) { S.products = old; rows(); fail(e); });
     }
     ul.addEventListener('pointerdown', function (e) {
       var g = e.target.closest('.grip'); if (!g) return;
@@ -294,17 +338,20 @@
     return { isNew: isNew, id: isNew ? nextId() : p.id, name: p ? p.name : '', cat: p ? p.cat : '', unit: p ? p.unit : '', desc: p ? p.desc : '',
       photos: im.filter(function (t) { return !ytId(t); }), video: im.filter(ytId).join(' '), basePrice: p ? p.basePrice || (vs.length ? 0 : p.price) : 0,
       mode: vs.length > 1 ? 'var' : vs.length ? 'qty' : 'one', variants: vs.length ? vs : [{ name: '', tiers: [{ min: 1, price: 0 }] }],
-      old: p ? p.old : 0, badge: p ? p.badge : '', soldOut: p ? p.soldOut : false, show: p ? p.show : true };
+      old: p ? p.old : 0, badge: p ? p.badge : '', soldOut: p ? p.soldOut : false, show: p ? p.show : true, goc: isNew ? '' : dau(p) };
   }
+  function dau(p) { return JSON.stringify([p.name, p.cat, p.unit, p.desc, p.image, p.variants, p.basePrice, p.price, p.old, p.badge, p.soldOut]); } // để biết sản phẩm có bị sửa ở nơi khác trong lúc soạn không
+  function soBan() { var p = !E.isNew && find(E.id), id = E.id; if (p && E.goc && E.goc !== dau(p)) nhap.cu(E, 'Sản phẩm này', function () { viewEdit(id); }); }
   function images() { return E.photos.concat(E.video.split(/[\s,]+/).filter(ytId)); }
-  function keep() { E.touched = true; set(K_DRAFT, E); var s = $('.bar .state'); if (s) s.textContent = 'Bản đang soạn được giữ trên máy này'; }
+  function keep() { E.touched = true; nhap.giu(E); nghi(); var s = $('.bar .state'); if (s) s.textContent = 'Bản đang soạn được giữ trên máy này'; }
 
   function viewEdit(id) {
-    var draft = get(K_DRAFT), isNew = id === null, src = isNew ? S.clone : find(id);
+    var isNew = id === null, draft = nhap.tim(isNew ? '' : id), src = isNew ? S.clone : find(id);
     S.clone = null;
     if (!isNew && !src) { location.hash = 'san-pham'; toast('Không tìm thấy sản phẩm này.'); return; }
-    E = draft && draft.isNew === isNew && (isNew ? !src : draft.id === id) ? draft : toEdit(src, isNew);
+    E = draft && !(isNew && src) ? draft : toEdit(src, isNew);
     if (isNew && find(E.id)) E.id = nextId();
+    if (!isNew) E.show = src.show;
     if (E.cum === undefined) E.cum = (get(K_CUM) || {})[E.id] || '';
     var cats = ['Cây giống', 'Măng', 'Phân bón', 'Dụng cụ'];
     S.products.forEach(function (p) { if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
@@ -331,7 +378,7 @@
       '</div><aside class="pv"><h2>Khách sẽ thấy như thế này</h2><div id="pv"></div></aside></form>';
     bang = SEO_BANG({ hop: $('.seo'), nut: $('.seo-nut'), hoi: 'Khách gõ gì trên Google để tìm sản phẩm này?', cum: E.cum, lay: chamSeo, dat: datO, toi: toiO, giu: giuBan, bao: toast,
       sua: function (o, loi) { datO(o, SEO.suaChinhTa(E[o].trim(), loi)); } });
-    drawImgs(); drawPrice(); paint();
+    drawImgs(); drawPrice(); paint(); if (E.touched) soBan();
     var f = $('form');
     f.addEventListener('input', function (e) {
       var n = e.target.name, v = e.target.value;
@@ -513,11 +560,10 @@
     $$('[data-save]').forEach(function (b) { b.disabled = true; }); btn.textContent = 'Đang lưu…';
     var p = { id: E.id.trim(), name: SEO.nfc(E.name).trim(), cat: E.cat.trim(), unit: E.unit.trim(), desc: SEO.nfc(E.desc).trim(), images: images(), basePrice: E.mode === 'one' ? E.basePrice : 0,
       variants: cleanVariants(), old: E.old, badge: E.badge, soldOut: E.soldOut, show: show };
-    api('luu', { product: p, isNew: E.isNew }).then(function (r) {
+    lanLuot(p.id, function () { return api('luu', { product: p, isNew: me.isNew }); }).then(function (r) {
       if (me.isNew) S.products.unshift(r.product); else S.products = S.products.map(function (x) { return x.id === r.product.id ? r.product : x; });
       var cum = get(K_CUM) || {}; cum[p.id] = me.cum || undefined; set(K_CUM, cum);
-      localStorage.removeItem(K_DRAFT); E = null; S.filter = 'all'; S.q = '';
-      location.hash = 'san-pham';
+      nhap.bo(me); if (E === me) { E = null; S.filter = 'all'; S.q = ''; location.hash = 'san-pham'; }
       toast(show ? (me.isNew ? 'Đã đăng lên web.' : 'Đã lưu, web đã cập nhật.') : 'Đã lưu, chưa hiện trên web.', show ? 'Chia sẻ' : '', function () { share(r.product); });
     }).catch(function (x) { fail(x); $$('[data-save]').forEach(function (b) { b.disabled = false; }); btn.textContent = txt; });
   }
@@ -538,26 +584,34 @@
     $('.rows').onchange = function (e) {
       var id = e.target.closest('.od').dataset.id, o = S.orders.filter(function (x) { return x.id === id; })[0], old = o.status;
       o.status = e.target.value; badge(); viewOrders();
-      api('don', { id: id, status: o.status }).then(function () { toast('Đơn ' + id + ': ' + o.status + '.'); }).catch(function (x) { o.status = old; badge(); viewOrders(); fail(x); });
+      var moi = o.status; lanLuot(id, function () { return api('don', { id: id, status: moi }); }).then(function () { toast('Đơn ' + id + ': ' + moi + '.'); }).catch(function (x) { o.status = old; badge(); viewOrders(); fail(x); });
     };
   }
 
   /* ---------- điều hướng ---------- */
-  var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, toast: toast, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, taiAnh: taiAnh, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
+  var goLuc = Date.now();
+  function nghi() { var t = Date.now(); if (t - goLuc > 6e4) lamMoi(); goLuc = t; } // gọi mỗi lần gõ: nghỉ tay hơn một phút rồi gõ tiếp thì xem có bản mới không
+  var nhap = BAN_NHAP({ $: $, esc: esc, get: get, set: set, toast: toast }, K_DRAFT);
+  var bai = BAI_VIET({ S: S, app: app, $: $, esc: esc, get: get, set: set, plain: plain, api: api, lanLuot: lanLuot, toast: toast, nghi: nghi, fail: fail, imgUrl: imgUrl, ytId: ytId, ytImg: ytImg, taiAnh: taiAnh, boiO: boiO, closeMenu: closeMenu, guiLink: guiLink, DEMO: DEMO,
     trangCua: function (id) { return TRANG[id]; } });
+  var vid = VIDEO({ S: S, app: app, $: $, esc: esc, plain: plain, api: function (viec, d) { return lanLuot(d.id, function () { return api(viec, d); }); }, toast: toast, fail: fail, ytImg: ytImg, closeMenu: closeMenu, DEMO: DEMO });
   function route() {
     if (!S.ready) return;
     closeMenu();
-    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h);
-    var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; // máy chủ bản cũ chưa có phần bài viết
-    [!od && !bv, bv, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
+    var h = location.hash.slice(1), od = h === 'don-hang', bv = !!S.posts && /^(?:bai-viet|viet-bai|sua-bai=)/.test(h), vd = !!S.videos && h === 'video';
+    var nav = document.getElementById('ql-nav'); nav.hidden = false; nav.children[1].hidden = !S.posts; nav.children[2].hidden = !S.videos; // máy chủ bản cũ chưa có phần bài viết, phần video
+    document.getElementById('ql-out').hidden = !!DEMO;
+    [!od && !bv && !vd, bv, vd, od].forEach(function (on, i) { if (on) nav.children[i].setAttribute('aria-current', 'page'); else nav.children[i].removeAttribute('aria-current'); });
     if (h === 'moi') viewEdit(null);
     else if (h.indexOf('sua=') === 0) viewEdit(decodeURIComponent(h.slice(4)));
     else {
       E = null;
       if (bv) { if (h === 'bai-viet') bai.ds(); else bai.mo(h === 'viet-bai' ? null : decodeURIComponent(h.slice(8))); }
-      else if (od) { viewOrders(); load().then(function () { if (location.hash === '#don-hang') viewOrders(); }).catch(fail); } else viewList();
+      else if (vd) vid.ds();
+      else if (od) viewOrders(); else { viewList(); vid.ve(); }
     }
+    vid.tai(); // có video mới đang chờ trả lời thì hỏi
+    lamMoi(od && 5e3); // vào mục Đơn hàng thì luôn lấy đơn mới nhất
     scrollTo({ top: 0, behavior: 'instant' });
   }
   function start() {
@@ -568,9 +622,13 @@
     });
   }
   window.addEventListener('hashchange', route);
+  document.getElementById('ql-out').onclick = function (e) {
+    var b = e.target.closest('button'), khac = !!b && b.dataset.a === 'khac';
+    if (b) api('dangXuat', { mayKhac: khac }).then(function () { if (khac) toast('Đã đăng xuất các máy khác. Máy này vẫn dùng tiếp.'); else roiTrang(); }).catch(fail);
+  };
   if (DEMO) {
     document.getElementById('ql-demo').hidden = false;
-    document.getElementById('ql-reset').onclick = function () { DEMO.reset(); localStorage.removeItem(K_DRAFT); location.hash = 'san-pham'; start(); };
+    document.getElementById('ql-reset').onclick = function () { DEMO.reset(); localStorage.removeItem(K_DRAFT); localStorage.removeItem('nthp_ql_nhap_bai'); location.hash = 'san-pham'; start(); };
     start();
   } else if (!API) app.innerHTML = '<div class="empty"><h2>Trang quản lý chưa được bật</h2><p>Phần kết nối với Google Sheets chưa cài xong.</p></div>';
   else if (get(K_TOKEN)) start(); else viewLogin();

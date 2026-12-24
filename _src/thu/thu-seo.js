@@ -1,13 +1,10 @@
 // Thử bộ chấm SEO của trang quản lý (_src/quan-ly/seo.js): không báo nhầm trên bài thật, bắt được lỗi gõ sai, bấm nút sửa thì mục đó hết báo.
 // Chạy: node _src/thu/thu-seo.js  (đạt thì in "SEO CHẤM OK"). Không cần mạng, không cần trình duyệt.
-const S=require('../quan-ly/seo.js'),A=require('assert'),fs=require('fs'),path=require('path'),D=path.resolve(__dirname,'../..')+'/kien-thuc/';
+const S=require('../quan-ly/seo.js'),A=require('assert');
 const muc=(r,ma)=>r.muc.find(m=>m.ma===ma),chua=r=>r.muc.filter(m=>!m.dat).map(m=>m.ma);
 
-// 15 bài đang chạy trên web, lấy thẳng từ HTML
-const g=(t,r)=>(r.exec(t)||[])[1]||'',bo=t=>t.replace(/<span class="nb">([^<]*)<\/span>/g,'$1');
-const TAY=JSON.parse(fs.readFileSync(D+'../assets/bai-viet.json','utf8')).filter(x=>!x.id).map(x=>x.diaChi+'.html'); // không tính bài chủ web tự đăng
-const BAI=fs.readdirSync(D).filter(f=>TAY.includes(f)).map(f=>{const t=bo(fs.readFileSync(D+f,'utf8')),than=g(t,/post-body">([\s\S]*?)<div class="src">/).replace(/<div class="yt"[\s\S]*?<\/div>/g,'').replace(/<\/b><span>/g,'</b> <span>').replace(/<\/div>(?=<div)/g,'</div> ');
- return{tieuDe:S.docBai('<p>'+g(t,/<h1>(.*?)<\/h1>/)+'</p>').chu,tomTat:S.docBai('<p>'+g(t,/<p class="lead">(.*?)<\/p>/)+'</p>').chu,diaChi:f.slice(0,-5),html:than,video:true}});
+// 15 bài viết sẵn trong mã của web, đúng như khi mở ra trong khung soạn
+const BAI=require('./bai-goc.js').bai;
 A(BAI.length>=15);
 
 // 1. Bài thật: chính tả, câu quảng cáo không bị báo nhầm chỗ nào

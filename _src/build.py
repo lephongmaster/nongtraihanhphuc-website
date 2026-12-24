@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, html, shutil, datetime, subprocess, hashlib, urllib.parse
+import os, re, sys, json, html, base64, shutil, secrets, datetime, subprocess, hashlib, urllib.parse
 SRC = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [SRC, os.path.join(SRC, "nguon")]
 from content import *
 from chung import doc_json, khoa_anh, ma_video, seo_chung, slug
+from bai_viet import bai_goc, nhu_goc
 import ngay
 import nhom_video
 
@@ -53,18 +54,29 @@ def ic(name, cls="ic"):
 
 CATS = ["Chọn giống", "Kỹ thuật trồng", "Chăm sóc", "Thu hoạch", "Đặt giống"]
 
-# Bài chủ web đăng trong trang quản lý, do nguon/bai_viet.py ghi: cùng kiểu với ARTICLES, thêm id, bia (ảnh bìa chủ web chọn), dang (lúc đăng), luc (lần lưu cuối).
-# Mới nhất đứng đầu, rồi tới các bài viết tay. Nhóm bài tự đặt thì nằm sau các nhóm có sẵn
-BAI_MOI = doc_json("bai_viet.json", {"bai": []})["bai"]
-BAI, NHOM_BAI = BAI_MOI + ARTICLES, CATS[:]
-for a in BAI_MOI:
-    a["cat"] = next((c for c in NHOM_BAI if slug(c) == slug(a["cat"])), a["cat"])
-    if a["cat"] not in NHOM_BAI: NHOM_BAI.append(a["cat"])
-
 SITE_NAME = "Nông Trại Hạnh Phúc"
 SITE_URL = f"https://{DOMAIN}/"
 ORG_ID = SITE_URL + "#organization"
 SITE_PUBLISHED = "2026-12-08T13:51:12+07:00"  # lúc 15 bài viết lên web lần đầu. Ngày cập nhật từng trang: xem ngay.py
+
+# Bài chủ web đăng trong trang quản lý, do nguon/bai_viet.py ghi: cùng kiểu với ARTICLES, thêm id, bia (ảnh bìa chủ web chọn), dang (lúc đăng), luc (lần lưu cuối).
+# Mới nhất đứng đầu, rồi tới 15 bài viết tay (BAI_CU). Bài viết tay mà chủ web đã sửa thì dùng bản sửa (có dang), vẫn đứng chỗ cũ, giữ ngày đăng và các video phía sau;
+# lưu lại hay ẩn rồi hiện lại mà không đổi chữ nào thì vẫn là bản viết tay; đang ẩn thì bỏ.
+_da_luu = {b["id"]: b for b in doc_json("bai_viet.json", {"bai": []})["bai"]}
+def _ban_sua(a):
+    b = _da_luu.pop(ma_bai_cu(a["slug"]), None)
+    if not b: return a
+    if b.get("an"): return None
+    if nhu_goc(b, a): return {**a, "id": b["id"], "luc": b["luc"]}
+    return {**b, "dang": SITE_PUBLISHED, "videos": b["videos"] and b["videos"] + [v for v in a["videos"][1:] if v not in b["videos"]]}
+BAI_CU = [b for b in map(_ban_sua, ARTICLES) if b]
+BAI_MOI = [b for b in _da_luu.values() if not b.get("an")]
+BAI = BAI_MOI + BAI_CU
+for a in BAI:  # nhóm bài tự đặt nằm sau các nhóm có sẵn, nhóm không còn bài nào thì bỏ
+    if "dang" in a: a["cat"] = next((c for c in CATS if slug(c) == slug(a["cat"])), a["cat"])
+    if a["cat"] not in CATS: CATS.append(a["cat"])
+CATS = [c for c in CATS if any(a["cat"] == c for a in BAI)]
+def co_bai(dia_chi): return any(a["slug"] == dia_chi for a in BAI)
 BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand")  # logo + favicon (tạo bằng tools/make_logo.py)
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "img")
 
@@ -184,6 +196,8 @@ def nhung(obj):
     """Ghi dữ liệu thành JSON để đặt trong thẻ <script>. "</" và "<!--" trong chữ chủ web gõ có thể làm trình duyệt đọc sai chỗ kết thúc thẻ."""
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--")
 
+KY = f' data-ky="{secrets.token_hex(8)}"'  # dấu của lần dựng này trên các đoạn mã do chính tệp này viết ra, để chan_ma_la() nhận mặt. Trang làm xong thì gỡ dấu
+
 def jsonld(obj):
     return '<script type="application/ld+json">' + nhung(obj) + "</script>\n"
 
@@ -240,7 +254,7 @@ def head(title, desc, path, img=None, depth=0, og_type="website", ld=None, noind
 <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
 {pre}{phong_links(p)}<link rel="stylesheet" href="{p}assets/style.css">
 {lds}
-<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
+<script type="speculationrules"{KY}>{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
 </head>
 <body>
 """
@@ -401,7 +415,7 @@ def footer(depth=0):
   </div>
   <div>
    <p class="foot-h">Kiến thức</p>
-   {''.join(f'<p><a href="{p}kien-thuc/{x["slug"]}.html">{E(x["title"])}</a></p>' for x in ARTICLES[:5])}
+   {''.join(f'<p><a href="{p}kien-thuc/{x["slug"]}.html">{E(x["title"])}</a></p>' for x in BAI_CU[:5])}
   </div>
  </div>
  <div class="wrap copy">© 1995 Nông Trại Hạnh Phúc · Nội dung hướng dẫn kỹ thuật và các video thuộc bản quyền của Nông Trại Hạnh Phúc.</div>
@@ -411,7 +425,7 @@ def footer(depth=0):
  <a class="fab fab-zalo" href="{ZALO}" target="_blank" rel="noopener" aria-label="Nhắn Zalo"><span class="fab-ic zalo-ic" aria-hidden="true"></span><span class="fab-lbl">Nhắn Zalo</span></a>
  <a class="fab fab-tel" href="tel:{PHONE_RAW}" aria-label="Gọi điện {PHONE}">{ic("phone", "fab-ic")}<span class="fab-lbl">Gọi {PHONE}</span></a>
 </div>
-<div class="lightbox" id="lb" onclick="closeLb(event)"><div class="lb-in"><button class="lb-x" onclick="closeLb(event,1)" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
+<div class="lightbox" id="lb"><div class="lb-in"><button class="lb-x" aria-label="Đóng">×</button><div class="lb-frame" id="lbf"></div><p id="lbt"></p></div></div>
 <script src="{p}assets/app.js"></script>
 </body></html>
 """
@@ -432,18 +446,19 @@ def card_article(a, depth=0, h="h3", dau=False):
 </a>"""
 
 TYPE_LABEL = nhom_video.TEN
-def _video_moi():
-    """Video tự lấy từ kênh YouTube, mới nhất đứng đầu (nguon/video.py ghi vào video.json)."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "video.json")
-    return json.load(open(f, encoding="utf-8"))["video"] if os.path.exists(f) else []
-VIDEO = _video_moi()
+# Do nguon/video.py ghi: video trên web (mới nhất đứng đầu), video đang chờ chủ web trả lời, video mới mà máy không hỏi vì không hợp, lý do video đã đồng ý mà chưa lên được
+KHO_VIDEO = {"video": [], "cho": [], "bo_qua": [], "vuong": {}, **doc_json("video.json", {})}
+VIDEO = KHO_VIDEO["video"]
 _NHOM = {v["id"]: v["nhom"] for v in VIDEO}
+# Nối kênh rồi thì video.json có cả video của thư viện soạn tay. Thiếu video nào là chủ web không muốn hiện, hoặc khách không xem được nữa
+if any(g["id"] in _NHOM for g in GALLERY): GALLERY = [g for g in GALLERY if g["id"] in _NHOM]
 _SOAN_TAY = {g["id"]: {"t": g["t"], "short": g["short"]} for g in GALLERY}
 
 def nhom_cua(g, trang=None):
-    """Nhóm của một video: theo danh sách phát Ngài chọn trên YouTube, chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
-    ds = [n for n in _NHOM.get(g["id"], []) if trang is None or n in nhom_video.cua_trang(trang)]
-    return ds or [g["type"]] if "type" in g else ds
+    """Nhóm của một video: theo video.json (chủ web chọn trong trang quản lý hoặc trên YouTube), chưa có thì theo nhóm ghi sẵn trong content.GALLERY."""
+    ds = _NHOM.get(g["id"]) or ([g["type"]] if "type" in g else [])
+    return [n for n in ds if trang is None or n in nhom_video.cua_trang(trang)]
+THU_VIEN = [g for g in GALLERY if nhom_cua(g, "thu-vien")]  # chủ web có thể chuyển một video của thư viện sang nhóm ở trang Kỹ thuật
 
 def ten_chinh(t):
     """Ô video chỉ ghi phần tên trước dấu "|" cho gọn. Tên đầy đủ có trong mô tả ảnh và khi mở video."""
@@ -456,7 +471,7 @@ CO_DOC, CO_NGANG = "(max-width: 700px) 40vw, 290px", "(max-width: 700px) 58vw, 6
 
 def gitem(g, dau=False, trang="thu-vien", an=False, co="(max-width: 700px) 40vw, 320px"):
     cls = "g-item" + ("" if dau else " reveal") + (" tall" if g["short"] else "") + (" hide" if an else "")
-    nhom = nhom_cua(g, trang)
+    nhom = nhom_cua(g, trang) or nhom_cua(g)
     return f"""<figure class="{cls}" data-type="{' '.join(nhom)}" data-vid="{g['id']}" data-short="{1 if g['short'] else 0}" data-title="{E(g['t'])}" tabindex="0">
  <img {ANH_NGAY if dau else ANH_SAU} {img_attrs(g['id'], co)} alt="{E(g['t'])}">
  <span class="play">▶</span>
@@ -516,8 +531,9 @@ def khung_video_moi():
 
 def build_index():
     DEPTH[0]=0
-    featured = (BAI_MOI[:2] + [ARTICLES[i] for i in (0, 2, 6, 8, 9, 10)])[:6]
-    gal = [g for g in GALLERY if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
+    noi_bat = [ARTICLES[i]["slug"] for i in (0, 2, 6, 8, 9, 10)]
+    featured = (BAI_MOI[:2] + sorted(BAI_CU, key=lambda a: noi_bat.index(a["slug"]) if a["slug"] in noi_bat else 99))[:6]
+    gal = [g for g in THU_VIEN if g["id"] in ("jOQgenXn_N0","z2pDzUhKhz8","nAPSd0mxLts","H0bYz4L3B3c","CT4N7O3fkWg","LJTOoLuIz8I","xSS20FoB6xc","rY_yhNt1w0I","Rik-6jpr70s","XhBh32hkGSw","EAsQO8KEdUM","yfrfXSgOmnY")]
     site_ld = {"@type": "WebSite", "@id": SITE_URL + "#website", "name": SITE_NAME,
                "alternateName": ["Nông Trại Hạnh Phúc – Măng Tre Tứ Quý", "nongtraihanhphuc.com"],
                "url": SITE_URL, "inLanguage": "vi", "publisher": {"@id": ORG_ID}}
@@ -591,7 +607,7 @@ def build_index():
   <div class="sec-head reveal"><h2>Cây giống đã về vườn và kết quả măng</h2><p>Những chuyến giao giống, những lần ghé thăm vườn tre của bà con đã đặt giống, và thành quả thu hoạch. Bấm vào ảnh để xem video.</p></div>
   {gallery_filters()}
   <div class="gallery">{''.join(gitem(g) for g in gal)}</div>
-  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(GALLERY) + len(video_moi("thu-vien"))} video) →</a></div>
+  <div class="center"><a class="btn" href="thu-vien.html">Xem toàn bộ thư viện ({len(THU_VIEN) + len(video_moi("thu-vien"))} video) →</a></div>
  </div>
 </section>
 
@@ -601,7 +617,7 @@ def build_index():
    <h2>Chọn sai giống, mất trắng 1–2 năm</h2>
    <p>Giống đực hoặc giống yếu chỉ ra cành lá, chờ 1,5–2 năm vẫn không có măng. Có nơi còn bán giống Bát Độ, Điền Trúc nhưng gọi là “Tứ Quý lá lớn”.</p>
    <div class="warn"><b>⚠ Cảnh báo giả mạo:</b> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn, giống già yếu, giống đực. Bà con chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a>.</div>
-   <a class="btn ghost dark" href="kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">Đọc: Những sai lầm khi chọn giống →</a>
+   {'<a class="btn ghost dark" href="kien-thuc/sai-lam-khi-chon-mua-giong-tre.html">Đọc: Những sai lầm khi chọn giống →</a>' if co_bai("sai-lam-khi-chon-mua-giong-tre") else ""}
   </div>
   <div class="split-media reveal">
    <div class="yt" data-vid="O1s_T-BOP-4"><img loading="lazy" decoding="async" {img_attrs('O1s_T-BOP-4', "(max-width: 900px) 100vw, 560px")} alt="Video: sai lầm mua nhầm cây giống tre"><span class="play big">▶</span></div>
@@ -676,7 +692,7 @@ def khung_anh(x):
 def than_bai(a):
     """Phần chữ của bài. Bài chủ web đăng thì điền cỡ ảnh, chỉnh link, đánh số tiếp các bước bị ảnh chen giữa."""
     t = a["body"]
-    if "id" not in a: return t
+    if "dang" not in a: return t
     def anh(m):
         lop, co = khung_anh(m[1])
         return f'<figure{lop}><img {ANH_SAU} {img_attrs(m[1], co)} alt="{m[2]}">'
@@ -695,7 +711,7 @@ def dau_bai(a):
 
 def chu_google(a):
     """Tiêu đề và mô tả trên Google. Bài chủ web đăng theo quy tắc trong seo-chung.js; trùng trang khác (sản phẩm cùng tên...) thì thêm chữ cho khác."""
-    if "id" not in a: return a["title"] + ("" if SITE_NAME in a["title"] else " – " + SITE_NAME), a["summary"]
+    if "dang" not in a: return a["title"] + ("" if SITE_NAME in a["title"] else " – " + SITE_NAME), a["summary"]
     cat = lambda t, n: t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,;:.–-") + "…"
     chua = lambda ds: next(x for x in ds if x not in CHU_GOOGLE)
     ten = seo_chung(["tieuDe", a["title"]])[0]
@@ -711,7 +727,7 @@ def build_articles():
     vd = video_moi("kien-thuc")
     s += f"""<section class="page-hero"><div class="wrap"><h1>Kỹ thuật trồng tre Tứ Quý lấy măng</h1><p>{len(BAI)} bài viết{f' và <a href="#video">{len(vd)} video hướng dẫn</a> của' if vd else ', nhiều bài có video kèm theo trên' if BAI_MOI else ' tổng hợp từ video của'} kênh Nông Trại Hạnh Phúc.</p></div></section>
 <section class="sec"><div class="wrap">
-<div class="filters" id="catf" role="group" aria-label="Lọc bài viết"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in NHOM_BAI)}</div>
+<div class="filters" id="catf" role="group" aria-label="Lọc bài viết"><button class="on" data-c="all">Tất cả</button>{''.join(f'<button data-c="{E(c)}" data-slug="{slug(c)}">{E(c)}</button>' for c in CATS)}</div>
 <div class="agrid" id="alist">{''.join(card_article(a, 1, "h2", i == 0) for i, a in enumerate(BAI))}</div>
 </div></section>"""
     if vd:
@@ -724,13 +740,14 @@ def build_articles():
 </div></section>"""
     s += footer(1)
     open(OUT + "/kien-thuc/index.html", "w").write(s)
-    for a in ARTICLES: trang_bai(a)
+    for a in BAI_CU:
+        if "dang" not in a: trang_bai(a)
 
 def trang_bai(a):
     DEPTH[0] = 1
     vids, anh, (ten, mo_ta) = a["videos"], anh_bai(a), chu_google(a)
     sua = ngay.cap_nhat("bài " + a["slug"], "\n".join([a["title"], a["summary"], a["body"], *vids, *filter(None, [a.get("bia")])]))  # ngày chữ trong bài đổi gần nhất
-    dang = min(a["dang"], sua) if "id" in a else SITE_PUBLISHED
+    dang = min(a["dang"], sua) if "dang" in a else SITE_PUBLISHED
     url = f"{SITE_URL}kien-thuc/{a['slug']}.html"
     art_ld = {"@type": "Article", "@id": url + "#article", "mainEntityOfPage": url,
               "headline": a["title"], "description": a["summary"], "image": [abs_img(anh)],
@@ -763,8 +780,9 @@ def trang_bai(a):
     open(f"{OUT}/kien-thuc/{a['slug']}.html", "w").write(s)
 
 def build_bai_moi():
-    """Bài chủ web đăng: dựng sau mọi trang khác vì phải biết trang nào đang có (để gắn link) và tiêu đề nào đã dùng."""
-    for a in reversed(BAI_MOI): trang_bai(a)  # bài cũ hơn giữ tiêu đề của nó, bài mới hơn mà trùng thì phải thêm chữ
+    """Bài chủ web đăng hoặc sửa: dựng sau mọi trang khác vì phải biết trang nào đang có (để gắn link) và tiêu đề nào đã dùng."""
+    for a in reversed(BAI):
+        if "dang" in a: trang_bai(a)  # bài cũ hơn giữ tiêu đề của nó, bài mới hơn mà trùng thì phải thêm chữ
 
 def build_gallery():
     DEPTH[0]=0
@@ -774,7 +792,7 @@ def build_gallery():
     s += nav(0, "tv")
     vd = video_moi("thu-vien")
     s += f"""<section class="page-hero"><div class="wrap"><h1>Vườn tre của bà con &amp; kết quả măng</h1><p>Hình ảnh lấy từ các video trên kênh YouTube Nông Trại Hạnh Phúc. Bấm vào ảnh để xem video.</p></div></section>
-<section class="sec"><div class="wrap">{gallery_filters()}{luoi_video(vd, "thu-vien", 2)}<div class="gallery">{''.join(gitem(g, not vd and i < 2) for i, g in enumerate(GALLERY))}</div></div></section>"""
+<section class="sec"><div class="wrap">{gallery_filters()}{luoi_video(vd, "thu-vien", 2)}<div class="gallery">{''.join(gitem(g, not vd and i < 2) for i, g in enumerate(THU_VIEN))}</div></div></section>"""
     s += footer(0)
     open(OUT + "/thu-vien.html", "w").write(s)
 
@@ -821,7 +839,7 @@ def build_shop():
 <a class="cart-fab" id="cart-fab" href="#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>{du_lieu_shop()}</script>
+<script{KY}>{du_lieu_shop()}</script>
 <script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
@@ -928,7 +946,7 @@ def build_san_pham():
     trong HTML, shop.js tự ghi tiêu đề, mô tả, canonical và dữ liệu có cấu trúc của đúng sản phẩm đang xem."""
     DEPTH[0]=0
     # Link dạng ?id=<mã>: có trang riêng thì chuyển tới đó, trước khi trang kịp vẽ
-    chuyen = lambda dk, den: f'<script>(function(){{var i=new URLSearchParams(location.search).get("id"),t={nhung(TRANG)};if({dk})location.replace(({den})+location.hash)}})()</script>\n'
+    chuyen = lambda dk, den: f'<script{KY}>(function(){{var i=new URLSearchParams(location.search).get("id"),t={nhung(TRANG)};if({dk})location.replace(({den})+location.hash)}})()</script>\n'
     for p in SNAPSHOT:
         if p["id"] not in TRANG: continue
         seo, ten = SEO[p["id"]], TRANG[p["id"]]
@@ -1038,7 +1056,7 @@ def khung_san_pham(ten, p, s):
 <a class="cart-fab" id="cart-fab" href="dat-hang.html#gio-hang">🛒 Giỏ hàng <b>0</b></a>
 <script src="assets/shop-config.js"></script>
 <script src="assets/addr.js"></script>
-<script>{du_lieu_shop(sid)}</script>
+<script{KY}>{du_lieu_shop(sid)}</script>
 <script src="assets/demo.js"></script>
 <script src="assets/shop.js"></script>
 """
@@ -1048,7 +1066,7 @@ def khung_san_pham(ten, p, s):
 def sitemap_imgs(u):
     return "".join(f"<image:image><image:loc>{abs_img(i)}</image:loc></image:image>" for p in SNAPSHOT if TRANG.get(p["id"]) == u for i in sp_anh_trang(p))
 
-TEP_QL = ("quan-ly.js", "quan-ly.css", "chinh-ta.js", "seo.js", "seo-bang.js", "soan.js", "bai-viet.js")  # nằm trong _src/quan-ly
+TEP_QL = ("quan-ly.js", "quan-ly.css", "chinh-ta.js", "seo.js", "seo-bang.js", "soan.js", "tinh-trang.js", "nhap.js", "bai-viet.js", "video.js")  # nằm trong _src/quan-ly
 TEP = ("app.js", "shop.js", "shop-config.js", "addr.js", "demo.js", "seo-chung.js") + TEP_QL
 
 def build_misc():
@@ -1063,8 +1081,14 @@ def build_misc():
         shutil.copy(os.path.join(BRAND, f), OUT + "/assets/" + f)
     shutil.copytree(os.path.join(here, "fonts"), OUT + "/assets/fonts")
     open(OUT + "/assets/sp-trang.json", "w").write(nhung(TRANG) + "\n")
-    # các bài đang có trên web, để trang quản lý biết bài nào đã lên (id, luc: bản lưu lần nào) và không đặt trùng tiêu đề, địa chỉ
-    open(OUT + "/assets/bai-viet.json", "w").write("[" + ",\n".join(nhung({"diaChi": a["slug"], "tieuDe": a["title"], "tomTat": a["summary"], "nhom": a["cat"], "anh": anh_bai(a), **{k: a[k] for k in ("id", "luc") if k in a}}) for a in BAI) + "]\n")
+    # các bài đang có trên web, để trang quản lý biết bài nào đã lên (id, luc: bản lưu lần nào; ma: bài viết tay chưa sửa lần nào) và không đặt trùng tiêu đề, địa chỉ
+    open(OUT + "/assets/bai-viet.json", "w").write("[" + ",\n".join(nhung({"diaChi": a["slug"], "tieuDe": a["title"], "tomTat": a["summary"], "nhom": a["cat"], "anh": anh_bai(a), **({"id": a["id"], "luc": a["luc"]} if "id" in a else {"ma": ma_bai_cu(a["slug"])})}) for a in BAI) + "]\n")
+    # các bài viết tay mà chủ web chưa sửa, chưa ẩn lần nào: trang quản lý chỉ tải khi chủ web mở bài ra sửa hoặc ẩn. Bài đã ẩn thì chữ của nó không nằm lại đây
+    open(OUT + "/assets/bai-cu.json", "w").write("[" + ",\n".join(nhung(bai_goc(a)) for a in BAI_CU if "id" not in a) + "]\n")
+    # cho mục Video của trang quản lý: video nào đang có trên web, video nào đang chờ hỏi (máy chủ quản lý cũng đọc phần này để nhắn chủ web)
+    web = [{**{k: v[k] for k in ("id", "t", "d", "nhom")}, **{"t": s["t"] for s in [_SOAN_TAY.get(v["id"])] if s}} for v in VIDEO] or [{"id": g["id"], "t": g["t"], "d": "", "nhom": nhom_cua(g)} for g in GALLERY]
+    dong = lambda ds: "[" + ",\n".join(map(nhung, ds)) + "]"
+    open(OUT + "/assets/video.json", "w").write(f'{{"web":{dong(web)},\n"cho":{dong(KHO_VIDEO["cho"])},\n"bo_qua":{dong(KHO_VIDEO["bo_qua"])},\n"vuong":{nhung(KHO_VIDEO["vuong"])}}}\n')
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
@@ -1077,8 +1101,8 @@ def build_misc():
 
 def build_quan_ly():
     """Trang quản lý sản phẩm cho chủ nông trại: không có trong menu, không cho Google lập chỉ mục."""
-    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read()
-    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};").replace("<!--PHONG-->\n", phong_links()))
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "quan-ly", "quan-ly.html"), encoding="utf-8").read().replace("<script>", f"<script{KY}>")
+    open(OUT + "/quan-ly.html", "w").write(t.replace("/*DATA*/", du_lieu_shop() + f"window.BAI_TU_LEN={nhung(BAI_VIET_TU_LEN)};window.VIDEO_NHOM={nhung([n[:3] for n in nhom_video.NHOM])};").replace("<!--PHONG-->\n", phong_links()))
 
 def ve_san():
     """Chụp lại phần sản phẩm do shop.js vẽ và đặt vào HTML của san-pham.html, dat-hang.html: Google và khách thấy ngay tên, giá, ảnh,
@@ -1107,10 +1131,10 @@ def cache_bust():
                 t2 = pat.sub(lambda m: f'{m.group(1)}?v={ver[m.group(2)]}"', t)
                 if t2 != t: open(fp, "w").write(t2)
 
-def bo_link_ngung_ban():
-    """Chủ web ẩn một sản phẩm thì trang riêng của nó không còn. Link tới trang đó trong bài viết và trang chủ thành chữ thường,
-    khách không bấm vào trang trống. Vì vậy câu có link tới trang sản phẩm phải đọc xuôi cả khi mất link."""
-    het = "|".join(re.escape(t) for ma, t in SP_TRANG.items() if ma not in TRANG)
+def bo_link_het():
+    """Chủ web ẩn một sản phẩm hoặc một bài viết tay thì trang của nó không còn. Link tới trang đó trong bài viết và các trang khác thành chữ thường,
+    khách không bấm vào trang trống. Vì vậy câu có link tới sản phẩm hay bài viết phải đọc xuôi cả khi mất link."""
+    het = "|".join(re.escape(t) for t in [t for ma, t in SP_TRANG.items() if ma not in TRANG] + [f"kien-thuc/{a['slug']}.html" for a in ARTICLES if not co_bai(a["slug"])])
     if not het: return
     for root, _, files in os.walk(OUT):
         for fn in files:
@@ -1130,6 +1154,25 @@ def giu_so():
             manh = re.split(r"(<(?:script|style|svg|textarea|select)\b.*?</(?:script|style|svg|textarea|select)>|<[^>]+>)", t[k:], flags=re.S)
             manh[::2] = [KHOANG_SO.sub(r'<span class="nb">\g<0></span>', x) for x in manh[::2]]  # chỉ sửa chữ, không đụng tới thẻ
             open(fp, "w", encoding="utf-8").write(t[:k] + "".join(manh))
-cache_bust(); bo_link_ngung_ban(); giu_so(); ve_san(); build_sitemap(); don_anh_chia_se()
+
+def chan_ma_la():
+    """Dặn trình duyệt chỉ chạy mã của chính web (assets/*.js và các đoạn mã ngắn do tệp này viết, nhận theo mã băm): Content-Security-Policy.
+    Chữ khách và chủ web gõ đã được lọc, đây là lớp khóa thứ hai: nhỡ mã lạ lọt được vào trang thì cũng không chạy, không lấy được phiên đăng nhập trang quản lý.
+    GitHub Pages không cho đặt header nên đặt bằng thẻ meta. Web dùng thêm dịch vụ ngoài thì thêm địa chỉ vào đây; mã viết thẳng trong thẻ (onclick="...") sẽ không chạy."""
+    for root, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            fp = os.path.join(root, fn); t = open(fp, encoding="utf-8").read(); dau = '<meta charset="utf-8">\n'
+            if dau not in t: continue  # tệp xác minh của Google không phải trang web
+            ma = {x: KY in the for the, x in re.findall(r"<script\b([^>]*)>(.*?)</script>", t, flags=re.S | re.I) if " src=" not in the and "ld+json" not in the}
+            if not all(ma.values()): raise SystemExit(f"{fn} có đoạn mã không phải của web, dừng: {[x[:200] for x in ma if not ma[x]]}")
+            t = t.replace(KY, "")
+            bam = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()}'" for x in ma)
+            goi = " https://api.github.com" if fn == "quan-ly.html" else ""  # dòng báo tình trạng máy tự cập nhật
+            luat = (f"default-src 'self'; script-src 'self'{bam}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
+                    f"connect-src 'self' https://script.google.com https://script.googleusercontent.com{goi}; "
+                    "frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'")
+            open(fp, "w", encoding="utf-8").write(t.replace(dau, f'{dau}<meta http-equiv="Content-Security-Policy" content="{luat}">\n', 1))
+cache_bust(); bo_link_het(); giu_so(); ve_san(); chan_ma_la(); build_sitemap(); don_anh_chia_se()
 if GIAO_DIEN == "2026": ngay.luu()  # dựng thử giao diện khác thì không ghi ngày
 print("built", OUT, len(BAI), "articles", len(GALLERY), "gallery")

@@ -7,7 +7,7 @@ Sản phẩm bị ẩn hoặc xóa thì trang của nó không còn (khách mở
 Riêng sản phẩm chính (san-pham.html) cả web dẫn link tới nên bị ẩn thì trang vẫn còn, báo tạm hết hàng.
 Chạy tay: python3 _src/nguon/san_pham.py"""
 import glob, json, os, re, sys, time
-from chung import GOC, SRC, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, seo_chung, tai
+from chung import GOC, SRC, de_nguyen, doc_json, ghi, khoa_anh, link_quan_ly, loi_nguon, ma_video, seo_chung, tai_json
 sys.path.insert(0, SRC)
 from content import SP_TRANG
 
@@ -15,7 +15,7 @@ TRANG_CHINH = "san-pham.html"
 
 def tai_ds():
     """Danh sách sản phẩm đang bán, bỏ các trường trống để so được với bản đang có."""
-    try: d = json.loads(tai(link_quan_ly())[0])
+    try: d = tai_json(link_quan_ly())
     except (OSError, ValueError) as e: loi_nguon(f"không đọc được danh sách sản phẩm: {e}")
     ds = d.get("products") if isinstance(d, dict) and d.get("ok") else None
     if not isinstance(ds, list) or not ds: loi_nguon("danh sách sản phẩm trống hoặc máy chủ báo lỗi")
@@ -82,7 +82,8 @@ def main():
     if du(moi) != cu:
         time.sleep(float(os.environ.get("CHO_GIAY", 20)))
         if tai_ds() != moi: return print("Chủ web đang sửa dở, để lượt sau")
-    moi = du(moi)
+    moi, giu, truoc_do = du(moi), de_nguyen(), {p["id"]: p for p in cu}
+    if giu: moi = [p for p in (truoc_do.get(p["id"]) if p["id"] in giu else p for p in moi) if p] + [p for p in cu if p["id"] in giu - {x["id"] for x in moi}]
     dat_dia_chi(moi, trang); chep_anh(moi, trang, anh)
     if moi == cu and json.dumps({"trang": trang, "anh": anh}, sort_keys=True) == truoc: return print("Sản phẩm không đổi")
     ke(cu, moi, trang)
