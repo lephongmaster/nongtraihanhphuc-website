@@ -32,7 +32,7 @@
   // Mượn ba video đang có trên web làm video mới, để thử phần hỏi có đưa lên web không. k: assets/video.json
   function videoMau(k) {
     var lay = function (id, them) { return k.web.filter(function (v) { return v.id === id; }).map(function (v) { return Object.assign({}, v, { t: v.t + ' (video mẫu)' }, them); }); };
-    return { web: k.web.filter(function (v) { return !/^(?:rY_yhNt1w0I|wiHeYPH8TF0|rIlSxRzvY7k)$/.test(v.id); }), cho: lay('rY_yhNt1w0I').concat(lay('wiHeYPH8TF0', { nhom: [] })), bo_qua: lay('rIlSxRzvY7k', { ly_do: 'nói chuyện khác' }), vuong: {} };
+    return { web: k.web.filter(function (v) { return !/^(?:rY_yhNt1w0I|wiHeYPH8TF0|rIlSxRzvY7k)$/.test(v.id); }), cho: lay('rY_yhNt1w0I').concat(lay('wiHeYPH8TF0', { nhom: [] })), bo_qua: lay('rIlSxRzvY7k', { ly_do: 'nói chuyện khác' }), cu: k.cu, vuong: {} };
   }
   function write(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
   function vnd(n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; }

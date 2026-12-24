@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Chép ảnh về assets/img cho các nguồn dùng chung: ảnh chủ web đăng (nằm ở Google Drive), ảnh ở link khác, ảnh bìa video YouTube.
 Chép về web thì trang mở nhanh hơn, Google Hình ảnh đọc được, và ảnh gốc có mất thì web vẫn còn ảnh."""
-import hashlib, io, os, sys
+import hashlib, io, json, os, sys
 from PIL import Image, ImageOps
 from chung import GOC, SRC, tai
 sys.path.insert(0, os.path.join(SRC, "tools"))
@@ -46,6 +46,8 @@ def bia_video(vid, doc=None, cho=False):
     Làm mới thì trả (vân tay khung hình đã dùng, ảnh còn dính chữ không). doc: YouTube nói video dọc hay ngang.
     cho=True: chưa làm được ảnh đẹp thì báo LookupError để lượt sau làm lại, thay vì dùng tạm."""
     if co_san(vid): return None
+    khung = bia_chon(vid)
+    if khung: return khung, False
     try: import anh_bia
     except ImportError as e:  # chưa có gói đọc chữ trong ảnh
         if cho: raise LookupError(f"chưa cài được gói đọc chữ trong ảnh ({e})")
@@ -53,6 +55,26 @@ def bia_video(vid, doc=None, cho=False):
     im, khung, chu = anh_bia.lam(vid, doc, cho)
     ghi(im, vid)
     return khung, chu
+
+def van_tay(im):
+    """Dấu vân tay 64 bit của ảnh (so chênh sáng các ô cạnh nhau), viết thành 16 chữ: hai ảnh gần giống nhau thì lệch rất ít bit."""
+    a = im.convert("L").resize((9, 8), Image.BILINEAR).tobytes()
+    return f"{sum((a[9 * i + j + 1] > a[9 * i + j]) << (63 - 8 * i - j) for i in range(8) for j in range(8)):016x}"
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "khung_chon.json"), encoding="utf-8") as f: KHUNG_CHON = json.load(f)["khung"]
+
+def bia_chon(vid):
+    """Video cũ có ô cắt chọn sẵn trong khung_chon.json: cắt đúng ô đó, trả vân tay khung hình. Không có, hoặc khung hình trên YouTube đã khác lúc chọn
+    (Ngài cắt lại video thì YouTube chụp lại khung) thì trả None để máy tự chọn."""
+    if vid not in KHUNG_CHON: return None
+    ten, x0, y0, x1, y1, vt, *cua = KHUNG_CHON[vid]
+    try: im = mo(tai(f"https://i.ytimg.com/vi/{(cua or [vid])[0]}/{ten}.jpg", lan=2)[0])
+    except (OSError, ValueError): return None
+    if im.width <= 120 or (int(van_tay(im), 16) ^ int(vt, 16)).bit_count() > 8: return None
+    im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
+    im.thumbnail((720, 998) if im.height > im.width else (1280, 720), Image.LANCZOS)
+    ghi(im, vid)
+    return vt
 
 def bia_giua(vid):
     """Cách đơn giản: phần giữa của khung hình giữa video. Shorts: khung dọc 1080x1920. Video ngang: khung 1280x720. YouTube thiếu ảnh thì trả ảnh xám 120x90."""

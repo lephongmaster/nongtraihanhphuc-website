@@ -2,12 +2,14 @@
 """Nguồn video: lấy video trên kênh YouTube của nông trại, hỏi Ngài trong trang quản lý (quan-ly.html, mục Video), Ngài bấm "Có" thì đưa lên web đúng nhóm.
 Ghi
 - _src/video.json: "video" là các video trên web; "cho" là video đang chờ Ngài trả lời; "bo_qua" là video mới mà máy thấy không hợp với web nên không hỏi;
-  "vuong" là lý do một video Ngài đã đồng ý mà chưa lên được. build.py chép phần trang quản lý cần ra assets/video.json,
+  "cu" là mọi video công khai còn lại, Ngài mở ra xem thì trang quản lý mới hỏi; "vuong" là lý do một video Ngài đã đồng ý mà chưa lên được.
+  build.py chép phần trang quản lý cần ra assets/video.json,
 - assets/img: ảnh bìa (anh.bia_video).
 
 Không video nào tự lên web. Hỏi những video nào:
 - đăng sau TU_NGAY, tên video hợp với một chủ đề của web (chu_de.py). Đúng chủ đề mà không rõ nhóm thì hỏi kèm ô chọn nhóm,
-- video cũ hơn thì chỉ khi Ngài cho vào danh sách phát của một nhóm (bảng nối ở _src/nhom_video.py).
+- video cũ hơn mà Ngài cho vào danh sách phát của một nhóm (bảng nối ở _src/nhom_video.py).
+Các video cũ còn lại thì kể riêng, không nhắn tin: Ngài bấm vào "Video cũ" trong mục Video, trả lời lúc nào cũng được.
 Đã có trên web thì ở lại, tới khi Ngài bấm "Không", rút lại câu "Có", cho vào danh sách phát "Không lên web", hoặc khách không xem được trên YouTube nữa.
 
 Chỉ hỏi và đưa lên web video mà khách xem được ngay: của đúng kênh mình, công khai, cho nhúng, không giới hạn tuổi, không phải buổi phát
@@ -26,8 +28,8 @@ from content import GALLERY
 LINK = "https://script.google.com/macros/s/AKfycbydXLKLAoprZ8f4hSh6C3j4TEFv6kEjrkoHKKFl0BZbDkLNsZ7IwbJIP-GFey7mtnn1Pg/exec"
 TEP = os.path.join(SRC, "video.json")
 TU_NGAY = "2026-12-21T11:00:31Z"             # video mới nhất đã xếp nhóm bằng tay. Đăng sau lúc này thì máy tự đọc tên để hỏi
-BO_QUA = 20                                  # trang quản lý kể chừng này video gần nhất mà máy không hỏi, để Ngài xem lại được
-MOI_LUOT = 15                                # số ảnh bìa làm mỗi lượt, để lượt nào cũng xong trong vài phút
+BO_QUA = 20                                  # trang quản lý kể chừng này video mới gần nhất mà máy không hỏi, để Ngài xem lại được. Nhiều hơn thì xếp vào video cũ
+MOI_LUOT = 15                                # số ảnh bìa máy tự chọn mỗi lượt, để lượt nào cũng xong trong vài phút. Ảnh có ô cắt sẵn thì nhanh gấp mười
 CHO_BO = datetime.timedelta(minutes=15)      # video không còn thấy trong danh sách phải vắng ít nhất chừng này mới gỡ khỏi web,
 CHO_BO_NHIEU = datetime.timedelta(days=1)    # còn nhiều video cùng vắng một lúc thì chờ một ngày, phòng khi YouTube trả thiếu
 GHI_CHU = "Tệp do _src/nguon/video.py tự ghi từ kênh YouTube, đừng sửa tay. Đưa lên, gỡ, đổi nhóm: trang quản lý, mục Video. Đổi tên: trên YouTube."
@@ -106,7 +108,7 @@ def ten_gon(t):
         t = " ".join(w if w in GIU_HOA else w[:1] + w[1:].lower() if w[:1].isalpha() else w[:1] + w[1:2] + w[2:].lower() for w in t.split(" "))
     return t or goc
 
-GIU_HOA = {"TP.HCM", "HCM", "TV", "VTV", "USA", "VN", "NPK", "TQ01", "2N", "OK"}
+GIU_HOA = {"TP.HCM", "HCM", "TV", "VTV", "HTV", "HTV9", "THVL", "USA", "VN", "NPK", "TQ01", "2N", "OK"}
 
 
 def giay(s):
@@ -122,6 +124,12 @@ def ten_nhom(v):
     return ", ".join(nhom_video.TEN.get(n, n) for n in v["nhom"])
 
 
+def nhom_cu(ma, ten):
+    """(nhóm, lý do không hợp) của một video cũ: theo bảng xếp tay, không có thì đọc tên. Hợp mà không rõ nhóm thì cả hai đều trống, Ngài chọn lúc được hỏi."""
+    n, ly_do = (nhom_video.CU[ma], "") if ma in nhom_video.CU else chu_de.nhan(ten)
+    return n, "" if ly_do.startswith("chưa rõ nhóm") else ly_do
+
+
 def tinh(d, nhom, kho, tl, bay_gio, cho_xoa=False, bo="", tay={}):
     """(video trên web, phần cho trang quản lý, việc cần kể). kho: nội dung video.json đang có. tl: câu trả lời của Ngài (hàm tra_loi).
     tay: {mã: nhóm} của thư viện soạn tay. Dòng có "* " ở đầu là thay đổi thấy được trên web hoặc trong trang quản lý.
@@ -132,17 +140,22 @@ def tinh(d, nhom, kho, tl, bay_gio, cho_xoa=False, bo="", tay={}):
         for ma in co[n[4]]: xep.setdefault(ma, []).append(n[0])
     cu, dong_y = {v["id"]: v for v in kho.get("video", [])}, {ma for ma, t in tl.items() if t["co"]}
     khong = an | {ma for ma, t in tl.items() if not t["co"]}
-    moi, cho, bo_qua, vuong = {}, [], [], {ma: f"đang nằm trong danh sách phát “{nhom_video.KHONG_LEN_WEB[0]}”" if ma in an else KHO_XEM for ma in dong_y if ma in an or ma not in d["video"]}
+    moi, cho, bo_qua, con_lai, vuong = {}, [], [], [], {ma: f"đang nằm trong danh sách phát “{nhom_video.KHONG_LEN_WEB[0]}”" if ma in an else KHO_XEM for ma in dong_y if ma in an or ma not in d["video"]}
     for ma, v in d["video"].items():
         if ma in khong: continue
         duoc = ma in dong_y or ma in tay or ma in cu and not cu[ma].get("dong_y")
+        o, chua = {"id": ma, "t": ten_gon(v["ten"]), "d": v["dang"]}, vi_sao_chua(v)
+        hoi = {**o, **({} if v.get("cao", 0) > v.get("rong", 0) else {"ngang": True})}   # cho trang quản lý biết ảnh dọc hay ngang
+        if not duoc and v["dang"] <= TU_NGAY and ma not in xep:   # video cũ Ngài chưa trả lời. Khách chưa xem được thì không nhắc tới, kể cả trong nhật ký
+            if not chua:
+                n, ly_do = nhom_cu(ma, v["ten"])
+                con_lai.append({**hoi, "nhom": [n] if n else [], **({"ly_do": ly_do} if ly_do else {})})
+            continue
         ds, ly_do = tl.get(ma, {}).get("nhom") or xep.get(ma) or ([tay[ma]] if ma in tay else []), ""
         if not ds and v["dang"] > TU_NGAY:
             n, ly_do = chu_de.nhan(v["ten"])
             if n: ds = [n]
         if not ds and ma in cu: ds = cu[ma]["nhom"]    # đã lên web rồi thì đổi tên, bỏ khỏi danh sách phát cũng vẫn ở nhóm cũ
-        if not ds and not ly_do and not duoc: continue  # video cũ mà Ngài chưa xếp vào nhóm nào
-        o, chua = {"id": ma, "t": ten_gon(v["ten"]), "d": v["dang"]}, vi_sao_chua(v)
         if chua:
             if ds or duoc: ke.append(f"Chưa lên web: {ma if v['hoiVien'] else o['t']} ({chua})")  # nhật ký của máy ai cũng đọc được
             if ma in dong_y: vuong[ma] = KHO_XEM
@@ -156,8 +169,8 @@ def tinh(d, nhom, kho, tl, bay_gio, cho_xoa=False, bo="", tay={}):
                 if o["nhom"] != cu[ma]["nhom"]: ke.append(f"* Chuyển nhóm video: {o['t']} ({ten_nhom(o)})")
             if v.get("cao") and v.get("rong"): o["doc"] = v["cao"] > v["rong"]
             moi[ma] = o
-        elif ds or ly_do.startswith("chưa rõ nhóm"): cho.append({**o, "nhom": ds})
-        else: bo_qua.append({**o, "ly_do": ly_do})
+        elif ds or ly_do.startswith("chưa rõ nhóm"): cho.append({**hoi, "nhom": ds})
+        else: bo_qua.append({**hoi, "ly_do": ly_do})
     vang = [m for m in cu if m not in moi]
     nhieu = len([m for m in vang if m not in khong]) > max(3, .3 * len(cu))
     for m in vang:
@@ -170,11 +183,13 @@ def tinh(d, nhom, kho, tl, bay_gio, cho_xoa=False, bo="", tay={}):
             ke.append(f"{sao}, chờ {'một ngày' if nhieu else 'ít phút'} cho chắc rồi mới gỡ: {cu[m]['t']}")
     ke += [f"Danh sách phát chưa nối với nhóm nào trên web: {n.get('ten')}" for n in d["nhom"] if n.get("id") not in {bo, *(x[4] for x in nhom)}]
     moi_nhat = lambda ds: sorted(ds, key=lambda v: (v["d"], v["id"]), reverse=True)
-    ql = {"cho": moi_nhat(cho), "bo_qua": moi_nhat(bo_qua)[:BO_QUA], "vuong": {k: vuong[k] for k in sorted(vuong) if k not in moi}}
+    bo_qua = moi_nhat(bo_qua)
+    ql = {"cho": moi_nhat(cho), "bo_qua": bo_qua[:BO_QUA], "cu": moi_nhat(con_lai + bo_qua[BO_QUA:]), "vuong": {k: vuong[k] for k in sorted(vuong) if k not in moi}}
     da_co = {k: {v["id"] for v in kho.get(k, [])} for k in ("cho", "bo_qua")}
     ke += [f"* Chờ chủ web trả lời: {v['t']} ({ten_nhom(v) or 'chưa rõ nhóm'})" for v in ql["cho"] if v["id"] not in da_co["cho"]]
     ke += [f"* Chủ web không đưa lên: {v['t']}" for v in kho.get("cho", []) if v["id"] in khong]
     ke += [f"* Không hỏi vì không hợp với web: {v['t']} ({v['ly_do']})" for v in ql["bo_qua"] if v["id"] not in da_co["bo_qua"]]
+    if {v["id"] for v in ql["cu"]} != {v["id"] for v in kho.get("cu", [])}: ke.append(f"* Video cũ chưa có trên web, chủ web muốn thì chọn: còn {len(ql['cu'])}")
     return moi_nhat(moi.values()), ql, ke
 
 
@@ -187,7 +202,7 @@ def them_anh(ds, bay_gio, lam):
         if not anh.co_san(v["id"]):
             if da_lam >= MOI_LUOT: ke.append(f"Chờ ảnh: {v['t']} (lượt sau làm tiếp)"); continue
             moi = bay_gio - ngay(v["d"]) < datetime.timedelta(days=1)
-            da_lam += 1
+            da_lam += .1 if v["id"] in anh.KHUNG_CHON else 1
             try: v["khung"], chu = lam(v["id"], doc_, moi)
             except (LookupError, OSError, ValueError) as e: ke.append(f"Chờ ảnh: {v['t']} ({e})"); continue
             if not v["khung"]: del v["khung"]
@@ -200,7 +215,7 @@ def them_anh(ds, bay_gio, lam):
 def dong_bo(d, nhom, tl, tep=TEP, lam=None, bay_gio=None, cho_xoa=False, bo="", tay={}):
     """Trả (có đổi gì không, việc cần kể)."""
     bay_gio = bay_gio or datetime.datetime.now(datetime.timezone.utc)
-    kho = {"video": [], "cho": [], "bo_qua": [], "vuong": {}}
+    kho = {"video": [], "cho": [], "bo_qua": [], "cu": [], "vuong": {}}
     if os.path.exists(tep):
         with open(tep, encoding="utf-8") as f: kho |= {k: v for k, v in json.load(f).items() if k in kho}
     moi, ql, ke = tinh(d, nhom, kho, tl, bay_gio, cho_xoa, bo, tay)

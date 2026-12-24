@@ -447,8 +447,8 @@ def card_article(a, depth=0, h="h3", dau=False):
 </a>"""
 
 TYPE_LABEL = nhom_video.TEN
-# Do nguon/video.py ghi: video trên web (mới nhất đứng đầu), video đang chờ chủ web trả lời, video mới mà máy không hỏi vì không hợp, lý do video đã đồng ý mà chưa lên được
-KHO_VIDEO = {"video": [], "cho": [], "bo_qua": [], "vuong": {}, **doc_json("video.json", {})}
+# Do nguon/video.py ghi: video trên web (mới nhất đứng đầu), video đang chờ chủ web trả lời, video mới mà máy không hỏi vì không hợp, video cũ chưa có trên web, lý do video đã đồng ý mà chưa lên được
+KHO_VIDEO = {"video": [], "cho": [], "bo_qua": [], "cu": [], "vuong": {}, **doc_json("video.json", {})}
 VIDEO = KHO_VIDEO["video"]
 _NHOM = {v["id"]: v["nhom"] for v in VIDEO}
 # Nối kênh rồi thì video.json có cả video của thư viện soạn tay. Thiếu video nào là chủ web không muốn hiện, hoặc khách không xem được nữa
@@ -1089,7 +1089,7 @@ def build_misc():
     # cho mục Video của trang quản lý: video nào đang có trên web, video nào đang chờ hỏi (máy chủ quản lý cũng đọc phần này để nhắn chủ web)
     web = [{**{k: v[k] for k in ("id", "t", "d", "nhom")}, **{"t": s["t"] for s in [_SOAN_TAY.get(v["id"])] if s}} for v in VIDEO] or [{"id": g["id"], "t": g["t"], "d": "", "nhom": nhom_cua(g)} for g in GALLERY]
     dong = lambda ds: "[" + ",\n".join(map(nhung, ds)) + "]"
-    open(OUT + "/assets/video.json", "w").write(f'{{"web":{dong(web)},\n"cho":{dong(KHO_VIDEO["cho"])},\n"bo_qua":{dong(KHO_VIDEO["bo_qua"])},\n"vuong":{nhung(KHO_VIDEO["vuong"])}}}\n')
+    open(OUT + "/assets/video.json", "w").write(f'{{"web":{dong(web)},\n"cho":{dong(KHO_VIDEO["cho"])},\n"bo_qua":{dong(KHO_VIDEO["bo_qua"])},\n"cu":{dong(KHO_VIDEO["cu"])},\n"vuong":{nhung(KHO_VIDEO["vuong"])}}}\n')
     open(OUT + "/CNAME", "w").write(DOMAIN + "\n")
     open(OUT + "/.nojekyll", "w").write("")
     open(OUT + "/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")

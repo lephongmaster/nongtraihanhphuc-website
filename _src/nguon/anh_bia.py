@@ -135,18 +135,13 @@ def vung_dau(m, W, H):
             [max(0, m[0] - .6 * w), min(H, m[3] + .25 * h), min(W, m[2] + .6 * w), min(H, m[3] + 2.4 * h)])
 
 
-def van_tay(im):
-    """Dấu vân tay 64 bit của ảnh (so chênh sáng các ô cạnh nhau): hai ảnh gần giống nhau thì lệch rất ít bit."""
-    a = np.asarray(im.convert("L").resize((9, 8), Image.BILINEAR), dtype=np.int16)
-    return (a[:, 1:] > a[:, :-1]).flatten()
-
-
-def chu_van_tay(v):
-    return f"{int(''.join('1' if b else '0' for b in v), 2):016x}"
-
-
 def so_van_tay(s):
     return np.array([c == "1" for c in f"{int(s, 16):064b}"])
+
+
+def van_tay(im):
+    """Dấu vân tay 64 bit của ảnh (anh.van_tay), dạng dãy đúng sai để so một lúc với nhiều ảnh."""
+    return so_van_tay(anh.van_tay(im))
 
 
 def giong(v, ds, bit=10):
@@ -250,9 +245,9 @@ def lam(vid, doc=None, cho=False):
     """(ảnh bìa, vân tay của khung hình đã dùng, có dính chữ không)"""
     khung, doc = khung_hinh(vid, doc, cho)
     im, _diem, chu, thu = chon(khung, doc, van_tay_san_co(vid))
-    vt = van_tay(khung[thu - 1])
-    _vua_lam.extend([van_tay(im), vt])
-    return im, chu_van_tay(vt), chu
+    vt = anh.van_tay(khung[thu - 1])
+    _vua_lam.extend([van_tay(im), so_van_tay(vt)])
+    return im, vt, chu
 
 
 if __name__ == "__main__":
