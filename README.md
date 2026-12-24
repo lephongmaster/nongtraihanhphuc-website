@@ -16,8 +16,8 @@ Các tệp ở dòng thứ hai do máy tự cập nhật ghi thẳng vào `main`
 
 | Muốn đổi | Sửa ở đâu |
 |---|---|
-| Chữ, nội dung sản phẩm, 15 bài viết đầu tiên | `_src/content.py`, các trang ở `_src/build.py` |
-| Bài viết mới | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
+| Chữ, nội dung sản phẩm | `_src/content.py`, các trang ở `_src/build.py` |
+| Bài viết, kể cả 15 bài đầu tiên | Trang `quan-ly.html`, mục Bài viết. Máy tự cập nhật dựng trang, xem mục dưới |
 | Giá, sản phẩm | Trang `quan-ly.html` hoặc Google Sheet. Khách thấy ngay. Trang riêng của sản phẩm, giá trong HTML và cho Google do máy tự cập nhật, xem mục dưới |
 | Ảnh | thêm `assets/img/<tên>.webp` rồi chạy `python3 _src/tools/anh_nho.py` (tạo bản 960, 640, 240) |
 | Video mới | Đăng lên YouTube, rồi trang `quan-ly.html` hỏi "Đưa video này lên web không?" (có nhắn Telegram, email). Chủ web bấm Có thì lượt sau máy mới đưa lên, chưa bấm hoặc bấm Không thì không lên. Video không hợp với web thì không hỏi. Gỡ, đổi nhóm: cũng ở mục Video. Cách chạy và cách nối kênh: `_src/nguon/youtube/HUONG-DAN.md` |
@@ -41,10 +41,16 @@ Mở web ở địa chỉ khác nongtraihanhphuc.com là bản xem thử: dữ l
 - Sản phẩm chủ web tự đăng được máy đặt địa chỉ theo tên, giữ nguyên dù sau này đổi tên. Tiêu đề và mô tả cho Google theo quy tắc trong `_src/seo-chung.js`. Muốn viết riêng thì thêm vào `SP_SEO` (`content.py`) với `trang` đúng địa chỉ đang có trong `_src/sp_tu_dong.json`.
 - Ẩn hoặc xóa sản phẩm thì trang của nó không còn, hiện lại thì trang trở lại địa chỉ cũ. Riêng `san-pham.html` luôn còn, báo tạm hết hàng.
 - Bài viết chủ web đăng nằm ở trang tính BaiViet, máy đọc qua link `/exec?bai=1`, chép ảnh về web rồi ghi `_src/bai_viet.json`. Bài lên cùng kiểu trang với 15 bài đầu, đứng trước các bài đó. Ẩn hoặc xóa thì trang không còn, link ở bài khác đang trỏ tới nó tự thành chữ thường. Ảnh chưa chép được thì bài chờ, quá một giờ thì lên trước, có ảnh thì thêm vào sau.
+- 15 bài đầu tiên viết sẵn trong `ARTICLES` (`_src/content.py`). Chủ web sửa hoặc ẩn bài nào thì bài đó có một dòng trong BaiViet, mã `CU-<địa chỉ>`, và từ lúc đó web dùng bản trong BaiViet: sửa bài đó trong `content.py` không còn tác dụng. Lưu lại mà không đổi chữ nào thì trang giữ nguyên từng byte. Bài chưa sửa, chưa ẩn lần nào thì khung soạn mở bản gốc trong `assets/bai-cu.json` (do `build.py` ghi, bài đã ẩn không còn nằm trong đó). Đừng đổi `slug` của các bài này.
 - Bài viết có tự lên web theo lịch hay không là do chủ web cho phép: `BAI_VIET_TU_LEN` trong `_src/content.py`, đang là `True` (chủ web chọn ngày 24/12/2026): bấm "Đăng lên web" là bài tự lên, bài lưu nháp thì không. Đổi thành `False` thì bài mới, bài sửa, bài ẩn đều chờ tới khi có người chạy tay và đánh dấu "Đưa cả bài viết trong trang quản lý lên web" (qua API: `-f 'inputs[bai_viet]=true'`), và trang quản lý nhắc chủ web như vậy. Đổi giá trị này thì dựng lại web.
 - Khung soạn bài (`_src/quan-ly/soan.js`) và `bai_viet.py` cùng nhận một danh sách kiểu chữ, thứ khác thì bỏ, giữ lại chữ. Thêm kiểu mới (bảng, trích dẫn...) thì sửa cả hai, `thu-giao-dien.js bai` so hai bên với nhau.
 - Thêm nguồn mới: viết `_src/nguon/<tên>.py` theo quy ước ở đầu `chung.py`, thêm tên vào `NGUON` trong `tu_dong.py`. Không thêm lịch chạy thứ hai.
 - GitHub tắt lịch chạy khi kho mã 60 ngày không có thay đổi nào, nên sau 45 ngày yên ắng máy ghi một dòng vào `_src/nhat-ky-may.json`.
+
+## Trang quản lý
+
+- Trang hay được mở sẵn trên nhiều máy cùng lúc. `lamMoi()` (`_src/quan-ly/quan-ly.js`) hỏi lại máy chủ khi quay lại trang, chuyển mục, hay gõ tiếp sau một lúc nghỉ; câu trả lời tới sau một cú bấm thì bỏ, hỏi lại. Thêm lệnh ghi mới thì gọi qua `lanLuot(mã, việc)` để các lệnh của cùng một món tới Google đúng thứ tự đã bấm. Thêm lệnh chỉ đọc thì kể tên nó cạnh `ds`, `docBai` trong `api()`.
+- Bản đang soạn dở nằm trong trình duyệt của từng máy (`nhap.js`): mỗi món, mỗi bài đang sửa một bản riêng, thứ đang viết mới một bản. Món hay bài đã được lưu ở máy khác thì khung soạn báo trước khi bị lưu đè.
 
 ## Chống phá
 

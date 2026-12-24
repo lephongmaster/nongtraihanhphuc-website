@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as t:
     ghi(t, "sp_tu_dong.json", {"trang": {f"XX{i:02}": f"hang-doc-{i}.html" for i in range(len(DOC))}, "anh": {}})
     bai = [{"id": f"B{i}", "slug": f"bai-doc-{i}", "title": B.mot_dong("Bài " + d), "cat": B.mot_dong("Nhóm " + d), "summary": B.mot_dong("Tóm tắt " + d), "videos": [], "bia": "", "dang": "2026-01-01T01:00:00+07:00", "luc": 1,
             "body": B.viet(B.Doc(f'<h2>{d}</h2><p class="note" onmouseover="{MA}">{d}</p><ul><li>{d}</ul><img src="https://drive.google.com/file/d/ABCDEFGHIJKLMNOPQRSTUVWXYZ/view" alt="{d}">{THE}').ks, {})} for i, d in enumerate(DOC)]
+    bai += [{**bai[i % len(DOC)], "id": B.ma_bai_cu(a["slug"]), "slug": a["slug"]} for i, a in enumerate(B.ARTICLES)]  # cả 15 bài viết tay, khi chủ web đã sửa
     ghi(t, "bai_viet.json", {"bai": bai, "anh": {}})
     r = dung(t)
     assert not r.returncode, r.stderr[-3000:]
@@ -47,7 +48,7 @@ with tempfile.TemporaryDirectory() as t:
     for f in trang:
         chu = open(f, encoding="utf-8").read(); la = Soi(chu).la; co += MA in chu
         assert not la, (os.path.basename(f), la[:5])
-    assert co >= 2 * len(DOC), ("chữ độc không tới được trang nào, bài thử hỏng", co)
+    assert co >= 2 * len(DOC) + len(B.ARTICLES), ("chữ độc không tới đủ các trang, bài thử hỏng", co)
     # nhỡ bộ lọc sót: đoạn mã không do build.py viết ra thì dừng, không đưa lên web
     ghi(t, "bai_viet.json", {"bai": [{**bai[0], "body": f"<p>a</p><script>{MA}</script>"}], "anh": {}}); shutil.rmtree(t + "/web")
     r = dung(t)

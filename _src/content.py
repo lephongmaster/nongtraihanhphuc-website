@@ -14,11 +14,15 @@ DIA_CHI = "Tổ 13, ấp Bà Rịa"
 DIA_CHI_XA, DIA_CHI_TINH = "xã Hồ Tràm", "TP. Hồ Chí Minh"
 DIA_CHI_CU = "xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu"
 
-# slug, title, category, summary, [video ids], body (HTML)
 # Bài viết chủ web đăng trong trang quản lý: True thì máy tự đưa lên web theo lịch, False thì chỉ lên khi có người chạy máy bằng tay và đánh dấu
 # "Đưa cả bài viết trong trang quản lý lên web". Đây là quyền của chủ web. Ngày 24/12/2026 chủ web chọn: bấm "Đăng lên web" là bài tự lên, bài lưu nháp thì không.
 BAI_VIET_TU_LEN = True
 
+def ma_bai_cu(dia_chi):
+    """Mã của một bài trong ARTICLES khi chủ web sửa hoặc ẩn nó trong trang quản lý. Đổi địa chỉ của bài thì bản đã sửa bị lạc."""
+    return "CU-" + dia_chi
+
+# slug, title, category, summary, [video ids], body (HTML). Bài nào có trong bai_viet.json (mã CU-...) thì web dùng bản đó, sửa ở đây không còn tác dụng
 ARTICLES = [
 dict(
  slug="cach-phan-biet-tre-tu-quy",

@@ -1,12 +1,12 @@
 // Thử phần soi chính tả của trang quản lý (_src/quan-ly/chinh-ta.js): chữ viết đúng không bị báo, lỗi hay gặp phải bắt được.
 // Chạy: node _src/thu/thu-chinh-ta.js  (đạt thì in "CHÍNH TẢ OK"). Thêm tên một tệp chữ thì chỉ soi tệp đó và in ra các chỗ bị báo.
-const C=require('../quan-ly/chinh-ta.js'),A=require('assert'),fs=require('fs'),path=require('path'),G=path.resolve(__dirname,'../..')+'/';
+const C=require('../quan-ly/chinh-ta.js'),A=require('assert'),fs=require('fs');
 const doc=f=>fs.readFileSync(f,'utf8').normalize('NFC'),bao=t=>C.chinhTa(t).map(l=>`[${l.sai} → ${l.dung.join(', ')||'?'}] (${l.ly}) …${t.slice(Math.max(0,l.tu-30),l.den+30).replace(/\n/g,' ')}…`);
 if(process.argv[2]){const b=bao(doc(process.argv[2]));console.log(b.join('\n')||'Không thấy lỗi nào');process.exit()}
 
-// 1. Chữ viết đúng: các câu, bài tự soạn để thử và mọi bài đang có trên web
+// 1. Chữ viết đúng: các câu, bài tự soạn để thử và 15 bài viết sẵn trong mã của web
 const DUNG=doc(__dirname+'/chinh-ta-dung.txt').replace(/^#.*$/gm,''),the=t=>t.replace(/<\/b><span>/g,' ').replace(/<\/?(?:b|strong|em|i|a|span)\b[^>]*>/g,'').replace(/<[^>]+>/g,'\n').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&[lg]t;/g,' ');
-const BAI=JSON.parse(doc(G+'assets/bai-viet.json')).filter(x=>!x.id).map(x=>the((/<article[\s\S]*?<\/article>/.exec(doc(`${G}kien-thuc/${x.diaChi}.html`))||[''])[0].split('<div class="src">')[0])).join('\n');
+const BAI=require('./bai-goc.js').bai.map(b=>the([b.tieuDe,b.tomTat,b.html].join('\n'))).join('\n');
 A(BAI.length>15000);A.deepEqual(bao(DUNG),[]);A.deepEqual(bao(BAI),[]);
 
 // 2. Lỗi hay gặp: "viết sai > chữ đúng phải có trong gợi ý"
