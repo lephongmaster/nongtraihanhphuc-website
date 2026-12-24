@@ -28,7 +28,7 @@
     lb.classList.add('on'); document.body.style.overflow='hidden';
   }
   function dong(){ lb.classList.remove('on'); lbf.innerHTML=''; document.body.style.overflow=''; }
-  lb.addEventListener('click',function(e){ if(e.target===lb || e.target.closest('.lb-x')) dong(); });
+  lb.addEventListener('click',function(e){ if(!e.target.closest('#lbf,#lbt')) dong(); }); // bấm dấu X hay bấm ra ngoài video đều đóng
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && lb.classList.contains('on')) dong(); });
   document.querySelectorAll('.g-item').forEach(function(el){
     el.addEventListener('click',function(){open(el)});

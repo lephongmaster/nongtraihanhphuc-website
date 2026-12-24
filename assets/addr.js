@@ -104,6 +104,8 @@
         res.push({ e: e, sc: sc });
       }
       if (!res.length) continue;
+      // Đã gõ đủ tên tỉnh sau phần ấp, xã thì địa chỉ coi như xong: thôi gợi ý, khỏi che ô ghi chú và nút đặt hàng
+      if (segStart + from > 0 && (!qt || qt === 'tinh' || qt === 'thanh pho') && res.some(function (r) { return r.e.t === 'p' && r.e.a === qa; })) return null;
       // Gõ đủ tên tỉnh + có gõ chữ "tỉnh/thành phố" thì ưu tiên tỉnh
       if (/^(tinh|thanh pho|tp)\b/.test(fold(raw))) res.forEach(function (r) { if (r.e.t === 'p' || r.e.t === 'op') r.sc += 40; });
       if (/^(xa|phuong|thi tran|dac khu)\b/.test(fold(raw))) res.forEach(function (r) { if (r.e.t === 'w' || r.e.t === 'ow') r.sc += 20; });
@@ -128,22 +130,25 @@
     var wrap = document.createElement('div'); wrap.className = 'addr-wrap';
     ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(ta);
     var box = document.createElement('div'); box.className = 'addr-sug'; box.hidden = true;
-    box.setAttribute('role', 'listbox'); box.id = 'addr-sug';
+    box.innerHTML = '<p class="addr-h">Gợi ý địa chỉ · địa giới mới từ 1/7/2025<button type="button" class="addr-x" tabindex="-1">Đóng</button></p><div role="listbox" id="addr-sug" aria-label="Gợi ý địa chỉ"></div>';
     wrap.appendChild(box);
     ta.setAttribute('aria-autocomplete', 'list'); ta.setAttribute('aria-controls', 'addr-sug');
-    var cur = null, active = -1;
+    var cur = null, active = -1, moLuc = 0, daChon = null;
 
     function close() { box.hidden = true; cur = null; active = -1; ta.setAttribute('aria-expanded', 'false'); }
     function paint() {
-      box.innerHTML = '<p class="addr-h">Gợi ý địa chỉ · địa giới mới từ 1/7/2025</p>' + cur.items.map(function (it, i) {
+      box.lastChild.innerHTML = cur.items.map(function (it, i) {
         var e = it.e, old = e.t === 'ow' || e.t === 'od' || e.t === 'op';
         return '<button type="button" role="option" tabindex="-1" data-i="' + i + '" class="' + (i === active ? 'on' : '') + (old ? ' old' : '') + '" aria-selected="' + (i === active) + '">' +
           '<b>' + esc(e.title) + '</b><small>' + esc(e.sub) + '</small></button>';
       }).join('');
+      if (box.hidden) moLuc = Date.now();
       box.hidden = false; ta.setAttribute('aria-expanded', 'true');
     }
     function update() {
       if (!IDX) return;
+      // Danh sách về trễ, hoặc máy tự điền giúp địa chỉ, mà khách không đứng ở ô này: không bung khung, kẻo che nút đặt hàng và bấm nhầm là đổi địa chỉ
+      if (document.activeElement !== ta || ta.value === daChon) return close();
       if (ta.selectionStart !== ta.selectionEnd) return close();
       var pos = ta.selectionStart, v = ta.value;
       if (pos < v.length && /[^\s,;]/.test(v.charAt(pos))) return close(); // đang sửa giữa chữ
@@ -160,11 +165,14 @@
       ta.value = before + ins + (after && !/^[,;\n]/.test(after) ? ', ' : '') + after;
       var caret = (before + ins).length;
       ta.setSelectionRange(caret, caret);
+      daChon = ta.value; // vừa chọn xong thì không gợi ý lại đúng chỗ đó
       close(); ta.focus();
       if (onChange) onChange();
     }
 
-    ta.addEventListener('focus', function () { load().then(update, function () {}); }, { once: false });
+    // Khách chạm vào ô đầu tiên của phiếu là tải sẵn danh sách (90 KB): tới ô địa chỉ thì có rồi, mạng chậm cũng đỡ trễ
+    if (ta.form) ta.form.addEventListener('focusin', function () { load().catch(function () {}); }, { once: true });
+    ta.addEventListener('focus', function () { load().then(update, function () {}); });
     ta.addEventListener('input', function () { if (IDX) update(); else load().then(update, function () {}); });
     ta.addEventListener('click', function () { if (IDX) update(); });
     ta.addEventListener('keydown', function (e) {
@@ -179,8 +187,12 @@
     // mousedown giữ con trỏ trong ô (không làm mất focus), click/tap để chọn
     box.addEventListener('mousedown', function (e) { e.preventDefault(); });
     box.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-i]'); if (b) pick(+b.getAttribute('data-i'));
+      if (e.target.closest('.addr-x')) return close();
+      var b = e.target.closest('button[data-i]');
+      if (b && Date.now() - moLuc > 400) pick(+b.getAttribute('data-i')); // khung vừa bung ra dưới ngón tay: khách định bấm chỗ khác
     });
+    // iPhone có lúc vẫn giữ con trỏ trong ô khi khách chạm ra ngoài
+    document.addEventListener('pointerdown', function (e) { if (!box.hidden && !wrap.contains(e.target)) close(); });
   }
 
   window.VNAddress = { attach: attach, _search: function (t) { return load().then(function () { return search(t); }); }, _load: load };
