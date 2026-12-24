@@ -13,6 +13,9 @@ DOMAIN = "nongtraihanhphuc.com"
 DIA_CHI = "Tổ 13, ấp Bà Rịa"
 DIA_CHI_XA, DIA_CHI_TINH = "xã Hồ Tràm", "TP. Hồ Chí Minh"
 DIA_CHI_CU = "xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu"
+# Hồ sơ nông trại trên Google Maps: link chủ web gửi 24/12/2026, và tọa độ đúng chỗ ghim của hồ sơ đó
+BAN_DO = "https://maps.app.goo.gl/irhXvPfDUjca1kbFA"
+TOA_DO = (10.5555488, 107.3634486)
 
 # Bài viết chủ web đăng trong trang quản lý: True thì máy tự đưa lên web theo lịch, False thì chỉ lên khi có người chạy máy bằng tay và đánh dấu
 # "Đưa cả bài viết trong trang quản lý lên web". Đây là quyền của chủ web. Ngày 24/12/2026 chủ web chọn: bấm "Đăng lên web" là bài tự lên, bài lưu nháp thì không.
@@ -533,7 +536,7 @@ SP_KHUNG = {
     "": {
         "cam_ket": [
             "<b>Đặt mua nhanh, uy tín.</b> Nông trại gọi lại xác nhận đơn, giá và phí giao.",
-            "<b>Giao hàng khắp cả nước,</b> không cần thanh toán trước.",
+            "<b>Giao hàng khắp cả nước,</b> tới địa chỉ bà con đã ghi.",
             "<b>Tư vấn miễn phí</b> qua điện thoại và Zalo.",
         ],
         "buoc": [
@@ -582,7 +585,7 @@ SP_KHUNG = {
     },
     "MK01": {
         "cam_ket": [
-            "<b>Không cần trả tiền trước.</b> Nông trại gọi lại xác nhận đơn và phí giao.",
+            "<b>Nông trại cam kết</b> sản phẩm sạch và an toàn.",
             "<b>Măng non phơi nắng tự nhiên,</b> không chất bảo quản.",
             "<b>Hạn sử dụng 12 tháng,</b> để nơi khô ráo.",
         ],

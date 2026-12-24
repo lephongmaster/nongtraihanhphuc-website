@@ -210,6 +210,7 @@ def org_ld():
         "description": "Cung cấp cây giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.",
         "telephone": "+84979978394",
         "address": {"@type": "PostalAddress", "streetAddress": DIA_CHI, "addressLocality": DIA_CHI_XA, "addressRegion": DIA_CHI_TINH, "addressCountry": "VN"},
+        "geo": {"@type": "GeoCoordinates", "latitude": TOA_DO[0], "longitude": TOA_DO[1]}, "hasMap": BAN_DO,
         "contactPoint": {"@type": "ContactPoint", "telephone": "+84979978394", "contactType": "sales", "areaServed": "VN", "availableLanguage": "vi"},
         "sameAs": [YOUTUBE, FACEBOOK],
     }
@@ -411,7 +412,7 @@ def footer(depth=0):
    <p class="foot-tel">📞 Điện thoại : <a href="tel:{PHONE_RAW}">{PHONE}</a> (<a href="{ZALO}" target="_blank" rel="noopener">Zalo</a>)</p>
    <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6.1h2.05l.31-2.38H13.4V9.5c0-.69.19-1.16 1.18-1.16h1.26V6.21a16.9 16.9 0 0 0-1.84-.09c-1.82 0-3.07 1.11-3.07 3.15v1.75H8.87v2.38h2.06v6.1z"/></svg>Facebook: <a href="{FACEBOOK}" target="_blank" rel="noopener">Nông Trại Hạnh Phúc</a></p>
    <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="0" y="4" width="24" height="16.5" rx="4.6" fill="#FF0000"/><path fill="#fff" d="M9.6 8.6v7.3l6.3-3.65z"/></svg>Kênh YouTube: <a href="{YOUTUBE}" target="_blank" rel="noopener">@nongtraihanhphuc</a></p>
-   <address>📍 Địa chỉ : {lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")} <small>(tên cũ: {lien_ten(DIA_CHI_CU + ")")}</small></address>
+   <address>📍 Địa chỉ : {lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")} <small>(tên cũ: {lien_ten(DIA_CHI_CU + ")")}</small> <a href="{BAN_DO}" target="_blank" rel="noopener">Xem đường đi trên Google Maps</a></address>
   </div>
   <div>
    <p class="foot-h">Kiến thức</p>
@@ -805,7 +806,7 @@ def build_shop():
              img=abs_img(SP_ANH_CHINH["TQ01"][0]), ben=SP_SEO["TQ01"]["anh_ben"],
              ld=[breadcrumb_ld([("Trang chủ", SITE_URL), ("Đặt mua", SITE_URL + "dat-hang.html")])], shop=True)
     s += nav(0, "dh")
-    s += f"""<section class="page-hero"><div class="wrap"><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng. Không cần thanh toán trước.</p></div></section>
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Đặt mua cây giống &amp; sản phẩm</h1><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại sẽ gọi lại xác nhận đơn và phí giao hàng.</p></div></section>
 <section class="sec shop-sec"><div class="wrap shop" id="shop" data-tel="{PHONE_RAW}" data-phone="{PHONE}" data-img-base="assets/img/">
  <div class="shop-main">
   <h2 class="shop-h">Sản phẩm</h2>
