@@ -225,7 +225,7 @@ details p{margin:0;padding:0 1.3rem 1.2rem;color:var(--muted)}
 .foot a{color:#e9f3ec;text-decoration:none}.foot a:hover{color:var(--lime)}
 .foot p{margin:.5rem 0}
 .foot address{margin:.5rem 0;font-style:normal}.foot address small{display:block;font-size:.88rem;opacity:.85}
-.foot-tel a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.foot-tel a,.foot address a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.foot address a{display:inline-block;padding:.55rem 0}
 .foot-logo{display:inline-block;margin:-.6rem 0 .4rem}
 .foot-logo img{width:160px;height:auto}
 .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:2.5rem;padding-top:1.2rem;font-size:.88rem}
