@@ -47,6 +47,7 @@ ICONS = {
  "tree": '<path d="M9 21V3"/><path d="M15 21V3"/><path d="M7.5 8h3M7.5 14h3M13.5 6h3M13.5 11h3M13.5 17h3"/>',
  "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
  "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>',
+ "pin": '<path d="M12 21.5c4.6-4.6 7-8.2 7-11.5a7 7 0 1 0-14 0c0 3.3 2.4 6.9 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>',
  "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
 }
 def ic(name, cls="ic"):
@@ -372,10 +373,12 @@ def nav(depth=0, active=""):
  <div class="nav-in">
   <a class="logo" href="{home}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo-mark.webp" alt="" width="44" height="44"><span>Nông Trại<br><b>Hạnh Phúc</b></span></a>
   <nav class="menu" aria-label="Menu chính">
-   {a(('' if p else './') + '#gioi-thieu','Giống Tứ Quý','gt')}
+   {a('gioi-thieu.html','Giới thiệu','nt')}
+   {a(('' if p else './') + '#gioi-thieu','Giống Tứ Quý','gt').replace('<a ', '<a data-phu ', 1)}
    {a('kien-thuc/','Kỹ thuật','kt')}
    {a('thu-vien.html','Vườn bà con','tv')}
    <a href="{p}dat-hang.html"{' class="active" aria-current="page"' if active == 'dh' else ''}>Đặt mua{badge}</a>
+   {a('lien-he.html','Liên hệ','lh')}
   </nav>
   <div class="nav-lh">
    <a class="nav-c nav-msg" href="{MESSENGER}" target="_blank" rel="noopener" aria-label="Nhắn tin Facebook Messenger"><span class="msg-ic" aria-hidden="true"></span></a>
@@ -398,6 +401,9 @@ def lien_ten(t):
     """Địa chỉ chỉ xuống dòng sau dấu phẩy, không tách giữa tên ("TP. Hồ | Chí Minh")."""
     return re.sub(r"[^,]+,?", lambda m: f' <span class="nb">{m[0].strip()}</span>', t).strip()
 
+SVG_FB = '<svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6.1h2.05l.31-2.38H13.4V9.5c0-.69.19-1.16 1.18-1.16h1.26V6.21a16.9 16.9 0 0 0-1.84-.09c-1.82 0-3.07 1.11-3.07 3.15v1.75H8.87v2.38h2.06v6.1z"/></svg>'
+SVG_YT = '<svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="0" y="4" width="24" height="16.5" rx="4.6" fill="#FF0000"/><path fill="#fff" d="M9.6 8.6v7.3l6.3-3.65z"/></svg>'
+
 def footer(depth=0):
     p = "../" * depth
     return f"""</main>
@@ -406,12 +412,13 @@ def footer(depth=0):
   <div>
    <a class="foot-logo" href="{p or './'}" aria-label="Nông Trại Hạnh Phúc – Trang chủ"><img src="{p}assets/logo.webp" alt="Logo Nông Trại Hạnh Phúc – Since 1995" width="320" height="320" loading="lazy" decoding="async"></a>
    <p>Cung cấp giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.</p>
+   <p class="foot-trang"><a href="{p}gioi-thieu.html">Giới thiệu nông trại</a><a href="{p}lien-he.html">Liên hệ</a></p>
   </div>
   <div>
    <p class="foot-h">Liên hệ đặt giống</p>
    <p class="foot-tel">📞 Điện thoại : <a href="tel:{PHONE_RAW}">{PHONE}</a> (<a href="{ZALO}" target="_blank" rel="noopener">Zalo</a>)</p>
-   <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6.1h2.05l.31-2.38H13.4V9.5c0-.69.19-1.16 1.18-1.16h1.26V6.21a16.9 16.9 0 0 0-1.84-.09c-1.82 0-3.07 1.11-3.07 3.15v1.75H8.87v2.38h2.06v6.1z"/></svg>Facebook: <a href="{FACEBOOK}" target="_blank" rel="noopener">Nông Trại Hạnh Phúc</a></p>
-   <p class="soc"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="0" y="4" width="24" height="16.5" rx="4.6" fill="#FF0000"/><path fill="#fff" d="M9.6 8.6v7.3l6.3-3.65z"/></svg>Kênh YouTube: <a href="{YOUTUBE}" target="_blank" rel="noopener">@nongtraihanhphuc</a></p>
+   <p class="soc">{SVG_FB}Facebook: <a href="{FACEBOOK}" target="_blank" rel="noopener">Nông Trại Hạnh Phúc</a></p>
+   <p class="soc">{SVG_YT}Kênh YouTube: <a href="{YOUTUBE}" target="_blank" rel="noopener">@nongtraihanhphuc</a></p>
    <address>📍 Địa chỉ : {lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")} <small>(tên cũ: {lien_ten(DIA_CHI_CU + ")")}</small> <a href="{BAN_DO}" target="_blank" rel="noopener">Xem đường đi trên Google Maps</a></address>
   </div>
   <div>
@@ -798,6 +805,148 @@ def build_gallery():
     open(OUT + "/thu-vien.html", "w").write(s)
 
 
+# ---------------- GIỚI THIỆU, LIÊN HỆ ----------------
+# Chỉ ghi điều chủ web đã xác nhận hoặc đã có ở trang khác trên web (content.py). Chưa có thông tin thì để trống, không tự đặt ra:
+# giờ làm việc, diện tích, số năm, giấy chứng nhận, lời khách nói.
+def build_gioi_thieu():
+    DEPTH[0] = 0
+    url = SITE_URL + "gioi-thieu.html"
+    ten, mo_ta = "Giới thiệu Nông Trại Hạnh Phúc – Vườn chuyên giống tre Tứ Quý", "Nông Trại Hạnh Phúc ở xã Hồ Tràm, TP. Hồ Chí Minh: vườn chuyên khai thác cây giống tre Tứ Quý lấy măng, làm măng khô và hướng dẫn kỹ thuật trồng cho bà con."
+    s = head(ten, mo_ta, "gioi-thieu.html", abs_img("giong-tre-tu-quy-cay-giong-co-bau"), ben=("thu-hoach-mang-tre-tu-quy", "giao-cay-giong-tre-tu-quy-toan-quoc"),
+             ld=[{"@type": "AboutPage", "@id": url, "url": url, "name": ten, "inLanguage": "vi", "mainEntity": org_ld()},
+                 breadcrumb_ld([("Trang chủ", SITE_URL), ("Giới thiệu", url)])])
+    s += nav(0, "nt")
+    viec = [("san-pham.html", "cA5FNYY5RhE", "Cây giống tre Tứ Quý có bầu, xếp hàng chờ giao", "Cây giống tre Tứ Quý", "Cây giống có bầu nhỏ, đi xa không động rễ. Gửi được tới mọi tỉnh trên cả nước.", "Xem cây giống →")]
+    if "MK01" in TRANG:  # chủ web ẩn măng khô thì trang của nó không còn
+        viec.append((TRANG["MK01"], "mang-kho-tu-quy-nong-trai-hanh-phuc", "Túi măng khô Tứ Quý của Nông Trại Hạnh Phúc", "Măng khô Tứ Quý", "Măng tre non luộc chín rồi phơi nắng tự nhiên, không chất bảo quản.", "Xem măng khô →"))
+    viec.append(("kien-thuc/", "jbcuXlgs4fo", "Hướng dẫn chọn măng làm cây tre mẹ", "Hướng dẫn kỹ thuật", f"{len(BAI)} bài viết và nhiều video, từ đào hố, bón phân, cắt tỉa tới thu hoạch măng.", "Xem kỹ thuật →"))
+    the = "".join(f"""<a class="acard reveal" href="{h}">
+ <div class="acard-img"><img {ANH_SAU} {img_attrs(a)} alt="{alt}"></div>
+ <div class="acard-body"><h3>{t}</h3><p>{m}</p><span class="more">{x}</span></div>
+</a>""" for h, a, alt, t, m, x in viec)
+    # Bốn ô video dọc vừa một hàng trên máy tính; chủ web gỡ video nào thì video sau thế chỗ
+    chuyen = [g for i in ("CT4N7O3fkWg", "z2pDzUhKhz8", "L9US9woPqVk", "Rik-6jpr70s", "zOJ8K2lUNGc", "yfrfXSgOmnY") for g in THU_VIEN if g["id"] == i][:4]
+    vuon = f"""
+<section class="sec dark">
+ <div class="wrap">
+  <div class="sec-head reveal"><h2>Cây giống đã đi tới đâu?</h2><p>Vài chuyến giao giống và lần gặp bà con đã được nông trại quay lại. Bấm vào ảnh để xem video.</p></div>
+  <div class="gmoi">{"".join(gitem(g) for g in chuyen)}</div>
+  <div class="center"><a class="btn" href="thu-vien.html">Xem vườn của bà con →</a></div>
+ </div>
+</section>
+""" if len(chuyen) == 4 else ""
+    s += f"""<section class="gt-dau">
+ <div class="gt-chu">
+  <p class="eyebrow">Nông Trại Hạnh Phúc · Since 1995</p>
+  <h1>Nông trại chuyên giống <span class="nb">tre Tứ Quý</span> lấy măng</h1>
+  <p class="lead">Vườn tre của nông trại nằm ở {DIA_CHI_XA}, {lien_ten(DIA_CHI_TINH)}. Đây là vườn chuyên khai thác giống: cây được chọn tại vườn, ươm tại vườn rồi giao cho bà con khắp cả nước.</p>
+  <div class="hero-cta"><a class="btn" href="san-pham.html">Xem cây giống {ic('arrow')}</a><a class="btn glass" href="lien-he.html">Liên hệ nông trại</a></div>
+ </div>
+ <img {ANH_NGAY} {img_attrs("giong-tre-tu-quy-cay-giong-co-bau", "(max-width: 960px) 100vw, 50vw")} alt="Người của Nông Trại Hạnh Phúc vẫy chào bên những cây giống tre Tứ Quý đã vào bầu">
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <div class="sec-head reveal"><h2>Nông trại làm gì?</h2></div>
+  <div class="agrid">{the}</div>
+ </div>
+</section>
+
+<section class="sec alt">
+ <div class="wrap split">
+  <div class="reveal">
+   <img class="gt-anh" {ANH_SAU} {img_attrs("n-6YMOH6-Qs", "(max-width: 960px) 100vw, 600px")} alt="Cây giống tre Tứ Quý được ươm trực tiếp xuống đất tại nông trại">
+   <p class="cap">Cây giống ươm trực tiếp xuống đất, khoảng 45 ngày thì ra rễ, ra cành.</p>
+  </div>
+  <div class="reveal">
+   <h2>Một cây giống được chọn thế nào?</h2>
+   <ol class="steps">
+    <li><b>Chọn cây giống cái, đúng tuổi.</b> Quá non hay quá già đều không lấy.</li>
+    <li><b>Bỏ cây lỗi khuyết, già yếu.</b> Chỉ giữ cây sung sức để trồng xong sớm có măng.</li>
+    <li><b>Ươm khoảng 45 ngày</b> với đơn số lượng nhiều. Đơn ít thường có sẵn cây.</li>
+    <li><b>Giao cây, kèm hướng dẫn</b> trồng, chăm sóc và thu hoạch.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+{vuon}
+<section class="sec">
+ <div class="wrap split rev">
+  <div class="reveal">
+   <h2>Đặt giống ở <span class="nb">nông trại</span>, bà con được gì?</h2>
+   <ul class="checks">
+    <li><b>Tư vấn miễn phí</b> loại đất, số lượng cây và cách trồng trước khi mua.</li>
+    <li><b>Gọi lại xác nhận</b> đơn, giá và phí giao rồi mới gửi cây.</li>
+    <li><b>Hướng dẫn kỹ thuật</b> từ lúc trồng đến khi thu hoạch.</li>
+   </ul>
+   <div class="warn"><b>⚠ Cảnh báo giả mạo:</b> Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn. Bà con chỉ đặt giống qua số chính thức <a href="tel:{PHONE_RAW}">{PHONE}</a> hoặc trang web này.</div>
+  </div>
+  <div class="reveal"><img class="gt-anh" {ANH_SAU} {img_attrs("giao-cay-giong-tre-tu-quy-toan-quoc", "(max-width: 960px) 100vw, 600px")} alt="Bốc cây giống tre Tứ Quý lên xe tải giao cho bà con"></div>
+ </div>
+ <div class="wrap">
+  <div class="cta-box reveal">
+   <div><h2>Mời bà con ghé thăm nông trại</h2><p>{lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")}</p></div>
+   <div class="cta-btns"><a class="btn" href="lien-he.html">Xem địa chỉ và đường đi</a><a class="btn glass" href="tel:{PHONE_RAW}">Gọi {PHONE}</a></div>
+  </div>
+ </div>
+</section>
+"""
+    open(OUT + "/gioi-thieu.html", "w").write(s + footer(0))
+
+def build_lien_he():
+    DEPTH[0] = 0
+    url = SITE_URL + "lien-he.html"
+    ten, mo_ta = "Liên hệ Nông Trại Hạnh Phúc – Điện thoại, Zalo, địa chỉ", f"Gọi hoặc nhắn Zalo {PHONE} để được tư vấn giống tre Tứ Quý. Địa chỉ: {DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}, có chỉ đường trên Google Maps."
+    s = head(ten, mo_ta, "lien-he.html", abs_img("giong-tre-tu-quy-cay-giong-co-bau"), ben=("thu-hoach-mang-tre-tu-quy", "giao-cay-giong-tre-tu-quy-toan-quoc"),
+             ld=[{"@type": "ContactPage", "@id": url, "url": url, "name": ten, "inLanguage": "vi", "mainEntity": org_ld()},
+                 breadcrumb_ld([("Trang chủ", SITE_URL), ("Liên hệ", url)])])
+    s += nav(0, "lh")
+    ngoai = ' target="_blank" rel="noopener"'
+    s += f"""<section class="page-hero"><div class="wrap"><h1>Liên hệ Nông Trại Hạnh Phúc</h1><p>Bà con cần tư vấn giống tre, hỏi giá hay muốn ghé vườn, cứ gọi hoặc nhắn tin cho nông trại.</p></div></section>
+<section class="sec">
+ <div class="wrap lh-luoi">
+  <a class="lh-goi" href="tel:{PHONE_RAW}">{ic("phone")}<span>Điện thoại</span><b>{PHONE}</b><em class="btn">Gọi ngay</em></a>
+  <a class="lh-o" href="{ZALO}"{ngoai}><i class="lh-zalo"><span class="zalo-ic" aria-hidden="true"></span></i><span><b>Zalo</b>{PHONE}</span></a>
+  <a class="lh-o" href="{MESSENGER}"{ngoai}><i class="lh-msg"><span class="msg-ic" aria-hidden="true"></span></i><span><b>Messenger</b>Nhắn tin qua Facebook</span></a>
+  <a class="lh-o" href="{FACEBOOK}"{ngoai}><i>{SVG_FB}</i><span><b>Facebook</b>Nông Trại Hạnh Phúc</span></a>
+  <a class="lh-o" href="{YOUTUBE}"{ngoai}><i>{SVG_YT}</i><span><b>YouTube</b>@nongtraihanhphuc</span></a>
+ </div>
+ <div class="wrap">
+  <div class="warn">Đây là số điện thoại, Zalo và các kênh chính thức của nông trại. Có người lấy hình ảnh, video của Nông Trại Hạnh Phúc để bán giống trộn lẫn, bà con xem kỹ số trước khi đặt giống.</div>
+ </div>
+</section>
+
+<section class="sec alt">
+ <div class="wrap split">
+  <div class="reveal">
+   <h2>Đường tới nông trại</h2>
+   <address class="lh-dc">{ic("pin")}<p><b>{lien_ten(f"{DIA_CHI}, {DIA_CHI_XA}, {DIA_CHI_TINH}")}</b><small>Tên cũ: {lien_ten(DIA_CHI_CU)}</small></p></address>
+   <p>Bà con có thể tới tận vườn nhận cây giống. Trước khi đi, nhớ gọi cho nông trại để hẹn giờ và hỏi số cây đang có sẵn.</p>
+   <div class="hero-cta"><a class="btn" href="{BAN_DO}"{ngoai}>Chỉ đường trên Google Maps</a><a class="btn ghost dark" href="tel:{PHONE_RAW}">Gọi hẹn trước</a></div>
+  </div>
+  <div class="reveal"><img class="gt-anh" {ANH_SAU} {img_attrs("xIOXa6kc_Kk", "(max-width: 960px) 100vw, 560px")} alt="Người của Nông Trại Hạnh Phúc vẫy chào trong vườn tre"></div>
+ </div>
+</section>
+
+<section class="sec">
+ <div class="wrap">
+  <div class="sec-head reveal"><h2>Nói trước 4 điều này, nông trại tư vấn đúng hơn</h2></div>
+  <div class="lh-hoi">
+   <div class="reveal"><h3>Diện tích</h3><p>Trồng khoảng cách <span class="nb">3 m × 3 m</span>, mỗi hecta khoảng 1.000 cây.</p></div>
+   <div class="reveal"><h3>Loại đất</h3><p>Đất đỏ, đất cát, đất sỏi hay đất ruộng, có hay bị ngập không.</p></div>
+   <div class="reveal"><h3>Nước tưới</h3><p>Muốn có măng quanh năm thì cần nguồn nước tưới quanh năm.</p></div>
+   <div class="reveal"><h3>Nơi nhận, ngày nhận</h3><p>Mua ít thường giao trong 3–7 ngày. Mua nhiều thì ươm khoảng 45 ngày.</p></div>
+  </div>
+  <div class="cta-box reveal">
+   <div><h2>Muốn đặt luôn trên web?</h2><p>Chọn sản phẩm, để lại tên, số điện thoại và địa chỉ. Nông trại gọi lại xác nhận đơn và phí giao.</p></div>
+   <div class="cta-btns"><a class="btn" href="dat-hang.html">Đặt mua trên web</a><a class="btn glass" href="gioi-thieu.html">Tìm hiểu về nông trại</a></div>
+  </div>
+ </div>
+</section>
+"""
+    open(OUT + "/lien-he.html", "w").write(s + footer(0))
+
+
 # ---------------- SHOP ----------------
 def build_shop():
     DEPTH[0]=0
@@ -1111,13 +1260,13 @@ def ve_san():
     subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "ve_san.js"), OUT], check=True)
 
 def build_sitemap():
-    urls = ["", "dat-hang.html", *TRANG.values(), "thu-vien.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in BAI]
+    urls = ["", "dat-hang.html", *TRANG.values(), "thu-vien.html", "gioi-thieu.html", "lien-he.html", "kien-thuc/"] + [f"kien-thuc/{a['slug']}.html" for a in BAI]
     def dong(u):
         t = open(OUT + "/" + (u + "index.html" if u == "" or u.endswith("/") else u), encoding="utf-8").read()
         return f"<url><loc>{SITE_URL}{u}</loc><lastmod>{ngay.cap_nhat('trang /' + u, ngay.noi_dung(t))}</lastmod>{sitemap_imgs(u)}</url>\n"
     open(OUT + "/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(map(dong, urls)) + "</urlset>\n")
 
-build_index(); build_articles(); build_gallery(); build_shop(); build_san_pham(); build_bai_moi(); build_quan_ly(); build_misc()
+build_index(); build_articles(); build_gallery(); build_gioi_thieu(); build_lien_he(); build_shop(); build_san_pham(); build_bai_moi(); build_quan_ly(); build_misc()
 
 def cache_bust():
     """Thêm ?v=<mã nội dung> vào CSS/JS để trình duyệt lấy bản mới ngay sau mỗi lần cập nhật."""

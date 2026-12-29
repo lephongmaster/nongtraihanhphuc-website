@@ -360,6 +360,43 @@ svg.fab-ic{fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stro
  .tabbar a{font-size:.69rem;letter-spacing:-.02em}
 }
 
+/* trang Giới thiệu, Liên hệ */
+.foot-trang{display:flex;flex-wrap:wrap;gap:0 1.4rem}.foot-trang a{padding:.55rem 0;font-weight:600}
+.gt-dau{margin:12px auto 0;width:min(1616px,100% - 24px);display:grid;grid-template-columns:1.1fr 1fr;border-radius:32px;overflow:hidden;background:var(--g800);color:#e6efe8}
+.gt-dau img{width:100%;height:100%;min-height:560px;max-height:760px;object-fit:cover}
+.gt-chu{align-self:center;justify-self:end;width:100%;max-width:700px;padding:clamp(110px,10vw,150px) clamp(28px,4vw,64px) clamp(32px,5vw,72px) clamp(28px,4vw,48px)}
+.gt-dau h1{color:#fff;font-size:clamp(2.1rem,4.2vw,3.6rem)}.gt-dau .eyebrow{color:var(--lime)}.gt-dau .lead{margin:0}
+.gt-anh{width:100%;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+.split .steps{margin:1.4rem 0 0}.split .steps li b{color:var(--g900)}
+.cta-box h2{color:#fff;font-size:clamp(1.3rem,2.3vw,1.8rem);margin:0 0 .3rem}.wrap+.wrap>.cta-box{margin-top:clamp(2.4rem,5vw,4rem)}
+.cta-box>div:first-child{flex:1 1 340px}
+.lh-luoi{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:var(--gap)}
+.lh-luoi a{text-decoration:none;border-radius:var(--r);transition:box-shadow .25s}
+.lh-goi{grid-row:span 2;background:var(--g800);color:#c7d9cc;padding:clamp(1.5rem,3vw,2.2rem);display:flex;flex-direction:column;align-items:flex-start}
+.lh-goi>.ic{width:36px;height:36px;color:var(--lime);margin-bottom:clamp(1.4rem,4vw,3.4rem)}
+.lh-goi b{color:#fff;font-size:clamp(1.9rem,3.4vw,2.7rem);font-weight:750;letter-spacing:-.035em;line-height:1.2;white-space:nowrap;margin:.1rem 0 1.3rem}
+.lh-o{background:#fff;color:var(--muted);padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.6rem;min-width:0}
+.lh-o:hover,.lh-goi:hover{box-shadow:var(--sh2)}
+.lh-o i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.lh-o i .soc-ic{width:48px;height:48px;margin:0}
+.lh-o i .zalo-ic,.lh-o i .msg-ic{width:28px;height:28px}
+.lh-zalo{background:#0068ff}.lh-msg{background:radial-gradient(circle at 20% 110%,#ff7061 0%,#ff5280 25%,#a033ff 60%,#0099ff 100%)}
+.lh-o b{display:block;color:var(--g900);font-size:1.15rem;letter-spacing:-.015em}
+.lh-luoi+.wrap .warn{margin-bottom:0;margin-top:var(--gap)}
+.lh-dc{font-style:normal;display:flex;gap:.9rem;background:#fff;border-radius:var(--r);padding:1.3rem 1.4rem;margin:0 0 1.2rem}
+.lh-dc .ic{width:28px;height:28px;color:var(--g600)}.lh-dc p{margin:0}.lh-dc b{font-size:1.12rem;color:var(--g900)}.lh-dc small{display:block;color:var(--muted);font-size:.93rem;margin-top:.3rem}
+.lh-hoi{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:clamp(2rem,4vw,3rem)}
+.lh-hoi>div{border-top:2px solid var(--g600);padding:1rem .6rem 0 0}.lh-hoi h3{margin-bottom:.35em}.lh-hoi p{margin:0;color:var(--muted);font-size:.96rem}
+@media (max-width:1120px){.menu [data-phu]{display:none}}/* menu sáu mục không đủ chỗ: "Giống Tứ Quý" là một phần của trang chủ nên ẩn trước */
+@media (max-width:960px){
+ .gt-dau{grid-template-columns:1fr}.gt-dau img{min-height:0;aspect-ratio:4/3}.gt-chu{justify-self:start;padding-bottom:28px}
+ .lh-luoi{grid-template-columns:1fr 1fr}.lh-goi{grid-row:auto;grid-column:span 2}.lh-hoi{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+ .gt-dau{margin-top:8px;width:calc(100% - 16px);border-radius:26px}.gt-chu{padding:92px 20px 24px}
+ .lh-o{grid-column:span 2;flex-direction:row;justify-content:flex-start;align-items:center;padding:.9rem 1.1rem;gap:1rem}.lh-goi .btn{width:100%}
+}
+
 /* shop – trang đặt mua */
 .shop{display:grid;grid-template-columns:1fr 400px;gap:2.4rem;align-items:start}
 .shop-h{font-size:1.6rem;margin-bottom:1.2rem}
