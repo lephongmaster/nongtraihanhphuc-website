@@ -13,6 +13,7 @@ DOMAIN = "nongtraihanhphuc.com"
 DIA_CHI = "Tổ 13, ấp Bà Rịa"
 DIA_CHI_XA, DIA_CHI_TINH = "xã Hồ Tràm", "TP. Hồ Chí Minh"
 DIA_CHI_CU = "xã Phước Tân, huyện Xuyên Mộc, tỉnh Bà Rịa - Vũng Tàu"
+NAM_LAP = "1995"  # năm chủ web lập nông trại; điện thoại nghe máy 24/24. Chủ web xác nhận cả hai ngày 29/12/2026
 # Hồ sơ nông trại trên Google Maps: link chủ web gửi 24/12/2026, và tọa độ đúng chỗ ghim của hồ sơ đó
 BAN_DO = "https://maps.app.goo.gl/irhXvPfDUjca1kbFA"
 TOA_DO = (10.5555488, 107.3634486)
