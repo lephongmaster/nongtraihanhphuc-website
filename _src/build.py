@@ -206,7 +206,7 @@ def org_ld():
     return {
         "@type": ["OnlineStore", "LocalBusiness"], "@id": ORG_ID, "name": SITE_NAME,
         "alternateName": "Măng Tre Tứ Quý Nông Trại Hạnh Phúc",
-        "url": SITE_URL, "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png", "width": 512, "height": 512},
+        "url": SITE_URL, "foundingDate": NAM_LAP, "logo": {"@type": "ImageObject", "url": SITE_URL + "assets/logo-512.png", "width": 512, "height": 512},
         "image": abs_img("spare_dUtX"),
         "description": "Cung cấp cây giống tre Tứ Quý lấy măng quanh năm và hướng dẫn kỹ thuật trồng cho bà con trên cả nước.",
         "telephone": "+84979978394",
@@ -837,9 +837,9 @@ def build_gioi_thieu():
 """ if len(chuyen) == 4 else ""
     s += f"""<section class="gt-dau">
  <div class="gt-chu">
-  <p class="eyebrow">Nông Trại Hạnh Phúc · Since 1995</p>
+  <p class="eyebrow">Nông Trại Hạnh Phúc · Từ năm {NAM_LAP}</p>
   <h1>Nông trại chuyên giống <span class="nb">tre Tứ Quý</span> lấy măng</h1>
-  <p class="lead">Vườn tre của nông trại nằm ở {DIA_CHI_XA}, {lien_ten(DIA_CHI_TINH)}. Đây là vườn chuyên khai thác giống: cây được chọn tại vườn, ươm tại vườn rồi giao cho bà con khắp cả nước.</p>
+  <p class="lead">Nông trại lập năm {NAM_LAP}, ở {DIA_CHI_XA}, {lien_ten(DIA_CHI_TINH)}. Đây là vườn chuyên khai thác giống: cây được chọn tại vườn, ươm tại vườn rồi giao cho bà con khắp cả nước.</p>
   <div class="hero-cta"><a class="btn" href="san-pham.html">Xem cây giống {ic('arrow')}</a><a class="btn glass" href="lien-he.html">Liên hệ nông trại</a></div>
  </div>
  <img {ANH_NGAY} {img_attrs("giong-tre-tu-quy-cay-giong-co-bau", "(max-width: 960px) 100vw, 50vw")} alt="Người của Nông Trại Hạnh Phúc vẫy chào bên những cây giống tre Tứ Quý đã vào bầu">
@@ -905,7 +905,7 @@ def build_lien_he():
     s += f"""<section class="page-hero"><div class="wrap"><h1>Liên hệ Nông Trại Hạnh Phúc</h1><p>Bà con cần tư vấn giống tre, hỏi giá hay muốn ghé vườn, cứ gọi hoặc nhắn tin cho nông trại.</p></div></section>
 <section class="sec">
  <div class="wrap lh-luoi">
-  <a class="lh-goi" href="tel:{PHONE_RAW}">{ic("phone")}<span>Điện thoại</span><b>{PHONE}</b><em class="btn">Gọi ngay</em></a>
+  <a class="lh-goi" href="tel:{PHONE_RAW}">{ic("phone")}<span>Điện thoại, nghe máy 24/24</span><b>{PHONE}</b><em class="btn">Gọi ngay</em></a>
   <a class="lh-o" href="{ZALO}"{ngoai}><i class="lh-zalo"><span class="zalo-ic" aria-hidden="true"></span></i><span><b>Zalo</b>{PHONE}</span></a>
   <a class="lh-o" href="{MESSENGER}"{ngoai}><i class="lh-msg"><span class="msg-ic" aria-hidden="true"></span></i><span><b>Messenger</b>Nhắn tin qua Facebook</span></a>
   <a class="lh-o" href="{FACEBOOK}"{ngoai}><i>{SVG_FB}</i><span><b>Facebook</b>Nông Trại Hạnh Phúc</span></a>
